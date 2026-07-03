@@ -1,0 +1,47 @@
+import type { Metadata } from 'next';
+import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
+import './globals.css';
+import { site } from '@/data/content';
+import Navbar from '@/components/layout/Navbar';
+import Footer from '@/components/layout/Footer';
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces',
+  display: 'swap',
+  weight: ['400', '500', '600', '700', '900'],
+});
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
+const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
+
+export const metadata: Metadata = {
+  title: `${site.name} — ${site.shortRole}`,
+  description: site.metaDescription,
+  keywords: [
+    'Lovejeet Singh', 'AI Engineer', 'Machine Learning', 'Agentic AI',
+    'Java Developer', 'Full Stack Developer', 'Next.js', 'Portfolio',
+  ],
+  authors: [{ name: site.name }],
+  openGraph: {
+    title: `${site.name} — ${site.shortRole}`,
+    description: site.metaDescription,
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${site.name} — ${site.shortRole}`,
+    description: site.metaDescription,
+  },
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable}`}>
+      <body className="noise relative">
+        <Navbar />
+        {children}
+        <Footer />
+      </body>
+    </html>
+  );
+}

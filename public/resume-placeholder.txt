@@ -1,0 +1,5 @@
+Replace this with your resume.
+
+1. Add your resume as `public/resume.pdf`.
+2. The "Download Resume" button already points to /resume.pdf.
+3. Delete this placeholder file.
