@@ -2,78 +2,119 @@
 
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { easing } from 'maath';
-import { CONFIG } from './config';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { globalState } from '@/lib/store';
 
-// Cinematic flight path through the atelier
-// A single uninterrupted drone shot that slowly orbits the anchored Orb.
-// By moving the camera negative X, we keep the Orb on the right side of the screen for the UI.
-const cameraPath = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0, 0, 10),      // 0.0 Hero (Straight on, observing from a distance)
-  new THREE.Vector3(-1, -0.2, 9),   // ~0.2 About (Slow orbit left, pushing in slightly)
-  new THREE.Vector3(-2, 0.5, 8.5),  // ~0.4 Skills/Projects (Continuing orbit, rising slightly)
-  new THREE.Vector3(-1.5, -0.5, 7), // ~0.6 Hackathons (Dipping down, intimate focus)
-  new THREE.Vector3(-0.5, 0, 6),    // ~0.8 Achievements (Coming back towards center)
-  new THREE.Vector3(0, 0, 4.5)      // 1.0 Contact (Close, quiet, facing the Orb directly)
+/**
+ * CINEMATIC CAMERA — Phase 6.
+ *
+ * One continuous, directed drone shot down the page. Every scroll beat is a framed
+ * composition; between them the camera dollies, rises, dips and rolls with heavy,
+ * filmic momentum. A separate look-at path directs the viewer's eye, FOV breathes for
+ * push-in drama, and a whisper of idle sway + mouse parallax keeps it alive.
+ *
+ * SHOT LIST (t = damped scroll 0→1):
+ *   0.00  Hero        — wide establishing, pulled back, taking it all in
+ *   0.16  About       — the approach: drift in, the moon grows
+ *   0.33  Projects    — rise and orbit, the eye lifts into the field
+ *   0.50  Skills      — high vantage, ascension
+ *   0.66  Education   — dip low, intimate, close to the cratered surface
+ *   0.83  Achievements— commanding, dramatic
+ *   1.00  Contact     — close, quiet, facing the moon directly (serenity)
+ */
+
+// Camera positions — X kept modest so the moon stays framed and left-side text stays readable
+const POS = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(0.0, 0.4, 11.5),
+  new THREE.Vector3(-0.7, 0.0, 9.8),
+  new THREE.Vector3(-1.2, 0.7, 8.4),
+  new THREE.Vector3(-0.8, 1.1, 7.3),
+  new THREE.Vector3(-1.1, -0.7, 6.2),
+  new THREE.Vector3(-0.5, 0.25, 5.3),
+  new THREE.Vector3(0.0, 0.0, 4.3),
 ]);
+
+// Where the camera looks — guides the eye toward the moon, up into the field, back to the moon
+const LOOK = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(1.2, 0.0, 0.0),
+  new THREE.Vector3(0.9, 0.15, -1.5),
+  new THREE.Vector3(0.5, 0.45, -3.0),
+  new THREE.Vector3(0.9, 0.5, -2.0),
+  new THREE.Vector3(1.3, 0.0, 0.0),
+  new THREE.Vector3(1.0, 0.1, -0.5),
+  new THREE.Vector3(0.3, 0.0, 0.0),
+]);
+
+// FOV per beat — wide establishing → intimate push-in
+const FOV = [40, 37, 35, 34, 31, 33, 30];
+// Subtle dutch roll (radians) for cinematic energy; settles to level at the finale
+const ROLL = [0.0, -0.012, 0.02, -0.024, 0.015, -0.01, 0.0];
+
+/** Linear-sample a keyframe array across t∈[0,1]. */
+function sampleArray(arr: number[], t: number): number {
+  const n = arr.length - 1;
+  const x = THREE.MathUtils.clamp(t, 0, 1) * n;
+  const i = Math.floor(x);
+  if (i >= n) return arr[n];
+  return arr[i] + (arr[i + 1] - arr[i]) * (x - i);
+}
 
 export default function CameraRig() {
   const prefersReducedMotion = useReducedMotion();
 
-  // State for delayed/cinematic scroll tracking
-  const cameraState = useRef({
-    smoothedScroll: 0
-  });
+  const smoothedScroll = useRef(0);
+  const lookCurrent = useRef(new THREE.Vector3(1.2, 0, 0));
+  const fovCurrent = useRef(40);
+  const rollCurrent = useRef(0);
+  const basePos = useMemo(() => new THREE.Vector3(), []);
+  const baseLook = useMemo(() => new THREE.Vector3(), []);
+  const posTarget = useMemo(() => new THREE.Vector3(), []);
+  const lookTarget = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state, delta) => {
-    // 1. Cinematic Scroll Damping
-    // Instead of locking directly to scrollVal, we damp it so the camera has physical momentum
-    const targetScroll = Math.max(0, Math.min(1, globalState.scrollProgress));
-    cameraState.current.smoothedScroll = THREE.MathUtils.damp(
-      cameraState.current.smoothedScroll, 
-      targetScroll, 
-      2.0, // High lambda = slower drag, more momentum
-      delta
-    );
-    
-    const basePos = cameraPath.getPoint(cameraState.current.smoothedScroll);
+    const cam = state.camera as THREE.PerspectiveCamera;
+    const d = Math.min(delta, 0.05);
+
+    // Damped scroll → filmic momentum (the camera never snaps)
+    const target = THREE.MathUtils.clamp(globalState.scrollProgress, 0, 1);
+    smoothedScroll.current = THREE.MathUtils.damp(smoothedScroll.current, target, 2.2, d);
+    const t = smoothedScroll.current;
+
+    POS.getPoint(t, basePos);
+    LOOK.getPoint(t, baseLook);
+    const targetFov = sampleArray(FOV, t);
+    const targetRoll = sampleArray(ROLL, t);
 
     if (!prefersReducedMotion) {
-      // 2. Base parallax target from pointer
-      const parallaxX = state.pointer.x * CONFIG.camera.parallaxFactor;
-      const parallaxY = state.pointer.y * CONFIG.camera.parallaxFactor;
+      const time = state.clock.elapsedTime;
+      // Idle life — a very slow sway so the shot breathes even when still
+      const driftX = Math.sin(time * 0.18) * 0.08;
+      const driftY = Math.cos(time * 0.14) * 0.06;
+      // Mouse parallax layered on top (gives the viewer a touch of agency)
+      const px = state.pointer.x * 0.35;
+      const py = state.pointer.y * 0.28;
 
-      // 3. Final Position Damping (Heavy camera)
-      // Removed procedural breathing and micro-reframing to create a heavier, more stable cinematic rig.
-      const targetX = basePos.x + parallaxX;
-      const targetY = basePos.y + parallaxY;
-      const targetZ = basePos.z;
+      posTarget.set(basePos.x + driftX + px, basePos.y + driftY + py, basePos.z);
+      easing.damp3(cam.position, posTarget, 0.5, d); // heavy, cinematic
 
-      easing.damp3(
-        state.camera.position,
-        [targetX, targetY, targetZ],
-        1.5, // Extremely heavy position damping
-        delta
-      );
-
-      // 4. Camera Rotation (Tracking)
-      easing.dampE(
-        state.camera.rotation,
-        [
-          -state.pointer.y * 0.05, // reduced look intensity
-          -state.pointer.x * 0.05,
-          0
-        ],
-        2.0, // Heavy rotation smoothing
-        delta
-      );
+      // Look target leads slightly toward the mouse, then damps for orientation lag
+      lookTarget.set(baseLook.x + px * 1.1, baseLook.y + py * 1.1, baseLook.z);
+      easing.damp3(lookCurrent.current, lookTarget, 0.35, d);
+      cam.lookAt(lookCurrent.current);
+      rollCurrent.current = THREE.MathUtils.damp(rollCurrent.current, targetRoll, 3.0, d);
+      cam.rotateZ(rollCurrent.current);
     } else {
-      // Static camera for reduced motion, but still follows scroll
-      state.camera.position.set(basePos.x, basePos.y, basePos.z);
-      state.camera.lookAt(0, 0, 0);
+      cam.position.copy(basePos);
+      cam.lookAt(baseLook);
+    }
+
+    // FOV breathing (push-in drama)
+    fovCurrent.current = THREE.MathUtils.damp(fovCurrent.current, targetFov, 2.5, d);
+    if (Math.abs(cam.fov - fovCurrent.current) > 0.001) {
+      cam.fov = fovCurrent.current;
+      cam.updateProjectionMatrix();
     }
   });
 

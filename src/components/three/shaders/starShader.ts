@@ -1,0 +1,87 @@
+import * as THREE from 'three';
+
+/**
+ * Star point-cloud shader for the deep-space field.
+ *  • depth-attenuated size (near stars larger)
+ *  • per-star twinkle (brightness + subtle size pulse)
+ *  • zero-g positional drift
+ *  • depth-weighted mouse parallax (near stars parallax more than far)
+ *  • additive soft-round glow with a bright core
+ *  • gentle fade as the scroll journey deepens
+ */
+export const StarShaderMaterial = {
+  uniforms: {
+    uTime: { value: 0 },
+    uSize: { value: 26 },
+    uPixelRatio: { value: 1 },
+    uParallax: { value: new THREE.Vector2(0, 0) },
+    uScroll: { value: 0 },
+    uDrift: { value: 0.18 },
+  },
+  vertexShader: /* glsl */ `
+    uniform float uTime;
+    uniform float uSize;
+    uniform float uPixelRatio;
+    uniform vec2 uParallax;
+    uniform float uScroll;
+    uniform float uDrift;
+
+    attribute float aScale;    // per-star base size
+    attribute vec3  aColor;    // per-star color temperature
+    attribute vec2  aTwinkle;  // x = twinkle speed, y = phase offset
+    attribute float aDepth;    // 0 (near) .. 1 (far)
+
+    varying vec3  vColor;
+    varying float vTwinkle;
+
+    void main() {
+      vColor = aColor;
+
+      vec3 p = position;
+
+      // Zero-gravity drift — extremely slow, phase-varied per star
+      p.x += sin(uTime * 0.05 + aTwinkle.y) * uDrift;
+      p.y += cos(uTime * 0.04 + aTwinkle.y * 1.3) * uDrift;
+
+      // Depth-weighted parallax: near stars (aDepth→0) shift more than far ones
+      p.xy += uParallax * (1.0 - aDepth) * 2.0;
+
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_Position = projectionMatrix * mv;
+
+      // Twinkle: 0.55 .. 1.0 brightness
+      float tw = 0.55 + 0.45 * sin(uTime * aTwinkle.x + aTwinkle.y);
+      vTwinkle = tw;
+
+      // Size: base * pixelRatio * distance attenuation * subtle twinkle pulse
+      float sizePulse = 0.85 + 0.15 * tw;
+      gl_PointSize = aScale * uSize * uPixelRatio * (1.0 / -mv.z) * sizePulse;
+      // Never let a star fall below ~1.6px, or it shimmers/flickers when it drifts
+      gl_PointSize = max(gl_PointSize, 1.6 * uPixelRatio);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform float uScroll;
+
+    varying vec3  vColor;
+    varying float vTwinkle;
+
+    void main() {
+      vec2 uv = gl_PointCoord - 0.5;
+      float d = length(uv);
+      if (d > 0.5) discard;
+
+      // Soft round falloff with a bright, tight core
+      float soft = smoothstep(0.5, 0.0, d);
+      float core = pow(soft, 3.0);
+      float intensity = core * 0.85 + soft * 0.25;
+
+      float alpha = intensity * vTwinkle;
+
+      // Brighter stars read slightly whiter at the core
+      vec3 col = mix(vColor, vec3(1.0), core * 0.5);
+
+      gl_FragColor = vec4(col, alpha);
+    }
+  `,
+};

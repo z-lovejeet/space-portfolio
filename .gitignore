@@ -13,3 +13,16 @@ yarn-error.log*
 .env
 .vercel
 *.tsbuildinfo
+
+# Uncompressed moon source (backup — do not commit)
+public/models/moon-original.glb
+
+# Local screenshots
+screenshots/
+
+# Raw uncompressed asteroid sources (ship only opt/)
+public/models/asteroids/*.glb
+
+# Heavy raw spacecraft sources (ship only compressed)
+public/models/spacestation/ISS_stationary.glb
+public/models/satellite/Aeronomy of Ice in the Mesosphere.glb

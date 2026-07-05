@@ -1,15 +1,26 @@
 import type { Config } from 'tailwindcss';
+import { SPACE } from './src/theme/tokens';
 
 const config: Config = {
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       colors: {
-        plum: { DEFAULT: '#3b1f4a', deep: '#2a1535', light: '#6d3f86' },
-        dusk: { DEFAULT: '#1e2a4a', light: '#3a4d80' },
-        gold: { DEFAULT: '#e8b25c', soft: '#f3d9a4' },
-        violet: { glow: '#a06bff' },
-        cream: '#f5efe6',
+        // --- New space semantic palette (single source of truth) ---
+        void: { DEFAULT: SPACE.void0, 0: SPACE.void0, 1: SPACE.void1, 2: SPACE.void2 },
+        moon: { DEFAULT: SPACE.moon, lo: SPACE.moonLo },
+        star: { DEFAULT: SPACE.star, dim: SPACE.starDim },
+        rim: { DEFAULT: SPACE.rim, hi: SPACE.rimHi },
+        text: { DEFAULT: SPACE.text, dim: SPACE.textDim },
+
+        // --- Legacy aliases → remapped to space palette ---
+        // Kept so existing class names (gold/plum/dusk/violet/cream) keep resolving
+        // during the phased migration. Removed in Phase 9.
+        plum: { DEFAULT: SPACE.void1, deep: SPACE.void0, light: SPACE.rimHi },
+        dusk: { DEFAULT: SPACE.void2, light: SPACE.starDim },
+        gold: { DEFAULT: SPACE.rim, soft: SPACE.rimHi },
+        violet: { glow: SPACE.rimHi },
+        cream: SPACE.text,
       },
       fontFamily: {
         serif: ['var(--font-fraunces)', 'Georgia', 'serif'],

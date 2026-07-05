@@ -15,12 +15,8 @@ export default function Hero() {
       viewport={{ amount: 0.2, margin: "-150px" }}
     >
       {/* 2D to 3D Lighting Bridge - Ambient DOM Glow positioned behind the orb on desktop */}
-      <div 
-        className="absolute right-0 top-1/2 -translate-y-1/2 w-full h-full max-w-3xl opacity-50 pointer-events-none"
-        style={{
-          background: 'radial-gradient(circle at 75% 50%, rgba(160, 107, 255, 0.15), transparent 60%)'
-        }}
-      />
+      {/* (hero-only glow removed — the 3D scene provides a consistent background,
+          so there's no colour shift when scrolling to the next section) */}
 
       <div className="mx-auto flex w-full max-w-7xl flex-col justify-center px-6 md:flex-row md:items-center md:justify-start">
         <div className="flex flex-col items-start text-left md:w-[50%] lg:w-[45%] md:pr-10 lg:pr-20 mt-20 md:mt-0 z-10 relative">
