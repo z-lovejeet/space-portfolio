@@ -25,30 +25,32 @@ import { globalState } from '@/lib/store';
  *   1.00  Contact     — close, quiet, facing the moon directly (serenity)
  */
 
-// Camera positions — X kept modest so the moon stays framed and left-side text stays readable
+// Camera positions — X kept modest so the moon stays framed and left-side text stays readable.
+// Final beat lifts + pulls back a touch for the Earthrise reveal.
 const POS = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(0.0, 0.4, 11.5),
-  new THREE.Vector3(-0.7, 0.0, 9.8),
-  new THREE.Vector3(-1.2, 0.7, 8.4),
-  new THREE.Vector3(-0.8, 1.1, 7.3),
-  new THREE.Vector3(-1.1, -0.7, 6.2),
-  new THREE.Vector3(-0.5, 0.25, 5.3),
-  new THREE.Vector3(0.0, 0.0, 4.3),
+  new THREE.Vector3(0.0, 0.4, 12.0),
+  new THREE.Vector3(-0.7, 0.1, 10.9),
+  new THREE.Vector3(-1.1, 0.7, 9.9),
+  new THREE.Vector3(-0.7, 1.0, 9.1),
+  new THREE.Vector3(-1.0, -0.5, 8.4),
+  new THREE.Vector3(-0.4, 0.5, 8.0),
+  new THREE.Vector3(0.0, 1.0, 8.5),
 ]);
 
-// Where the camera looks — guides the eye toward the moon, up into the field, back to the moon
+// Where the camera looks — toward the moon, up into the field, then LIFTS to the sky
+// for the finale (moon low in frame, Earth risen above it).
 const LOOK = new THREE.CatmullRomCurve3([
   new THREE.Vector3(1.2, 0.0, 0.0),
   new THREE.Vector3(0.9, 0.15, -1.5),
   new THREE.Vector3(0.5, 0.45, -3.0),
   new THREE.Vector3(0.9, 0.5, -2.0),
-  new THREE.Vector3(1.3, 0.0, 0.0),
+  new THREE.Vector3(1.2, 0.0, 0.0),
   new THREE.Vector3(1.0, 0.1, -0.5),
-  new THREE.Vector3(0.3, 0.0, 0.0),
+  new THREE.Vector3(0.0, 1.4, -12.0),
 ]);
 
-// FOV per beat — wide establishing → intimate push-in
-const FOV = [40, 37, 35, 34, 31, 33, 30];
+// FOV per beat — wide establishing → tighter mid-journey → widen for the finale reveal
+const FOV = [40, 38, 36, 35, 33, 34, 55];
 // Subtle dutch roll (radians) for cinematic energy; settles to level at the finale
 const ROLL = [0.0, -0.012, 0.02, -0.024, 0.015, -0.01, 0.0];
 

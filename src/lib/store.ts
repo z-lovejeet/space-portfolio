@@ -9,4 +9,7 @@ export const globalState = {
   activeMissionHover: false,
   inContactSection: false,
   currentSection: 'hero' as Section,
+  // Live world position of Earth (moves during the Earthrise finale). Spacecraft read
+  // this so they orbit Earth wherever it is. Written by CosmicField each frame.
+  earthPos: { x: -16, y: 7, z: -32 },
 };

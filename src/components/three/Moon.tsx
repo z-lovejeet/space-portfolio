@@ -13,6 +13,11 @@ import { globalState } from '@/lib/store';
 const MODEL_URL = '/models/moon.glb';
 const DRACO_PATH = '/draco/';
 
+const smoothstep = (a: number, b: number, v: number) => {
+  const x = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return x * x * (3 - 2 * x);
+};
+
 /**
  * The Moon — realistic PBR lunar surface (real 520k-poly crater relief) presented
  * cinematically through lighting rather than fake glow:
@@ -75,16 +80,22 @@ export default function Moon() {
     const time = state.clock.elapsedTime;
     const scrollVal = Math.max(0, Math.min(1, globalState.scrollProgress));
 
-    // --- Anchor position: moon lives on the right, but drifts toward center as the
-    // journey reaches Contact so the finale frames it directly (and rises a touch). ---
+    // --- Anchor position: moon on the right through the journey, then it descends
+    // large into the lower frame for the Earthrise finale. ---
     if (groupRef.current) {
       const isDesktop = viewport.width > 6;
-      const centerPull = 1.0 - scrollVal * 0.72; // right at hero → near-center at contact
-      const targetX = isDesktop ? viewport.width * 0.25 * centerPull : 0;
-      const targetY = scrollVal * 0.4;
-      easing.damp3(groupRef.current.position, [targetX, targetY, 0], 0.6, delta);
+      const anchorX = isDesktop ? viewport.width * 0.25 : 0;
+      const finaleT = smoothstep(0.82, 1.0, scrollVal);
+      // Sink the moon well below the frame and pull it close so only its curved top
+      // edge (upper half) rises across the bottom of the screen; lower half off-screen.
+      const tx = THREE.MathUtils.lerp(anchorX, 0, finaleT);
+      const ty = THREE.MathUtils.lerp(0, -10.5, finaleT);
+      const tz = THREE.MathUtils.lerp(0, 3.5, finaleT);
+      easing.damp3(groupRef.current.position, [tx, ty, tz], 0.5, delta);
 
-      const targetScale = hovered ? CONFIG.moon.hoverScale : 1.0;
+      // Grow large so the visible top edge reads as a close lunar surface/horizon
+      const baseScale = hovered ? CONFIG.moon.hoverScale : 1.0;
+      const targetScale = THREE.MathUtils.lerp(baseScale, 2.2, finaleT);
       easing.damp3(groupRef.current.scale, [targetScale, targetScale, targetScale], 0.35, delta);
 
       if (!prefersReducedMotion) {

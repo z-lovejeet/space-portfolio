@@ -5,6 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { globalState } from '@/lib/store';
 
 /**
  * Human-made spacecraft near Earth — the ISS (orbital station), a satellite orbiting
@@ -17,7 +18,8 @@ const DRACO = '/draco/';
 const ISS_URL = '/models/spacestation/opt/ISS.glb';
 const SAT_URL = '/models/satellite/satellite.glb';
 
-const EARTH = new THREE.Vector3(-16, 7, -32);
+// Earth's position is live (it moves during the Earthrise finale) — read from the store.
+const EARTH = new THREE.Vector3();
 
 /** Clone a loaded GLB, center it, and scale so its largest dimension = targetSize. */
 function normalize(scene: THREE.Object3D, targetSize: number): THREE.Object3D {
@@ -70,6 +72,7 @@ export default function Spacecraft() {
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime;
     const d = Math.min(delta, 0.05);
+    EARTH.set(globalState.earthPos.x, globalState.earthPos.y, globalState.earthPos.z);
 
     // ISS: stays near Earth, drifts slowly along a small arc (moves a little,
     // never much) on the near side — always clear of Earth's disc.

@@ -17,7 +17,10 @@ const ASPECT = 1502 / 608;
 export default function MilkyWay() {
   const tex = useTexture(URL);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
+  tex.anisotropy = 16;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.generateMipmaps = true;
 
   const material = useMemo(
     () =>

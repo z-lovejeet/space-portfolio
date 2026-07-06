@@ -145,10 +145,11 @@
 - NOTE: user's reference images keep uploading as blank PNG placeholder icons — worked from text descriptions throughout.
 
 ### ✅ Phase 6 — Camera Choreography & Scroll Narrative (DONE)
-- Rewrote `CameraRig.tsx` as a directed cinematic rig: **position CatmullRom** (7 beats, wide→intimate dolly z11.5→4.3), separate **look-at CatmullRom** (directs the eye toward moon → up into field → back to moon), **FOV curve** 40→30 (push-in drama), subtle **dutch roll** curve, idle sway + mouse parallax, all heavy-damped. Reduced-motion = static pose per beat.
-- `Moon.tsx` anchor now **drifts toward center + rises** as scroll→1 (finale frames the moon directly).
-- `config.ts` `maxScrollY` -5→**-1.5** so InteractionController's scene parallax doesn't fight the camera.
-- Shot list documented in CameraRig header (Hero→Contact beats).
+- `CameraRig.tsx` fully rewritten: choreographed 7-beat CatmullRom **position path** + separate **look-at path** (directs the eye) + per-beat **FOV** (`[40,38,36,35,33,34,52]`) + subtle **dutch roll** + idle sway + mouse parallax, all heavy-damped. Shot list in the file header.
+- **Earthrise finale**: over scroll 0.82→1.0 the Moon descends large into the lower frame (`Moon.tsx` anchor lerps to `[0,-5,-0.5]`), Earth flies up into the sky (`CosmicField` earthRef → `[-1.5,6,-16]`), camera lifts + widens (FOV 52) to reveal them together. Asteroids recede clear.
+- Earth now wrapped in a moving group; **live Earth position published to `globalState.earthPos`** so ISS + satellite orbit it wherever it goes (Spacecraft reads it each frame).
+- `InteractionController` scene-shift **neutralized** (camera rig owns all motion now; finale uses absolute world positions).
+- **Moon re-compressed to 4K texture** (2K→4K, 7.12MB) for crisp close-ups; MilkyWay anisotropy 8→16 + mipmaps.
 
 ### ▶️ NEXT: Phase 7 — DOM & Typography (Hero, Navbar, Footer, Loader, fonts)
 Reshape `CameraRig.tsx` CatmullRom path to the story spine (moon distant→close, serene at Contact); align Moon/Starfield/CosmicField scroll reactions (bloom/rim peak ~0.75, calm at 1.0). Then P7 DOM/type, P8 sections, P9 polish.

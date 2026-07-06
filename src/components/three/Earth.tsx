@@ -104,11 +104,15 @@ export default function Earth({ position = [-16, 7, -32], radius = 4.2 }: Props)
           float day = smoothstep(0.04, 0.34, diff); // clean terminator (~35% night)
           float lit = clamp(diff, 0.0, 1.0);
 
-          // Day = the blue-marble day texture, lit (65% of the disc)
-          vec3 dayCol = texture2D(uDay, vUv).rgb * (0.05 + 1.08 * lit);
+          // Day = blue-marble, with contrast + saturation so Earth reads vivid, not dull
+          vec3 dayTex = texture2D(uDay, vUv).rgb;
+          dayTex = (dayTex - 0.5) * 1.2 + 0.5;                       // contrast
+          float luma = dot(dayTex, vec3(0.299, 0.587, 0.114));
+          dayTex = clamp(mix(vec3(luma), dayTex, 1.28), 0.0, 1.0);   // saturation
+          vec3 dayCol = dayTex * (0.05 + 1.18 * lit);
 
-          // Night = the actual night texture (city lights on dark Earth), lightly lifted
-          vec3 nightCol = texture2D(uNight, vUv).rgb * 1.5;
+          // Night = pure night texture (city lights), bright — NO foggy base wash
+          vec3 nightCol = texture2D(uNight, vUv).rgb * 3.6;
 
           vec3 col = mix(nightCol, dayCol, day);
 

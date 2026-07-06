@@ -28,18 +28,9 @@ export default function InteractionController() {
   }, []);
 
   useFrame((state, delta) => {
-    if (!prefersReducedMotion) {
-      // Move camera down slightly as user scrolls down
-      // This creates a subtle parallax against the DOM layer
-      const targetY = scrollYProgress.current * CONFIG.camera.maxScrollY;
-      
-      easing.damp3(
-        state.scene.position,
-        [0, targetY, 0],
-        CONFIG.camera.scrollDampSpeed,
-        delta
-      );
-    }
+    // The CameraRig now owns all camera/scene motion (including the Earthrise finale
+    // with absolute world positions), so keep the scene anchored at the origin.
+    easing.damp3(state.scene.position, [0, 0, 0], 0.3, delta);
   });
 
   return null;

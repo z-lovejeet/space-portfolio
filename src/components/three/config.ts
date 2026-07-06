@@ -7,7 +7,7 @@ export const CONFIG = {
     parallaxFactor: 0.8, // Increased for deeper perspective
     scrollDampSpeed: 0.5,
     parallaxDampSpeed: 0.15, // Slower damping for heavier, cinematic feel
-    maxScrollY: -1.5, // subtle scene parallax; the CameraRig now does the cinematic vertical work
+    maxScrollY: -5,
   },
   particles: {
     mobileCount: 150,

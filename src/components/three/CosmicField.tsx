@@ -8,29 +8,53 @@ import { globalState } from '@/lib/store';
 import Earth from './Earth';
 import AsteroidField from './AsteroidField';
 
+const smoothstep = (a: number, b: number, v: number) => {
+  const x = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return x * x * (3 - 2 * x);
+};
+
 /**
- * Cosmic environment behind the moon — the distant Earth and a field of real
- * tumbling asteroids/meteorites. The whole field recedes gently as the scroll
- * journey deepens, keeping the moon + text the focus toward Contact.
+ * Cosmic environment — the distant Earth and the asteroid field. During the journey
+ * Earth sits far in the upper-left; for the Earthrise finale it rises into the sky
+ * above the descending moon. Asteroids recede clear so nothing collides at the reveal.
  */
 export default function CosmicField() {
-  const groupRef = useRef<THREE.Group>(null);
+  const earthRef = useRef<THREE.Group>(null);
+  const asteroidRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     const scrollVal = Math.max(0, Math.min(1, globalState.scrollProgress));
-    const deep = Math.max(0, (scrollVal - 0.55) / 0.45); // 0 until 55%, then ramps
-    if (groupRef.current) {
-      easing.damp(groupRef.current.position, 'z', -deep * 12, 0.6, delta);
+    const finaleT = smoothstep(0.82, 1.0, scrollVal);
+
+    // Earth flies from the far upper-left to sit up-front in the sky above the close
+    // lunar horizon — a clear, prominent disc "seen from the moon".
+    if (earthRef.current) {
+      const ex = THREE.MathUtils.lerp(-16, 0.5, finaleT);
+      const ey = THREE.MathUtils.lerp(7, 2.6, finaleT);
+      const ez = THREE.MathUtils.lerp(-32, -13, finaleT);
+      easing.damp3(earthRef.current.position, [ex, ey, ez], 0.6, delta);
+      // Publish live Earth position so spacecraft orbit it wherever it goes
+      globalState.earthPos.x = earthRef.current.position.x;
+      globalState.earthPos.y = earthRef.current.position.y;
+      globalState.earthPos.z = earthRef.current.position.z;
+    }
+
+    // Asteroids recede on deep scroll and clear right out for the finale reveal
+    if (asteroidRef.current) {
+      const deep = Math.max(0, (scrollVal - 0.55) / 0.45);
+      easing.damp(asteroidRef.current.position, 'z', -deep * 8 - finaleT * 22, 0.6, delta);
     }
   });
 
   return (
-    <group ref={groupRef}>
-      {/* Distant Earth — cinematic day/night globe */}
-      <Earth position={[-16, 7, -32]} radius={4.2} />
+    <>
+      <group ref={earthRef} position={[-16, 7, -32]}>
+        <Earth position={[0, 0, 0]} radius={4.2} />
+      </group>
 
-      {/* Real tumbling asteroids / meteorites */}
-      <AsteroidField />
-    </group>
+      <group ref={asteroidRef}>
+        <AsteroidField />
+      </group>
+    </>
   );
 }
