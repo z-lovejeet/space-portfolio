@@ -24,13 +24,17 @@ export default function CosmicField() {
 
   useFrame((state, delta) => {
     const scrollVal = Math.max(0, Math.min(1, globalState.scrollProgress));
-    const finaleT = smoothstep(0.82, 1.0, scrollVal);
+    // Same finale window as the moon (last ~45%) so Earth glides in at the steady
+    // journey pace — no speed-up at the hackathon section.
+    const finaleT = smoothstep(0.55, 1.0, scrollVal);
 
     // Earth flies from the far upper-left to sit up-front in the sky above the close
     // lunar horizon — a clear, prominent disc "seen from the moon".
     if (earthRef.current) {
-      const ex = THREE.MathUtils.lerp(-16, 0.5, finaleT);
-      const ey = THREE.MathUtils.lerp(7, 2.6, finaleT);
+      // Full disc up in front, clearly above the close half-moon dome, slightly left
+      // of centre — a prominent Earth "seen from the moon" (close-up finale).
+      const ex = THREE.MathUtils.lerp(-16, -1.0, finaleT);
+      const ey = THREE.MathUtils.lerp(7, 5.4, finaleT);
       const ez = THREE.MathUtils.lerp(-32, -13, finaleT);
       easing.damp3(earthRef.current.position, [ex, ey, ez], 0.6, delta);
       // Publish live Earth position so spacecraft orbit it wherever it goes

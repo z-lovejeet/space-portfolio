@@ -34,7 +34,7 @@ const POS = new THREE.CatmullRomCurve3([
   new THREE.Vector3(-0.7, 1.0, 9.1),
   new THREE.Vector3(-1.0, -0.5, 8.4),
   new THREE.Vector3(-0.4, 0.5, 8.0),
-  new THREE.Vector3(0.0, 1.0, 8.5),
+  new THREE.Vector3(0.0, 0.6, 9.0),
 ]);
 
 // Where the camera looks — toward the moon, up into the field, then LIFTS to the sky
@@ -46,7 +46,7 @@ const LOOK = new THREE.CatmullRomCurve3([
   new THREE.Vector3(0.9, 0.5, -2.0),
   new THREE.Vector3(1.2, 0.0, 0.0),
   new THREE.Vector3(1.0, 0.1, -0.5),
-  new THREE.Vector3(0.0, 1.4, -12.0),
+  new THREE.Vector3(-0.4, 2.0, -13.0),
 ]);
 
 // FOV per beat — wide establishing → tighter mid-journey → widen for the finale reveal
@@ -84,8 +84,11 @@ export default function CameraRig() {
     smoothedScroll.current = THREE.MathUtils.damp(smoothedScroll.current, target, 2.2, d);
     const t = smoothedScroll.current;
 
-    POS.getPoint(t, basePos);
-    LOOK.getPoint(t, baseLook);
+    // getPointAt (arc-length parameterized) → the camera travels at a CONSTANT
+    // world-space speed for every unit of scroll, so no section (e.g. the finale,
+    // whose path segment is far longer) races ahead. Uniform pace top to bottom.
+    POS.getPointAt(t, basePos);
+    LOOK.getPointAt(t, baseLook);
     const targetFov = sampleArray(FOV, t);
     const targetRoll = sampleArray(ROLL, t);
 

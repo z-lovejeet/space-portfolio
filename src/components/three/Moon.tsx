@@ -85,17 +85,24 @@ export default function Moon() {
     if (groupRef.current) {
       const isDesktop = viewport.width > 6;
       const anchorX = isDesktop ? viewport.width * 0.25 : 0;
-      const finaleT = smoothstep(0.82, 1.0, scrollVal);
-      // Sink the moon well below the frame and pull it close so only its curved top
-      // edge (upper half) rises across the bottom of the screen; lower half off-screen.
+      // Finale eased over the last ~45% of scroll (was the last 18%) so the moon
+      // glides in at the SAME steady pace as the rest of the journey — no lurch/speed-up
+      // at the hackathon section.
+      const finaleT = smoothstep(0.55, 1.0, scrollVal);
+      // Close, WIDE half-moon dome across the BOTTOM of the frame. Center sits below AND
+      // in FRONT of the camera (negative z) at a safe distance — camera stays OUTSIDE
+      // the sphere while its rounded top half fills the lower screen wide; bottom half
+      // off-frame. Earth hangs above in the sky (matches the reference image).
       const tx = THREE.MathUtils.lerp(anchorX, 0, finaleT);
-      const ty = THREE.MathUtils.lerp(0, -10.5, finaleT);
-      const tz = THREE.MathUtils.lerp(0, 3.5, finaleT);
+      const ty = THREE.MathUtils.lerp(0, -11.5, finaleT);
+      const tz = THREE.MathUtils.lerp(0, -7, finaleT);
       easing.damp3(groupRef.current.position, [tx, ty, tz], 0.5, delta);
 
-      // Grow large so the visible top edge reads as a close lunar surface/horizon
+      // Bigger close-up (scale 4.2 → radius ≈ 13.4). Center is ~16 units from the
+      // camera → still safely OUTSIDE the sphere, but the dome now spans wider and
+      // reads closer, covering much more of the lower frame.
       const baseScale = hovered ? CONFIG.moon.hoverScale : 1.0;
-      const targetScale = THREE.MathUtils.lerp(baseScale, 2.2, finaleT);
+      const targetScale = THREE.MathUtils.lerp(baseScale, 4.2, finaleT);
       easing.damp3(groupRef.current.scale, [targetScale, targetScale, targetScale], 0.35, delta);
 
       if (!prefersReducedMotion) {
