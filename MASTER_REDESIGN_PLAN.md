@@ -11,7 +11,7 @@
 
 ---
 
-## ⏸️ PROGRESS STATUS — resume here (last updated: 2026-07-03)
+## ⏸️ PROGRESS STATUS — resume here (last updated: 2026-07-06)
 
 **Working dir:** `/Users/lovejeetsingh1/Documents/AI Portfolio/portfolio`
 **CRITICAL:** Do **NOT** commit or push — the user handles all git/GitHub themselves.
@@ -151,8 +151,16 @@
 - `InteractionController` scene-shift **neutralized** (camera rig owns all motion now; finale uses absolute world positions).
 - **Moon re-compressed to 4K texture** (2K→4K, 7.12MB) for crisp close-ups; MilkyWay anisotropy 8→16 + mipmaps.
 
+### 🎬 Phase 6 finale rework — "camera on the moon" close-up (user feedback, DONE)
+Iterated the ending to match the user's reference (`screenshots/ChatGPT Image Jul 5, 2026, 09_46_21 PM.png` = Earthrise seen from the lunar surface — moon foreground/dome across the bottom, Earth a full disc up in the sky).
+- **Final composition**: close-up **half-moon dome** fills the bottom of the frame (its rounded top half visible, bottom half off-screen); **Earth full disc up in front/above**. `Moon.tsx` finale: pos lerps to `[0,-11.5,-7]`, **scale 4.2** (radius ≈13.4). `CosmicField` Earth finale → `[-1.0,5.4,-13]`. Camera final POS `[0,0.6,9.0]`, LOOK `[-0.4,2.0,-13]`, FOV 55.
+- **BUG FIXED — camera was inside the moon**: earlier attempts scaled the moon so large (radius >13 at scale 9) that its surface passed the camera (~9u away) → camera ended up *inside* the sphere and the moon "disappeared". Fix: keep moon **center in front of** the camera (`z −7`, negative) at a safe distance so radius < center-distance (~16u) → camera stays outside; the dome reads as a close half-moon.
+- **Constant camera speed across the whole scroll** (user: "camera sped up from the hackathon section on"). Two causes fixed: (1) `CameraRig` now samples the path with **`getPointAt`** (arc-length parameterized) instead of `getPoint`, so every unit of scroll = equal world-space distance (the long final segment no longer races). (2) The moon+Earth finale window widened from the last **18%** (`smoothstep 0.82→1.0`) to the last **~45%** (`smoothstep 0.55→1.0`) in **both** `Moon.tsx` and `CosmicField.tsx` so the reveal eases in at the same steady pace instead of lurching at the hackathon beat.
+- Verified: `tsc` clean, `next build` ✓ (First Load ~492kB).
+- **Finale tunables** (for future nudges): moon `y −11.5`/`z −7`/scale `4.2` (Moon.tsx — keep radius <~16 so camera doesn't clip inside); Earth `[-1.0,5.4,-13]` (CosmicField.tsx); camera LOOK `[-0.4,2.0,-13]`/FOV 55 (CameraRig.tsx); finale-start `0.55` in the two `smoothstep`s.
+
 ### ▶️ NEXT: Phase 7 — DOM & Typography (Hero, Navbar, Footer, Loader, fonts)
-Reshape `CameraRig.tsx` CatmullRom path to the story spine (moon distant→close, serene at Contact); align Moon/Starfield/CosmicField scroll reactions (bloom/rim peak ~0.75, calm at 1.0). Then P7 DOM/type, P8 sections, P9 polish.
+Re-skin the DOM chrome to the space theme: Hero (headline/eyebrow/CTA), Navbar, Footer, Loader boot-sequence, and typography/fonts. Fix the known invalid `theme-*` Tailwind classes in `Loader.tsx`/`Contact.tsx` during this pass. Content in `src/data/content.ts` stays frozen — only presentation changes. Then P8 sections + scroll reveals, P9 perf/a11y/cleanup.
 Note: dead `orb`/`particles`/`material` blocks still in `config.ts` (harmless) — remove in Phase 9.
 Tunables the user may want after seeing bloom: Bloom `intensity`/`luminanceThreshold`, grain `opacity`, vignette `darkness`; Earth city-lights brightness now that bloom is on.
 
