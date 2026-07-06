@@ -159,9 +159,19 @@ Iterated the ending to match the user's reference (`screenshots/ChatGPT Image Ju
 - Verified: `tsc` clean, `next build` ✓ (First Load ~492kB).
 - **Finale tunables** (for future nudges): moon `y −11.5`/`z −7`/scale `4.2` (Moon.tsx — keep radius <~16 so camera doesn't clip inside); Earth `[-1.0,5.4,-13]` (CosmicField.tsx); camera LOOK `[-0.4,2.0,-13]`/FOV 55 (CameraRig.tsx); finale-start `0.55` in the two `smoothstep`s.
 
-### ▶️ NEXT: Phase 7 — DOM & Typography (Hero, Navbar, Footer, Loader, fonts)
-Re-skin the DOM chrome to the space theme: Hero (headline/eyebrow/CTA), Navbar, Footer, Loader boot-sequence, and typography/fonts. Fix the known invalid `theme-*` Tailwind classes in `Loader.tsx`/`Contact.tsx` during this pass. Content in `src/data/content.ts` stays frozen — only presentation changes. Then P8 sections + scroll reveals, P9 perf/a11y/cleanup.
+### ✅ Phase 7 — DOM Re-skin & Typography (DONE)
+- **Display font → Instrument Serif** (user pick over Space Grotesk / keeping Fraunces). Added `Instrument_Serif` in `layout.tsx` as `--font-instrument` (single 400 weight — its thin/thick contrast carries the cinematic feel; no bold available). NEW tailwind family **`display`** → `var(--font-instrument)`. Fraunces (`serif`) kept for now; Inter (`sans`) + JetBrains (`mono`) unchanged.
+- **Hero** (`Hero.tsx`): name → `font-display` (dropped `font-semibold` — Instrument is 400-only), `leading-[1.05]`, `text-gradient`; eyebrow dot + label → purple (`bg-rim`, `text-rim-hi`); hover glow → rim violet. Semantic classes (`text-text`). CTA labels unchanged.
+- **Navbar**: logo → `font-display text-2xl`; active pill `bg-rim` + `text-void`; links `text-text/65`; Resume btn `border-rim/40 text-rim-hi hover:bg-rim hover:text-void`; mobile menu recolored.
+- **Footer**: name `font-display`, border/icons/tagline → `rim`/`text` semantic classes.
+- **Loader**: space boot sequence (`ESTABLISHING UPLINK`, `RENDERING LUNAR SURFACE`, `IGNITING STARFIELD`, `CALIBRATING CAMERA RIG`, `MAPPING EARTH TERMINATOR`, `DEPLOYING SPACECRAFT`, `ENTERING ORBIT…`); bg `#160b1c`→void `#05060a`; **fixed invalid classes** `text-theme-gold`/`bg-theme-gold`→`rim` + `font-jetbrains`→`font-mono` (both were undefined no-ops).
+- **globals.css**: aligned remaining **blue leftovers → purple rim** — `.glass` border/shadow `rgba(91,141,214)`→`rgba(139,111,224)`, `.glass-hover` `rgba(143,184,255)`→`rgba(183,155,255)`, `.text-gradient` mid-stop `#8fb8ff`→`#b79bff` (rimHi), `::selection` + scrollbar-hover + `--accent` → `#8b6fe0`.
+- Verified: `tsc` clean, `next build` ✓. All P7 files clean of legacy/invalid classes.
+
+### ▶️ NEXT: Phase 8 — Section Headings & Scroll Motion Polish (content untouched)
+Re-skin each section's *frame* + motion only (copy/data frozen): `ui/SectionHeading.tsx`, `Reveal.tsx`, `Pill.tsx`, `GlassCard.tsx`, `MagneticButton.tsx` recolored to space tokens + tasteful zero-g float/drift + refined reveal easing/stagger; section wrappers/headings/hover/glow. **Fold in the remaining invalid `theme-*` classes in `Contact.tsx`** (many: `text-theme-white`, `text-theme-gold`, `bg-theme-plum-light`…). Then P9 perf/a11y/cleanup.
 Note: dead `orb`/`particles`/`material` blocks still in `config.ts` (harmless) — remove in Phase 9.
+Consider migrating `MagneticButton`/ui to `font-display` or `rim`/`void` semantic classes (they currently render purple via legacy aliases).
 Tunables the user may want after seeing bloom: Bloom `intensity`/`luminanceThreshold`, grain `opacity`, vignette `darkness`; Earth city-lights brightness now that bloom is on.
 
 **Gotchas for next session:**

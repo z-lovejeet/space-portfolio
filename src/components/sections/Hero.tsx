@@ -23,35 +23,35 @@ export default function Hero() {
           <Reveal delay={0.2} y={10}>
           <div className="mb-6 flex items-center gap-3">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-gold opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-gold"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rim opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-rim"></span>
             </span>
-            <p className="font-mono text-xs md:text-sm uppercase tracking-[0.2em] text-gold/80">
+            <p className="font-mono text-xs md:text-sm uppercase tracking-[0.25em] text-rim-hi/85">
               {site.bootLine}
             </p>
           </div>
         </Reveal>
-        
+
         <Reveal delay={0.3} y={20}>
-          <motion.div 
+          <motion.div
             className="group relative inline-block cursor-default"
             style={{ perspective: 1000 }}
             whileHover={{ scale: 1.05, rotateX: 5, rotateY: -5 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
           >
-            {/* 3D Ambient Glow behind the text on hover */}
+            {/* 3D Ambient Glow behind the text on hover — space-violet rim */}
             <motion.div
-              className="absolute -inset-4 bg-gradient-to-r from-gold/10 via-purple-500/10 to-plum-light/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 rounded-full"
+              className="absolute -inset-4 bg-gradient-to-r from-rim/15 via-rim-hi/10 to-rim/15 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 rounded-full"
             />
-            {/* The name text with pb-4 and leading-tight to fix descender clipping */}
-            <h1 className="relative font-serif text-5xl font-semibold text-gradient sm:text-7xl lg:text-8xl pb-4 leading-tight drop-shadow-xl select-none">
+            {/* Cinematic display serif; pb-4 + leading-[1.05] to fix descender clipping */}
+            <h1 className="relative font-display text-6xl text-gradient sm:text-7xl lg:text-8xl pb-4 leading-[1.05] tracking-[-0.01em] drop-shadow-xl select-none">
               {site.name}
             </h1>
           </motion.div>
         </Reveal>
-        
+
         <Reveal delay={0.4} y={20}>
-          <p className="mt-6 max-w-xl text-lg text-cream/70">
+          <p className="mt-6 max-w-xl text-lg text-text/70">
             {site.shortRole}
           </p>
         </Reveal>

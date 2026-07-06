@@ -6,14 +6,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 
 const bootMessages = [
   'SYSTEM_BOOT',
-  'Initializing Atelier',
-  'Loading Environment',
-  'Compiling Neural Materials',
-  'Loading Agent Registry',
-  'Synchronizing Camera',
-  'Initializing Intelligence Core',
-  'Calibrating Interaction Engine',
-  'Entering Atelier...'
+  'ESTABLISHING UPLINK',
+  'RENDERING LUNAR SURFACE',
+  'IGNITING STARFIELD',
+  'CALIBRATING CAMERA RIG',
+  'MAPPING EARTH TERMINATOR',
+  'DEPLOYING SPACECRAFT',
+  'ENTERING ORBIT…'
 ];
 
 export default function Loader() {
@@ -68,14 +67,14 @@ export default function Loader() {
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1.5, ease: "easeInOut" }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#160b1c]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#05060a]"
         >
           <div className="flex flex-col items-center justify-center space-y-8">
             <div className="flex flex-col items-center space-y-2">
               <motion.div 
                 animate={{ opacity: [0.5, 1, 0.5] }} 
                 transition={{ duration: 2, repeat: Infinity }}
-                className="font-jetbrains text-xs tracking-widest text-theme-gold/80 uppercase"
+                className="font-mono text-xs tracking-widest text-rim-hi/80 uppercase"
               >
                 {bootMessages[messageIndex]}
               </motion.div>
@@ -84,7 +83,7 @@ export default function Loader() {
              {/* Subtle progress bar */}
              <div className="w-64 h-[1px] bg-white/10 relative overflow-hidden">
                 <motion.div 
-                  className="absolute left-0 top-0 bottom-0 bg-theme-gold shadow-[0_0_10px_rgba(232,178,92,0.5)]"
+                  className="absolute left-0 top-0 bottom-0 bg-rim shadow-[0_0_12px_rgba(139,111,224,0.6)]"
                   initial={{ width: "0%" }}
                   animate={{ width: `${progress > 0 ? progress : (messageIndex / bootMessages.length) * 100}%` }}
                   transition={{ ease: "linear", duration: 0.2 }}

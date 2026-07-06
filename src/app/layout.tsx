@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Fraunces, Inter, JetBrains_Mono } from 'next/font/google';
+import { Fraunces, Inter, JetBrains_Mono, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import { site } from '@/data/content';
 import Navbar from '@/components/layout/Navbar';
@@ -10,6 +10,15 @@ const fraunces = Fraunces({
   variable: '--font-fraunces',
   display: 'swap',
   weight: ['400', '500', '600', '700', '900'],
+});
+// Cinematic high-contrast display serif — drives the hero name, logo & headings.
+// Instrument Serif ships a single 400 weight (regular + italic); its dramatic
+// thin/thick contrast carries the "movie-title" feel without needing bold weights.
+const instrument = Instrument_Serif({
+  subsets: ['latin'],
+  variable: '--font-instrument',
+  display: 'swap',
+  weight: '400',
 });
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
@@ -36,7 +45,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable} ${jetbrains.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${instrument.variable} ${inter.variable} ${jetbrains.variable}`}>
       <body className="noise relative">
         <Navbar />
         {children}

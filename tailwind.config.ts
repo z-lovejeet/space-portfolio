@@ -23,6 +23,8 @@ const config: Config = {
         cream: SPACE.text,
       },
       fontFamily: {
+        // Cinematic display serif for hero name / logo / headings
+        display: ['var(--font-instrument)', 'Georgia', 'serif'],
         serif: ['var(--font-fraunces)', 'Georgia', 'serif'],
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
         mono: ['var(--font-jetbrains)', 'monospace'],
