@@ -101,8 +101,6 @@ export default function Hero() {
   const nameY = useTransform(sy, (v) => v * 10);
   const hudX = useTransform(sx, (v) => v * 22);
   const hudY = useTransform(sy, (v) => v * 22);
-  const glowX = useTransform(sx, (v) => v * -18);
-  const glowY = useTransform(sy, (v) => v * -18);
 
   const onMove = (e: React.MouseEvent) => {
     if (reduce) return;
@@ -125,25 +123,6 @@ export default function Hero() {
       }}
       viewport={{ amount: 0.2, margin: '-150px' }}
     >
-      {/* Breathing violet bloom behind the headline. Feathered with a radial mask so it
-          fades fully to nothing on all sides — no hard clipped edge / seam vs the next
-          section. (The section no longer uses overflow-hidden, which caused that line.) */}
-      <motion.div
-        aria-hidden
-        style={{
-          x: glowX,
-          y: glowY,
-          WebkitMaskImage: 'radial-gradient(circle, #000 30%, transparent 68%)',
-          maskImage: 'radial-gradient(circle, #000 30%, transparent 68%)',
-        }}
-        className="pointer-events-none absolute left-[-4%] top-[46%] h-[40rem] w-[40rem] -translate-y-1/2 rounded-full"
-      >
-        <motion.div
-          className="h-full w-full rounded-full bg-[radial-gradient(circle,rgba(139,111,224,0.16),rgba(139,111,224,0.04)_48%,transparent_72%)] blur-2xl"
-          animate={reduce ? undefined : { scale: [1, 1.07, 1], opacity: [0.7, 1, 0.7] }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-        />
-      </motion.div>
 
       {/* Vertical edge marker (cinematic framing) */}
       <div className="pointer-events-none absolute left-6 top-1/2 hidden -translate-y-1/2 lg:block">
@@ -197,7 +176,6 @@ export default function Hero() {
                   className="mt-[-0.05em] block bg-gradient-to-r from-[#a98fe6] via-[#d8c9ff] to-[#8b6fe0] bg-[length:200%_auto] bg-clip-text pb-[0.14em] pl-[0.5em] pr-[0.14em] italic text-transparent text-[2.9rem] sm:text-[3.9rem] lg:text-[6.4rem] [animation:gradient-shift_7s_ease-in-out_infinite_reverse]"
                 >
                   {LAST}
-                  <span className="not-italic text-rim">.</span>
                 </motion.span>
               )}
             </h1>

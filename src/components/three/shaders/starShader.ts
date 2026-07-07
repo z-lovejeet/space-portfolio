@@ -74,12 +74,15 @@ export const StarShaderMaterial = {
       // Soft round falloff with a bright, tight core
       float soft = smoothstep(0.5, 0.0, d);
       float core = pow(soft, 3.0);
-      float intensity = core * 0.85 + soft * 0.25;
+      // Higher contrast: punchier core, tighter/dimmer halo so faint fuzz recedes into
+      // the (now darker) void and bright stars read as crisp points.
+      float intensity = core * 1.05 + pow(soft, 1.6) * 0.14;
 
       float alpha = intensity * vTwinkle;
 
-      // Brighter stars read slightly whiter at the core
-      vec3 col = mix(vColor, vec3(1.0), core * 0.5);
+      // Brighter stars read whiter/hotter at the core (more contrast in temperature)
+      vec3 col = mix(vColor, vec3(1.0), core * 0.6);
+      col *= 1.0 + core * 0.35; // slight HDR overshoot on cores → catches bloom
 
       gl_FragColor = vec4(col, alpha);
     }

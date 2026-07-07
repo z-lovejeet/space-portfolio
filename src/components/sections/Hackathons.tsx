@@ -84,7 +84,7 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
     [enterStart, enterEnd, start + chunk * 0.5, exitStart, exitEnd],
     [0, 0.1, 0.25, 0.1, 0]
   );
-  const glowString = useMotionTemplate`rgba(168,85,247,${glowIntensity})`;
+  const glowString = useMotionTemplate`rgba(139,111,224,${glowIntensity})`;
 
   return (
     <motion.div
@@ -121,8 +121,8 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
           animate={{ 
             scale: isHovered ? 1.01 : 1,
             boxShadow: isHovered 
-              ? "0 30px 60px -15px rgba(0,0,0,0.8), inset 0 0 40px rgba(168,85,247,0.15)" 
-              : "0 20px 40px -10px rgba(0,0,0,0.6), inset 0 0 10px rgba(168,85,247,0.05)"
+              ? "0 30px 60px -15px rgba(0,0,0,0.8), inset 0 0 40px rgba(139,111,224,0.15)" 
+              : "0 20px 40px -10px rgba(0,0,0,0.6), inset 0 0 10px rgba(139,111,224,0.05)"
           }}
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
           className="group relative w-full rounded-xl cursor-crosshair border border-white/10 bg-[#0a0a0c]/80 backdrop-blur-3xl overflow-hidden"
@@ -138,7 +138,7 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
           {/* Hover Laser Sweep Effect */}
           <div className="absolute inset-0 pointer-events-none z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 overflow-hidden rounded-xl">
             <motion.div 
-              className="absolute top-0 bottom-0 w-[200%] bg-gradient-to-r from-transparent via-theme-gold/10 to-transparent -left-[100%] mix-blend-overlay"
+              className="absolute top-0 bottom-0 w-[200%] bg-gradient-to-r from-transparent via-rim/10 to-transparent -left-[100%] mix-blend-overlay"
               animate={{ x: isHovered ? ["0%", "150%"] : "0%" }}
               transition={{ duration: 1.5, ease: "easeInOut" }}
             />
@@ -148,7 +148,7 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
           <motion.div 
             className="pointer-events-none absolute -inset-px rounded-xl z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
             style={{
-              background: useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(232,178,92,0.8), transparent 80%)`,
+              background: useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(139,111,224,0.8), transparent 80%)`,
               WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
               WebkitMaskComposite: "xor",
               maskComposite: "exclude",
@@ -164,48 +164,48 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
             {/* Left Column */}
             <div className="flex-1 space-y-6">
               <div>
-                <div className="font-jetbrains text-[9px] text-theme-gold/90 uppercase tracking-[0.2em] mb-3 flex items-center space-x-2">
-                  <span className="w-1 h-1 rounded-full bg-theme-gold animate-pulse shadow-[0_0_10px_rgba(232,178,92,1)]" />
+                <div className="font-mono text-[9px] text-rim/90 uppercase tracking-[0.2em] mb-3 flex items-center space-x-2">
+                  <span className="w-1 h-1 rounded-full bg-rim animate-pulse shadow-[0_0_10px_rgba(139,111,224,1)]" />
                   <span>{mission.event} · {mission.timeConstraint}</span>
                 </div>
-                <h3 className="font-fraunces text-2xl md:text-3xl text-theme-white font-light drop-shadow-lg group-hover:text-theme-gold transition-colors duration-500">
+                <h3 className="font-serif text-2xl md:text-3xl text-text font-light drop-shadow-lg group-hover:text-rim transition-colors duration-500">
                   {mission.name}
                 </h3>
                 {mission.winner && (
-                  <span className="mt-3 inline-block px-2.5 py-1 text-[9px] font-jetbrains uppercase tracking-widest rounded-[4px] border border-theme-gold/30 text-theme-gold bg-theme-gold/10">
+                  <span className="mt-3 inline-block px-2.5 py-1 text-[9px] font-mono uppercase tracking-widest rounded-[4px] border border-rim/30 text-rim bg-rim/10">
                     {mission.result}
                   </span>
                 )}
               </div>
 
               <div>
-                <h4 className="font-jetbrains text-[9px] text-theme-white/40 uppercase tracking-widest mb-2">Problem</h4>
-                <p className="font-inter text-theme-white/70 text-[11px] leading-relaxed font-light pr-4">{mission.problem}</p>
+                <h4 className="font-mono text-[9px] text-text/40 uppercase tracking-widest mb-2">Problem</h4>
+                <p className="font-inter text-text/70 text-[11px] leading-relaxed font-light pr-4">{mission.problem}</p>
               </div>
               
               <div>
-                <h4 className="font-jetbrains text-[9px] text-theme-white/40 uppercase tracking-widest mb-2">Outcome</h4>
-                <p className="font-inter text-theme-gold/80 text-[11px] leading-relaxed font-light">{mission.outcome}</p>
+                <h4 className="font-mono text-[9px] text-text/40 uppercase tracking-widest mb-2">Outcome</h4>
+                <p className="font-inter text-rim/80 text-[11px] leading-relaxed font-light">{mission.outcome}</p>
               </div>
             </div>
 
             {/* Right Column */}
             <div className="flex-[1.2] space-y-6 md:border-l md:border-white/5 md:pl-8">
               <div>
-                <h4 className="font-jetbrains text-[9px] text-theme-white/40 uppercase tracking-widest mb-2">Architecture</h4>
-                <p className="font-inter text-theme-white/80 text-[11px] leading-relaxed font-light mb-3">{mission.solution}</p>
-                <div className="px-3 py-2 bg-white/[0.03] rounded-md border border-white/5 group-hover:border-theme-gold/20 transition-colors duration-500">
-                  <p className="font-jetbrains text-theme-white/60 text-[10px] leading-relaxed font-light">{mission.architecture}</p>
+                <h4 className="font-mono text-[9px] text-text/40 uppercase tracking-widest mb-2">Architecture</h4>
+                <p className="font-inter text-text/80 text-[11px] leading-relaxed font-light mb-3">{mission.solution}</p>
+                <div className="px-3 py-2 bg-white/[0.03] rounded-md border border-white/5 group-hover:border-rim/20 transition-colors duration-500">
+                  <p className="font-mono text-text/60 text-[10px] leading-relaxed font-light">{mission.architecture}</p>
                 </div>
               </div>
 
               <div>
-                <h4 className="font-jetbrains text-[9px] text-theme-white/40 uppercase tracking-widest mb-3">Key Decisions</h4>
+                <h4 className="font-mono text-[9px] text-text/40 uppercase tracking-widest mb-3">Key Decisions</h4>
                 <ul className="space-y-2.5">
                   {mission.decisions.map((decision: string, i: number) => (
                     <li key={i} className="flex items-start space-x-2.5 group/item">
-                      <div className="mt-1 w-1 h-1 rounded-sm bg-white/20 group-hover/item:bg-theme-gold/60 transition-colors duration-300 flex-shrink-0" />
-                      <span className="font-inter text-theme-white/60 group-hover/item:text-theme-white/90 text-[11px] leading-relaxed font-light transition-colors duration-300">{decision}</span>
+                      <div className="mt-1 w-1 h-1 rounded-sm bg-white/20 group-hover/item:bg-rim/60 transition-colors duration-300 flex-shrink-0" />
+                      <span className="font-inter text-text/60 group-hover/item:text-text/90 text-[11px] leading-relaxed font-light transition-colors duration-300">{decision}</span>
                     </li>
                   ))}
                 </ul>
@@ -286,7 +286,7 @@ export default function Hackathons() {
               <motion.div
                 key={i}
                 style={{ scale: ringScale, opacity: ringOpacity }}
-                className="absolute w-[300px] h-[300px] rounded-full border border-theme-gold/30 pointer-events-none"
+                className="absolute w-[300px] h-[300px] rounded-full border border-rim/30 pointer-events-none"
               />
             );
           })}
@@ -300,11 +300,11 @@ export default function Hackathons() {
             }}
             className="absolute z-50 flex flex-col items-center justify-center pointer-events-none"
           >
-            <h2 className="font-fraunces text-5xl md:text-7xl text-theme-white font-light tracking-widest uppercase mb-4 text-center mix-blend-screen drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]">
+            <h2 className="font-serif text-5xl md:text-7xl text-text font-light tracking-widest uppercase mb-4 text-center mix-blend-screen drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]">
               Missions
             </h2>
-            <div className="w-24 h-[1px] bg-theme-gold/50" />
-            <div className="mt-4 font-jetbrains text-xs text-theme-gold/60 tracking-[0.4em] uppercase">
+            <div className="w-24 h-[1px] bg-rim/50" />
+            <div className="mt-4 font-mono text-xs text-rim/60 tracking-[0.4em] uppercase">
               Initiate Override
             </div>
           </motion.div>
@@ -331,11 +331,11 @@ export default function Hackathons() {
             }}
             className="absolute z-50 flex flex-col items-center justify-center pointer-events-none"
           >
-            <h2 className="font-fraunces text-4xl md:text-6xl text-theme-white font-light tracking-widest uppercase mb-4 text-center mix-blend-screen drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]">
+            <h2 className="font-serif text-4xl md:text-6xl text-text font-light tracking-widest uppercase mb-4 text-center mix-blend-screen drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]">
               Missions Complete
             </h2>
-            <div className="w-24 h-[1px] bg-theme-gold/50 mx-auto" />
-            <div className="mt-4 font-jetbrains text-xs text-theme-gold/60 tracking-[0.4em] uppercase text-center">
+            <div className="w-24 h-[1px] bg-rim/50 mx-auto" />
+            <div className="mt-4 font-mono text-xs text-rim/60 tracking-[0.4em] uppercase text-center">
               Returning to Base
             </div>
           </motion.div>

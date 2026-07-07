@@ -16,13 +16,13 @@ export default function SectionHeading({ eyebrow, title, subtitle, align = 'cent
     <Reveal>
       <div className={`mb-14 flex flex-col ${alignment}`}>
         {eyebrow && (
-          <span className="mb-3 font-mono text-xs uppercase tracking-[0.35em] text-gold">
+          <span className="mb-3 font-mono text-xs uppercase tracking-[0.35em] text-rim-hi/80">
             {eyebrow}
           </span>
         )}
-        <h2 className="font-serif text-4xl font-semibold text-cream sm:text-5xl">{title}</h2>
-        {subtitle && <p className="mt-4 max-w-2xl text-cream/60">{subtitle}</p>}
-        <span className="mt-6 h-px w-24 bg-gradient-to-r from-transparent via-gold to-transparent" />
+        <h2 className="font-serif text-4xl font-semibold text-text sm:text-5xl">{title}</h2>
+        {subtitle && <p className="mt-4 max-w-2xl text-text/60">{subtitle}</p>}
+        <span className="mt-6 h-px w-24 bg-gradient-to-r from-transparent via-rim to-transparent" />
       </div>
     </Reveal>
   );

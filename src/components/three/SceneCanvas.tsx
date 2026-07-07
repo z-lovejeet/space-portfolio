@@ -14,6 +14,7 @@ import InteractionController from './InteractionController';
 import CosmicField from './CosmicField';
 import SpaceBackdrop from './SpaceBackdrop';
 import MilkyWay from './MilkyWay';
+import SunRays from './SunRays';
 import Spacecraft from './Spacecraft';
 import SpaceDust from './SpaceDust';
 import PostFX from './PostFX';
@@ -94,6 +95,8 @@ export default function SceneCanvas() {
           {/* Clean deep-space sky + the Milky Way band behind everything */}
           <SpaceBackdrop />
           <MilkyWay />
+          {/* Realistic sun glow + volumetric shafts from the sunlight's own angle */}
+          <SunRays />
 
           <group position={[0, 0, 0]}>
             <Moon />

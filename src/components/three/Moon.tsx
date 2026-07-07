@@ -61,7 +61,7 @@ export default function Moon() {
         if (mat) {
           mat.roughness = 1.0;   // fully matte regolith → no sparkling specular
           mat.metalness = 0.0;
-          mat.envMapIntensity = 0.12; // low so the shadow side stays dark
+          mat.envMapIntensity = 0.06; // very low so the shadow side reads near-black (contrast)
           if (mat.map) {
             mat.map.anisotropy = 8;          // crisp at grazing angles
             mat.map.generateMipmaps = true;  // mip filtering kills texture shimmer
@@ -120,7 +120,7 @@ export default function Moon() {
     // --- Stable moonlight: fixed in the moon's frame so it never reads as a
     // roving external spotlight. The surface simply rotates beneath it. ---
     if (keyLightRef.current) {
-      const targetIntensity = hovered ? 3.0 : 2.6;
+      const targetIntensity = hovered ? 3.9 : 3.4; // brighter lit side → deeper terminator contrast
       keyLightRef.current.intensity = THREE.MathUtils.lerp(keyLightRef.current.intensity, targetIntensity, 0.05);
     }
   });
@@ -137,11 +137,13 @@ export default function Moon() {
         document.body.style.cursor = 'auto';
       }}
     >
-      {/* Stable sunlight from the TOP-RIGHT → ~35% of the moon (bottom-left) in shadow */}
-      <directionalLight ref={keyLightRef} position={[6.5, 6, 4]} intensity={3.0} color={COLORS.keyLight} />
+      {/* Stable sunlight from the TOP-RIGHT (matches Earth sunDir ~(0.62,0.6,0.34)) →
+          ~35% of the moon (bottom-left) in shadow. Brighter key for a punchier lit side. */}
+      <directionalLight ref={keyLightRef} position={[6.5, 6, 4]} intensity={3.5} color={COLORS.keyLight} />
 
-      {/* Cool back rim-light — very low so the shadowed side stays genuinely dark */}
-      <directionalLight position={[-6, -1, -4]} intensity={0.28} color={COLORS.rimLight} />
+      {/* Cool back rim-light — lowered further so the shadowed side is genuinely dark
+          → stronger light/shadow contrast across the terminator. */}
+      <directionalLight position={[-6, -1, -4]} intensity={0.16} color={COLORS.rimLight} />
 
       {/* Realistic lunar surface */}
       <group ref={spinRef} rotation={[0.1, 0, 0]}>

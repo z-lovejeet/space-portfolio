@@ -10,10 +10,10 @@ export default function Skills() {
       <div className="container mx-auto px-6 md:px-12 pointer-events-auto relative z-10">
         
         <div className="mb-24 text-right flex flex-col items-end">
-          <h2 className="font-fraunces text-4xl md:text-5xl text-theme-white font-light tracking-wide mb-6">
-            Engineering <span className="text-theme-white/50 italic">Capabilities</span>
+          <h2 className="font-serif text-4xl md:text-5xl text-text font-light tracking-wide mb-6">
+            Engineering <span className="text-text/50 italic">Capabilities</span>
           </h2>
-          <div className="w-12 h-[1px] bg-theme-gold/50" />
+          <div className="w-12 h-[1px] bg-rim/50" />
         </div>
 
         {/* Constellation Grid */}
@@ -36,8 +36,8 @@ export default function Skills() {
                 }}
               >
                 <div className="flex items-center space-x-4">
-                  <div className="w-1 h-1 rounded-full bg-theme-gold/50" />
-                  <h3 className="font-jetbrains text-sm tracking-widest text-theme-white/90 uppercase">
+                  <div className="w-1 h-1 rounded-full bg-rim/50" />
+                  <h3 className="font-mono text-sm tracking-widest text-text/90 uppercase">
                     {group.category}
                   </h3>
                 </div>
@@ -49,8 +49,8 @@ export default function Skills() {
                       className={`px-4 py-2 text-sm font-inter transition-colors duration-300 rounded-xl border
                         /* REMOVED shadows to fix GPU compositor lag */
                         ${skill.learning 
-                          ? 'border-theme-gold/40 text-theme-gold bg-black/90 hover:bg-black hover:border-theme-gold/80' 
-                          : 'border-white/20 text-theme-white bg-black/80 hover:bg-black hover:border-white/50'
+                          ? 'border-rim/40 text-rim bg-black/90 hover:bg-black hover:border-rim/80' 
+                          : 'border-white/20 text-text bg-black/80 hover:bg-black hover:border-white/50'
                         }`}
                     >
                       {skill.name}

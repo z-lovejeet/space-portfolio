@@ -168,10 +168,19 @@ Iterated the ending to match the user's reference (`screenshots/ChatGPT Image Ju
 - **globals.css**: aligned remaining **blue leftovers → purple rim** — `.glass` border/shadow `rgba(91,141,214)`→`rgba(139,111,224)`, `.glass-hover` `rgba(143,184,255)`→`rgba(183,155,255)`, `.text-gradient` mid-stop `#8fb8ff`→`#b79bff` (rimHi), `::selection` + scrollbar-hover + `--accent` → `#8b6fe0`.
 - Verified: `tsc` clean, `next build` ✓. All P7 files clean of legacy/invalid classes.
 
-### ▶️ NEXT: Phase 8 — Section Headings & Scroll Motion Polish (content untouched)
-Re-skin each section's *frame* + motion only (copy/data frozen): `ui/SectionHeading.tsx`, `Reveal.tsx`, `Pill.tsx`, `GlassCard.tsx`, `MagneticButton.tsx` recolored to space tokens + tasteful zero-g float/drift + refined reveal easing/stagger; section wrappers/headings/hover/glow. **Fold in the remaining invalid `theme-*` classes in `Contact.tsx`** (many: `text-theme-white`, `text-theme-gold`, `bg-theme-plum-light`…). Then P9 perf/a11y/cleanup.
-Note: dead `orb`/`particles`/`material` blocks still in `config.ts` (harmless) — remove in Phase 9.
-Consider migrating `MagneticButton`/ui to `font-display` or `rim`/`void` semantic classes (they currently render purple via legacy aliases).
+### ✅ Phase 7.5 — Hero redesign (user feedback, DONE)
+Rebuilt `Hero.tsx` from a static text stack into a cinematic "mission-control" hero: layered pointer-parallax (name/HUD/glow at different rates, spring-smoothed), masked line-reveal entrance, breathing violet bloom (radial-masked so no clipped seam vs next section — the old `overflow-hidden` on the section caused a visible line), live IST clock, animated **role rotator** (AI Engineer → ML Engineer → Software Developer), draw-in hairline, "Open to opportunities" status chip, animated scroll cue. **Whole hero column floats as one synced unit** (`animate-float-up`, 6s) matching other sections. Name = **Fraunces** (`font-serif`) editorial wordmark (dropped Instrument Serif for the name — too "AI-generated"), two-line: "Lovejeet" silver gradient + "*Singh.*" italic lilac gradient, ~15% smaller. **Descender clip (j/g) permanently fixed** by removing `overflow-hidden` from the name entirely (slide+fade reveal instead of mask-wipe). Removed the "SYSTEM_BOOT" eyebrow per user. Instrument Serif still wired + used for nav/footer logo.
+
+### ✅ Phase 8 — Section Re-skin & Class Migration (DONE)
+- **Root problem found & fixed:** the 7 sections were riddled with **undefined** Tailwind classes — `theme-gold` (95×), `theme-white` (59×), `font-jetbrains` (29×), `font-fraunces` (13×), plus gold hex/rgba — none of which were defined in the config, so headings rendered in fallback **Inter (not serif)** with **no accent colors**. This was a big cause of the "dull/flat" feel. Migrated ALL of them to real space tokens via ordered perl sweep across `sections/*.tsx` + `ui/*.tsx`: `theme-gold→rim`, `theme-white→text`, `font-jetbrains→font-mono`, `font-fraunces→font-serif`, `plum-*→void`, `violet-glow→rim`, gold `#e8b25c`/`rgba(232,178,92)`→`#8b6fe0`/`rgba(139,111,224)`, `rgba(168,85,247)`→rim purple, `border/text/bg-gold→-rim`, `text-cream→text-text`.
+- Section **headings** now render in real Fraunces `text-text` with italic accent sub-words (mix of `text-rim/80` purple + `text-text/50` muted) — the intended editorial look, previously invisible.
+- Shared **UI recolored**: `SectionHeading` (eyebrow `text-rim-hi/80`, divider `via-rim`), `Pill` (`border-rim`, learning badge `text-rim-hi`), `MagneticButton` (primary `bg-rim text-void` + purple glow, ghost `border-rim`). These cascade to every section.
+- Existing per-section float/drift + 3D spotlight cards (About SYS_SPECS, Skills constellation, etc.) kept — they now animate in purple.
+- Verified: **zero** undefined legacy classes remain in `src/` (only the legit `--font-*` variable defs in `layout.tsx`). `tsc` clean, `next build` ✓.
+
+### ▶️ NEXT: Phase 9 — Perf, Accessibility, Cross-Device, Cleanup, Ship
+Perf pass (DPR/FX gating/counts on real mobile, target 60fps), full reduced-motion audit, WebGL fallback, remove temporary Tailwind legacy aliases (`plum/dusk/gold/violet/cream` in `tailwind.config.ts`) now that all usages are migrated, delete dead `orb`/`particles`/`material` blocks in `config.ts`, repo hygiene (test.css/.DS_Store, gitignore moon-original.glb), optional favicon/OG/resume.
+Note: the legacy color aliases in `tailwind.config.ts` are now UNUSED by sections/ui — safe to remove in P9 (double-check `three/` + `layout/` first).
 Tunables the user may want after seeing bloom: Bloom `intensity`/`luminanceThreshold`, grain `opacity`, vignette `darkness`; Earth city-lights brightness now that bloom is on.
 
 **Gotchas for next session:**

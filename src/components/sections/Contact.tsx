@@ -74,8 +74,8 @@ export default function Contact() {
     <section id="contact" className="relative w-full min-h-screen py-32 overflow-hidden flex items-center justify-center">
       {/* Dynamic Background */}
       <div className="absolute inset-0 w-full h-full pointer-events-none">
-        <div className="absolute top-1/4 -right-1/4 w-[800px] h-[800px] bg-theme-gold/5 rounded-full blur-[120px] mix-blend-screen animate-pulse-slow" />
-        <div className="absolute -bottom-1/4 -left-1/4 w-[600px] h-[600px] bg-theme-plum-light/5 rounded-full blur-[100px] mix-blend-screen" />
+        <div className="absolute top-1/4 -right-1/4 w-[800px] h-[800px] bg-rim/5 rounded-full blur-[120px] mix-blend-screen animate-pulse-slow" />
+        <div className="absolute -bottom-1/4 -left-1/4 w-[600px] h-[600px] bg-rim-hi/5 rounded-full blur-[100px] mix-blend-screen" />
       </div>
 
       <div className="max-w-7xl mx-auto px-6 w-full relative z-10">
@@ -87,11 +87,11 @@ export default function Contact() {
           
           {/* Left Side: Header & Info */}
           <Reveal delay={0.2} className="flex flex-col items-start text-left">
-            <h2 className="font-fraunces text-4xl md:text-5xl text-theme-white font-light tracking-wide mb-8">
-              Let's <br/><span className="text-theme-white/50 italic">Connect</span>
+            <h2 className="font-serif text-4xl md:text-5xl text-text font-light tracking-wide mb-8">
+              Let's <br/><span className="text-text/50 italic">Connect</span>
             </h2>
             
-            <p className="font-inter text-theme-white/60 text-base md:text-lg mb-12 max-w-md leading-relaxed">
+            <p className="font-inter text-text/60 text-base md:text-lg mb-12 max-w-md leading-relaxed">
               Whether it's a deep technical challenge or a new venture, I'm always open to a conversation. Let's build something remarkable.
             </p>
 
@@ -99,29 +99,29 @@ export default function Contact() {
               
               {/* All Socials (Logos Only) */}
               <div className="flex items-center space-x-4">
-                <a href={`mailto:${social.email}`} className="group w-10 h-10 rounded-full border border-theme-white/20 flex items-center justify-center hover:border-theme-gold hover:bg-theme-gold/10 hover:scale-110 transition-all duration-300">
-                  <Mail className="w-4 h-4 text-theme-white/60 group-hover:text-theme-gold transition-colors" />
+                <a href={`mailto:${social.email}`} className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300">
+                  <Mail className="w-4 h-4 text-text/60 group-hover:text-rim transition-colors" />
                 </a>
-                <a href={social.github} target="_blank" rel="noopener noreferrer" className="group w-10 h-10 rounded-full border border-theme-white/20 flex items-center justify-center hover:border-theme-gold hover:bg-theme-gold/10 hover:scale-110 transition-all duration-300">
-                  <Github className="w-4 h-4 text-theme-white/60 group-hover:text-theme-gold transition-colors" />
+                <a href={social.github} target="_blank" rel="noopener noreferrer" className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300">
+                  <Github className="w-4 h-4 text-text/60 group-hover:text-rim transition-colors" />
                 </a>
-                <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className="group w-10 h-10 rounded-full border border-theme-white/20 flex items-center justify-center hover:border-theme-gold hover:bg-theme-gold/10 hover:scale-110 transition-all duration-300">
-                  <Linkedin className="w-4 h-4 text-theme-white/60 group-hover:text-theme-gold transition-colors" />
+                <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300">
+                  <Linkedin className="w-4 h-4 text-text/60 group-hover:text-rim transition-colors" />
                 </a>
-                <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="group w-10 h-10 rounded-full border border-theme-white/20 flex items-center justify-center hover:border-theme-gold hover:bg-theme-gold/10 hover:scale-110 transition-all duration-300">
-                  <Instagram className="w-4 h-4 text-theme-white/60 group-hover:text-theme-gold transition-colors" />
+                <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300">
+                  <Instagram className="w-4 h-4 text-text/60 group-hover:text-rim transition-colors" />
                 </a>
-                <a href={social.discord} target="_blank" rel="noopener noreferrer" className="group w-10 h-10 rounded-full border border-theme-white/20 flex items-center justify-center hover:border-theme-gold hover:bg-theme-gold/10 hover:scale-110 transition-all duration-300">
-                  <DiscordIcon className="w-4 h-4 text-theme-white/60 group-hover:text-theme-gold transition-colors" />
+                <a href={social.discord} target="_blank" rel="noopener noreferrer" className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300">
+                  <DiscordIcon className="w-4 h-4 text-text/60 group-hover:text-rim transition-colors" />
                 </a>
               </div>
 
-              <div className="pt-8 w-full border-t border-theme-white/10 flex items-center justify-start">
+              <div className="pt-8 w-full border-t border-text/10 flex items-center justify-start">
                 <a 
                   href={site.resumeUrl} 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="relative z-50 inline-flex items-center justify-center font-jetbrains text-xs tracking-[0.2em] uppercase text-theme-white/60 hover:text-theme-gold transition-all duration-500 py-3 px-6 border border-transparent hover:border-theme-gold/30 hover:bg-theme-gold/5 rounded-lg cursor-pointer"
+                  className="relative z-50 inline-flex items-center justify-center font-mono text-xs tracking-[0.2em] uppercase text-text/60 hover:text-rim transition-all duration-500 py-3 px-6 border border-transparent hover:border-rim/30 hover:bg-rim/5 rounded-lg cursor-pointer"
                 >
                   [ View Resume ]
                 </a>
@@ -143,12 +143,12 @@ export default function Contact() {
                     setFormState({...formState, name: e.target.value});
                     if (errors.name) setErrors({...errors, name: ''});
                   }}
-                  className={`w-full bg-white/5 border ${errors.name ? 'border-red-500/50 focus:border-red-500' : 'border-white/10 focus:border-theme-gold'} rounded-2xl px-6 pt-8 pb-4 font-inter text-theme-white focus:outline-none focus:bg-white/10 transition-all peer placeholder-transparent`}
+                  className={`w-full bg-white/5 border ${errors.name ? 'border-red-500/50 focus:border-red-500' : 'border-white/10 focus:border-rim'} rounded-2xl px-6 pt-8 pb-4 font-inter text-text focus:outline-none focus:bg-white/10 transition-all peer placeholder-transparent`}
                   placeholder="Your Name"
                 />
                 <label 
                   htmlFor="name" 
-                  className={`absolute left-6 top-6 font-jetbrains text-xs tracking-widest uppercase transition-all duration-300 peer-focus:top-3 peer-focus:text-[10px] peer-valid:top-3 peer-valid:text-[10px] pointer-events-none ${errors.name ? 'text-red-400 peer-focus:text-red-400 peer-valid:text-red-400' : 'text-theme-white/40 peer-focus:text-theme-gold peer-valid:text-theme-white/40'}`}
+                  className={`absolute left-6 top-6 font-mono text-xs tracking-widest uppercase transition-all duration-300 peer-focus:top-3 peer-focus:text-[10px] peer-valid:top-3 peer-valid:text-[10px] pointer-events-none ${errors.name ? 'text-red-400 peer-focus:text-red-400 peer-valid:text-red-400' : 'text-text/40 peer-focus:text-rim peer-valid:text-text/40'}`}
                 >
                   Your Name
                 </label>
@@ -170,12 +170,12 @@ export default function Contact() {
                     setFormState({...formState, email: e.target.value});
                     if (errors.email) setErrors({...errors, email: ''});
                   }}
-                  className={`w-full bg-white/5 border ${errors.email ? 'border-red-500/50 focus:border-red-500' : 'border-white/10 focus:border-theme-gold'} rounded-2xl px-6 pt-8 pb-4 font-inter text-theme-white focus:outline-none focus:bg-white/10 transition-all peer placeholder-transparent`}
+                  className={`w-full bg-white/5 border ${errors.email ? 'border-red-500/50 focus:border-red-500' : 'border-white/10 focus:border-rim'} rounded-2xl px-6 pt-8 pb-4 font-inter text-text focus:outline-none focus:bg-white/10 transition-all peer placeholder-transparent`}
                   placeholder="Your Email"
                 />
                 <label 
                   htmlFor="email" 
-                  className={`absolute left-6 top-6 font-jetbrains text-xs tracking-widest uppercase transition-all duration-300 peer-focus:top-3 peer-focus:text-[10px] peer-valid:top-3 peer-valid:text-[10px] pointer-events-none ${errors.email ? 'text-red-400 peer-focus:text-red-400 peer-valid:text-red-400' : 'text-theme-white/40 peer-focus:text-theme-gold peer-valid:text-theme-white/40'}`}
+                  className={`absolute left-6 top-6 font-mono text-xs tracking-widest uppercase transition-all duration-300 peer-focus:top-3 peer-focus:text-[10px] peer-valid:top-3 peer-valid:text-[10px] pointer-events-none ${errors.email ? 'text-red-400 peer-focus:text-red-400 peer-valid:text-red-400' : 'text-text/40 peer-focus:text-rim peer-valid:text-text/40'}`}
                 >
                   Your Email
                 </label>
@@ -199,12 +199,12 @@ export default function Contact() {
                     e.target.style.height = 'auto';
                     e.target.style.height = `${e.target.scrollHeight}px`;
                   }}
-                  className={`w-full bg-white/5 border ${errors.message ? 'border-red-500/50 focus:border-red-500' : 'border-white/10 focus:border-theme-gold'} rounded-2xl px-6 pt-8 pb-4 font-inter text-theme-white focus:outline-none focus:bg-white/10 transition-all peer placeholder-transparent resize-none min-h-[140px] overflow-hidden`}
+                  className={`w-full bg-white/5 border ${errors.message ? 'border-red-500/50 focus:border-red-500' : 'border-white/10 focus:border-rim'} rounded-2xl px-6 pt-8 pb-4 font-inter text-text focus:outline-none focus:bg-white/10 transition-all peer placeholder-transparent resize-none min-h-[140px] overflow-hidden`}
                   placeholder="Your Message"
                 />
                 <label 
                   htmlFor="message" 
-                  className={`absolute left-6 top-6 font-jetbrains text-xs tracking-widest uppercase transition-all duration-300 peer-focus:top-3 peer-focus:text-[10px] peer-valid:top-3 peer-valid:text-[10px] pointer-events-none ${errors.message ? 'text-red-400 peer-focus:text-red-400 peer-valid:text-red-400' : 'text-theme-white/40 peer-focus:text-theme-gold peer-valid:text-theme-white/40'}`}
+                  className={`absolute left-6 top-6 font-mono text-xs tracking-widest uppercase transition-all duration-300 peer-focus:top-3 peer-focus:text-[10px] peer-valid:top-3 peer-valid:text-[10px] pointer-events-none ${errors.message ? 'text-red-400 peer-focus:text-red-400 peer-valid:text-red-400' : 'text-text/40 peer-focus:text-rim peer-valid:text-text/40'}`}
                 >
                   Your Message
                 </label>
@@ -217,7 +217,7 @@ export default function Contact() {
               </div>
 
               {status === 'error' && (
-                <div className="font-jetbrains text-xs text-red-500 tracking-widest uppercase px-2">
+                <div className="font-mono text-xs text-red-500 tracking-widest uppercase px-2">
                   Failed to send message. Please try again.
                 </div>
               )}
@@ -227,14 +227,14 @@ export default function Contact() {
                   type="submit" 
                   variant="ghost" 
                   disabled={status === 'submitting' || status === 'success'}
-                  className={status === 'success' ? 'border-theme-gold bg-theme-gold/10' : ''}
+                  className={status === 'success' ? 'border-rim bg-rim/10' : ''}
                 >
                   {status === 'submitting' ? (
                     <span className="animate-pulse tracking-[0.3em] uppercase">Sending...</span>
                   ) : status === 'success' ? (
                     <>
-                      <Send className="w-4 h-4 text-theme-gold" />
-                      <span className="text-theme-gold tracking-[0.2em] uppercase">Delivered</span>
+                      <Send className="w-4 h-4 text-rim" />
+                      <span className="text-rim tracking-[0.2em] uppercase">Delivered</span>
                     </>
                   ) : (
                     <>

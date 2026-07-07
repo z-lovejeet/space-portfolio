@@ -12,8 +12,8 @@ function HoverWord({ children }: { children: string }) {
     <motion.span 
       whileHover={{ 
         y: -2,
-        color: "#e8b25c", // theme-gold
-        textShadow: "0px 5px 15px rgba(232,178,92,0.4)"
+        color: "#8b6fe0", // rim
+        textShadow: "0px 5px 15px rgba(139,111,224,0.4)"
       }}
       transition={{ 
         type: "spring", 
@@ -32,8 +32,8 @@ function ScrollLog({ children }: { children: string }) {
   const words = children.split(" ");
 
   return (
-    <p className="font-inter text-theme-white/90 text-lg leading-relaxed relative pl-6 border-l border-theme-gold/20 flex flex-wrap">
-      <span className="absolute -left-[5px] top-2 w-2 h-2 rounded-full bg-theme-gold/50 shadow-[0_0_8px_rgba(232,178,92,0.5)]" />
+    <p className="font-inter text-text/90 text-lg leading-relaxed relative pl-6 border-l border-rim/20 flex flex-wrap">
+      <span className="absolute -left-[5px] top-2 w-2 h-2 rounded-full bg-rim/50 shadow-[0_0_8px_rgba(139,111,224,0.5)]" />
       {words.map((word, i) => (
         <HoverWord key={i}>
           {word}
@@ -104,7 +104,7 @@ function SpecsCard3D() {
           <motion.div 
             className="pointer-events-none absolute inset-0 z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
             style={{
-              background: useMotionTemplate`radial-gradient(500px circle at ${mouseX}px ${mouseY}px, rgba(168,85,247,0.08), transparent 80%)`,
+              background: useMotionTemplate`radial-gradient(500px circle at ${mouseX}px ${mouseY}px, rgba(139,111,224,0.08), transparent 80%)`,
             }}
           />
         </div>
@@ -113,7 +113,7 @@ function SpecsCard3D() {
         <motion.div 
           className="pointer-events-none absolute -inset-px rounded-2xl z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
           style={{
-            background: useMotionTemplate`radial-gradient(250px circle at ${mouseX}px ${mouseY}px, rgba(232,178,92,0.5), transparent 80%)`,
+            background: useMotionTemplate`radial-gradient(250px circle at ${mouseX}px ${mouseY}px, rgba(139,111,224,0.5), transparent 80%)`,
             WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
             WebkitMaskComposite: "xor",
             maskComposite: "exclude",
@@ -128,24 +128,24 @@ function SpecsCard3D() {
           style={{ transform: "translateZ(30px)" }}
         >
           {/* Terminal Header */}
-          <div className="flex items-center justify-between mb-8 border-b border-theme-gold/20 pb-4">
+          <div className="flex items-center justify-between mb-8 border-b border-rim/20 pb-4">
             <div className="flex items-center space-x-3">
-              <div className="w-2 h-2 rounded-full bg-theme-gold animate-pulse shadow-[0_0_8px_rgba(232,178,92,0.8)]" />
-              <div className="font-jetbrains text-xs tracking-widest text-theme-gold/80 uppercase">
+              <div className="w-2 h-2 rounded-full bg-rim animate-pulse shadow-[0_0_8px_rgba(139,111,224,0.8)]" />
+              <div className="font-mono text-xs tracking-widest text-rim/80 uppercase">
                 SYS_SPECS
               </div>
             </div>
-            <div className="font-jetbrains text-[10px] text-theme-white/30 uppercase">
+            <div className="font-mono text-[10px] text-text/30 uppercase">
               Status: ONLINE
             </div>
           </div>
           
           {/* Specs List */}
-          <ul className="space-y-4 font-jetbrains text-sm">
+          <ul className="space-y-4 font-mono text-sm">
             {about.specs.map((spec, i) => (
               <li key={i} className="flex flex-col sm:flex-row sm:justify-between border-b border-white/5 pb-3 transition-colors group-hover:border-white/10">
-                <span className="text-theme-white/50 mb-1 sm:mb-0 uppercase text-xs tracking-wider">{spec.label}</span>
-                <span className="text-theme-white/90 text-right drop-shadow-sm">{spec.value}</span>
+                <span className="text-text/50 mb-1 sm:mb-0 uppercase text-xs tracking-wider">{spec.label}</span>
+                <span className="text-text/90 text-right drop-shadow-sm">{spec.value}</span>
               </li>
             ))}
           </ul>
@@ -169,9 +169,9 @@ export default function About() {
           
           {/* Left Column: Narrative */}
           <div className="lg:col-span-6 flex flex-col">
-            <h2 className="font-fraunces text-4xl md:text-5xl lg:text-6xl text-theme-white font-light tracking-wide mb-12 drop-shadow-lg">
+            <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-text font-light tracking-wide mb-12 drop-shadow-lg">
               Intelligence <br />
-              <span className="text-theme-gold/80 italic">Architecture</span>
+              <span className="text-rim/80 italic">Architecture</span>
             </h2>
             
             <motion.div 

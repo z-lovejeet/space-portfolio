@@ -40,8 +40,8 @@ export default function MagneticButton({
   const styles = disabled
     ? 'border border-white/5 bg-white/5 text-white/40 cursor-not-allowed'
     : variant === 'primary'
-      ? 'bg-gold/90 text-plum-deep hover:bg-gold hover:shadow-[0_0_30px_rgba(232,178,92,0.4)] border border-gold/50 cursor-pointer'
-      : 'border border-gold/20 bg-white/5 text-cream hover:border-gold/60 hover:bg-white/10 hover:shadow-[0_0_20px_rgba(232,178,92,0.1)] cursor-pointer';
+      ? 'bg-rim/90 text-void hover:bg-rim hover:shadow-[0_0_30px_rgba(139,111,224,0.4)] border border-rim/50 cursor-pointer'
+      : 'border border-rim/20 bg-white/5 text-text hover:border-rim/60 hover:bg-white/10 hover:shadow-[0_0_20px_rgba(139,111,224,0.1)] cursor-pointer';
 
   const inner = (
     <motion.div

@@ -27,9 +27,10 @@ export default function MilkyWay() {
       new THREE.ShaderMaterial({
         uniforms: {
           uMap: { value: tex },
-          uTint: { value: new THREE.Color('#d8d0ec') },
+          uTint: { value: new THREE.Color('#ded5f2') },
           uOpacity: { value: 1.0 },
           uFeather: { value: 0.32 }, // fraction of the plane faded at each edge
+          uContrast: { value: 1.35 }, // >1 deepens dust lanes, lifts the bright band
         },
         transparent: true,
         depthWrite: false,
@@ -49,14 +50,20 @@ export default function MilkyWay() {
           uniform vec3 uTint;
           uniform float uOpacity;
           uniform float uFeather;
+          uniform float uContrast;
           varying vec2 vUv;
           void main() {
-            vec3 col = texture2D(uMap, vUv).rgb * uTint;
+            vec3 raw = texture2D(uMap, vUv).rgb;
+            // Contrast curve around the mid dust level: darkens the faint haze/dust lanes
+            // toward black and lifts the bright galactic core → more depth, less flat wash.
+            vec3 col = pow(raw, vec3(uContrast)) * (1.0 + (uContrast - 1.0) * 0.6) * uTint;
             // Feather the rectangle edges so the plane boundary is invisible
             vec2 d = min(vUv, 1.0 - vUv);
             float edge = smoothstep(0.0, uFeather, d.x) * smoothstep(0.0, uFeather, d.y);
             // Additive: contribution scales by alpha → black stays black, edges dissolve
-            gl_FragColor = vec4(col, edge * uOpacity);
+            // Weight alpha by brightness too, so dim dust contributes even less (more contrast).
+            float lum = dot(col, vec3(0.299, 0.587, 0.114));
+            gl_FragColor = vec4(col, edge * uOpacity * (0.55 + 0.45 * smoothstep(0.0, 0.5, lum)));
           }
         `,
       }),

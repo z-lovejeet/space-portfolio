@@ -15,9 +15,10 @@ export default function SpaceBackdrop() {
     () =>
       new THREE.ShaderMaterial({
         uniforms: {
-          // Subtle purple-tinted deep space (permanent violet vibe, no clouds)
-          uTop: { value: new THREE.Color('#0c0918') },
-          uBottom: { value: new THREE.Color('#040308') },
+          // Deeper, higher-contrast void — near-black with just a whisper of violet at
+          // the top, dropping to true black below so stars/Milky Way pop harder.
+          uTop: { value: new THREE.Color('#080510') },
+          uBottom: { value: new THREE.Color('#010102') },
         },
         side: THREE.BackSide,
         depthWrite: false,

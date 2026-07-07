@@ -68,7 +68,7 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
           <motion.div 
             className="pointer-events-none absolute inset-0 z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
             style={{
-              background: useMotionTemplate`radial-gradient(600px circle at ${mouseX}px ${mouseY}px, rgba(232,178,92,0.06), transparent 80%)`,
+              background: useMotionTemplate`radial-gradient(600px circle at ${mouseX}px ${mouseY}px, rgba(139,111,224,0.06), transparent 80%)`,
             }}
           />
         </div>
@@ -77,7 +77,7 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
         <motion.div 
           className="pointer-events-none absolute -inset-px rounded-3xl z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
           style={{
-            background: useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(232,178,92,0.4), transparent 80%)`,
+            background: useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(139,111,224,0.4), transparent 80%)`,
             WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
             WebkitMaskComposite: "xor",
             maskComposite: "exclude",
@@ -91,21 +91,21 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
           className="relative p-8 flex flex-col justify-end z-30 pointer-events-none"
           style={{ transform: "translateZ(40px)" }}
         >
-          <div className="absolute left-4 top-8 bottom-8 w-[1px] bg-gradient-to-b from-transparent via-theme-gold/30 to-transparent opacity-30 group-hover:opacity-100 transition-opacity duration-700" />
+          <div className="absolute left-4 top-8 bottom-8 w-[1px] bg-gradient-to-b from-transparent via-rim/30 to-transparent opacity-30 group-hover:opacity-100 transition-opacity duration-700" />
 
           <div className="ml-4 transition-all duration-500 pointer-events-auto">
             {project.status && (
-              <div className="font-jetbrains text-[10px] text-theme-gold uppercase tracking-widest mb-4 flex items-center space-x-2 drop-shadow-md">
-                <span className="w-1.5 h-1.5 rounded-full bg-theme-gold animate-pulse shadow-[0_0_8px_rgba(232,178,92,1)]" />
+              <div className="font-mono text-[10px] text-rim uppercase tracking-widest mb-4 flex items-center space-x-2 drop-shadow-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-rim animate-pulse shadow-[0_0_8px_rgba(139,111,224,1)]" />
                 <span>{project.status}</span>
               </div>
             )}
             
-            <h3 className="font-fraunces text-2xl md:text-3xl text-white mb-2 font-light drop-shadow-md">
+            <h3 className="font-serif text-2xl md:text-3xl text-white mb-2 font-light drop-shadow-md">
               {project.name}
             </h3>
             
-            <p className="font-inter text-theme-white/80 text-sm mb-4 drop-shadow-sm">
+            <p className="font-inter text-text/80 text-sm mb-4 drop-shadow-sm">
               {project.tagline}
             </p>
             
@@ -119,7 +119,7 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
                   
                   <div className="flex flex-wrap gap-2">
                     {project.tech.map((t, i) => (
-                      <span key={i} className="font-jetbrains text-[10px] tracking-wider uppercase px-3 py-1.5 bg-theme-gold/10 border border-theme-gold/20 rounded-md text-theme-gold drop-shadow-sm backdrop-blur-md">
+                      <span key={i} className="font-mono text-[10px] tracking-wider uppercase px-3 py-1.5 bg-rim/10 border border-rim/20 rounded-md text-rim drop-shadow-sm backdrop-blur-md">
                         {t}
                       </span>
                     ))}
@@ -143,11 +143,11 @@ export default function Projects() {
         
         <Reveal delay={0.1}>
           <div className="mb-24 text-center flex flex-col items-center">
-            <h2 className="font-fraunces text-5xl md:text-6xl text-white font-light tracking-wide mb-6 drop-shadow-lg">
-              Agent <span className="text-theme-gold/80 italic">Pods</span>
+            <h2 className="font-serif text-5xl md:text-6xl text-white font-light tracking-wide mb-6 drop-shadow-lg">
+              Agent <span className="text-rim/80 italic">Pods</span>
             </h2>
-            <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-theme-gold to-transparent opacity-50" />
-            <p className="mt-6 font-jetbrains text-sm tracking-widest text-theme-gold/60 uppercase">
+            <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-rim to-transparent opacity-50" />
+            <p className="mt-6 font-mono text-sm tracking-widest text-rim/60 uppercase">
               Production AI Systems Online
             </p>
           </div>
