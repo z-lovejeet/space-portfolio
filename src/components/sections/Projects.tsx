@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion, useMotionValue, useMotionTemplate } from 'framer-motion';
 import { projects, Project } from '@/data/content';
 import Reveal from '@/components/ui/Reveal';
+import SectionEyebrow from '@/components/ui/SectionEyebrow';
 
 function AgentPod3D({ project, index }: { project: Project; index: number }) {
   const [isHovered, setIsHovered] = useState(false);
@@ -16,17 +17,14 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
     mouseY.set(e.clientY - rect.top);
   }
 
-  // Softer organic floating animation for the resting state
+  // Softer organic floating animation for the resting state.
+  // NOTE: only transforms are animated in the loop — animating boxShadow every frame
+  // forces a full repaint (major scroll jank), so the shadow is now static via CSS.
   const floatingAnimation = {
     y: [0, -10, 0],
     rotateX: [5, 8, 5],
     rotateY: index % 2 === 0 ? [-3, 2, -3] : [3, -2, 3],
     rotateZ: index % 2 === 0 ? [-1, 1, -1] : [1, -1, 1],
-    boxShadow: [
-      "0px 20px 40px -10px rgba(0,0,0,0.3)",
-      "0px 30px 50px -10px rgba(0,0,0,0.5)",
-      "0px 20px 40px -10px rgba(0,0,0,0.3)",
-    ],
   };
 
   const hoverState = {
@@ -53,12 +51,13 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
             ? { type: "spring", stiffness: 300, damping: 20 }
             : { duration: 6 + index, repeat: Infinity, ease: "easeInOut" }
         }
-        style={{ transformStyle: "preserve-3d" }}
-        className="group relative w-full min-h-[200px] rounded-3xl cursor-crosshair"
+        style={{ transformStyle: "preserve-3d", willChange: "transform" }}
+        className="group relative w-full min-h-[200px] rounded-3xl cursor-crosshair shadow-[0px_24px_50px_-12px_rgba(0,0,0,0.55)]"
       >
-        {/* Transparent Premium Glass Base */}
-        <div 
-          className="absolute inset-0 rounded-3xl overflow-hidden border border-white/5 bg-black/40 backdrop-blur-2xl transition-colors duration-500 group-hover:bg-black/60"
+        {/* Transparent Premium Glass Base — opaque instead of backdrop-blur so scrolling
+            over the moving 3D canvas doesn't re-blur every frame (kills scroll jank). */}
+        <div
+          className="absolute inset-0 rounded-3xl overflow-hidden border border-white/5 bg-[#0a0a12]/85 transition-colors duration-500 group-hover:bg-[#0d0d16]/90"
           style={{ transform: "translateZ(0px)" }}
         >
           {/* Subtle Premium Glare */}
@@ -101,7 +100,7 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
               </div>
             )}
             
-            <h3 className="font-serif text-2xl md:text-3xl text-white mb-2 font-light drop-shadow-md">
+            <h3 className="font-serif text-2xl md:text-3xl text-text mb-2 font-light drop-shadow-md">
               {project.name}
             </h3>
             
@@ -119,7 +118,7 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
                   
                   <div className="flex flex-wrap gap-2">
                     {project.tech.map((t, i) => (
-                      <span key={i} className="font-mono text-[10px] tracking-wider uppercase px-3 py-1.5 bg-rim/10 border border-rim/20 rounded-md text-rim drop-shadow-sm backdrop-blur-md">
+                      <span key={i} className="font-mono text-[10px] tracking-wider uppercase px-3 py-1.5 bg-rim/10 border border-rim/20 rounded-md text-rim">
                         {t}
                       </span>
                     ))}
@@ -143,7 +142,8 @@ export default function Projects() {
         
         <Reveal delay={0.1}>
           <div className="mb-24 text-center flex flex-col items-center">
-            <h2 className="font-serif text-5xl md:text-6xl text-white font-light tracking-wide mb-6 drop-shadow-lg">
+            <SectionEyebrow index="002" label="The Work" align="center" />
+            <h2 className="font-serif text-5xl md:text-6xl text-text font-light tracking-wide mb-6 drop-shadow-lg">
               Agent <span className="text-rim/80 italic">Pods</span>
             </h2>
             <div className="w-24 h-[1px] bg-gradient-to-r from-transparent via-rim to-transparent opacity-50" />

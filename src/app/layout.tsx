@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Fraunces, Inter, JetBrains_Mono, Instrument_Serif } from 'next/font/google';
 import './globals.css';
 import { site } from '@/data/content';
@@ -24,6 +24,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'sw
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains', display: 'swap' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://lovejeet.dev'),
   title: `${site.name} — ${site.shortRole}`,
   description: site.metaDescription,
   keywords: [
@@ -35,12 +36,18 @@ export const metadata: Metadata = {
     title: `${site.name} — ${site.shortRole}`,
     description: site.metaDescription,
     type: 'website',
+    siteName: site.name,
   },
   twitter: {
     card: 'summary_large_image',
     title: `${site.name} — ${site.shortRole}`,
     description: site.metaDescription,
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#05060a',
+  colorScheme: 'dark',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,7 +1,7 @@
 'use client';
 
 import { skillGroups } from '@/data/content';
-import GlassCard from '@/components/ui/GlassCard';
+import SectionEyebrow from '@/components/ui/SectionEyebrow';
 
 export default function Skills() {
   return (
@@ -10,6 +10,7 @@ export default function Skills() {
       <div className="container mx-auto px-6 md:px-12 pointer-events-auto relative z-10">
         
         <div className="mb-24 text-right flex flex-col items-end">
+          <SectionEyebrow index="003" label="Capabilities" align="right" />
           <h2 className="font-serif text-4xl md:text-5xl text-text font-light tracking-wide mb-6">
             Engineering <span className="text-text/50 italic">Capabilities</span>
           </h2>

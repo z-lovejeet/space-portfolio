@@ -33,7 +33,8 @@ export default function Moon() {
   const spinRef = useRef<THREE.Group>(null);    // majestic axial spin
   const keyLightRef = useRef<THREE.DirectionalLight>(null); // the "sun"
   const prefersReducedMotion = useReducedMotion();
-  const { viewport } = useThree();
+  const { viewport, gl } = useThree();
+  const maxAniso = useMemo(() => gl.capabilities.getMaxAnisotropy(), [gl]);
 
   const [hovered, setHovered] = useState(false);
 
@@ -62,11 +63,29 @@ export default function Moon() {
           mat.roughness = 1.0;   // fully matte regolith → no sparkling specular
           mat.metalness = 0.0;
           mat.envMapIntensity = 0.06; // very low so the shadow side reads near-black (contrast)
-          if (mat.map) {
-            mat.map.anisotropy = 8;          // crisp at grazing angles
-            mat.map.generateMipmaps = true;  // mip filtering kills texture shimmer
-            mat.map.minFilter = THREE.LinearMipmapLinearFilter;
-          }
+
+          // Mip-filter + MAX anisotropy on EVERY texture slot (not just the colour map).
+          // Grazing-angle sampling on the shadow/terminator side is where the shimmer
+          // came from — an un-mipped baked normal map aliases badly there.
+          const maps = [
+            mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap,
+            mat.aoMap, mat.bumpMap, mat.displacementMap,
+          ];
+          maps.forEach((t) => {
+            if (t) {
+              t.anisotropy = maxAniso;
+              t.generateMipmaps = true;
+              t.minFilter = THREE.LinearMipmapLinearFilter;
+              t.magFilter = THREE.LinearFilter;
+              t.needsUpdate = true;
+            }
+          });
+
+          // Soften the baked normal relief so sub-pixel crater facets near the
+          // terminator don't flicker between lit/shadow as the moon rotates.
+          if (mat.normalMap && mat.normalScale) mat.normalScale.set(0.55, 0.55);
+          if (mat.bumpMap) mat.bumpScale *= 0.55;
+
           mat.needsUpdate = true;
         }
         mesh.castShadow = false;
@@ -74,7 +93,7 @@ export default function Moon() {
       }
     });
     return root;
-  }, [scene]);
+  }, [scene, maxAniso]);
 
   useFrame((state, delta) => {
     const time = state.clock.elapsedTime;
@@ -141,9 +160,10 @@ export default function Moon() {
           ~35% of the moon (bottom-left) in shadow. Brighter key for a punchier lit side. */}
       <directionalLight ref={keyLightRef} position={[6.5, 6, 4]} intensity={3.5} color={COLORS.keyLight} />
 
-      {/* Cool back rim-light — lowered further so the shadowed side is genuinely dark
-          → stronger light/shadow contrast across the terminator. */}
-      <directionalLight position={[-6, -1, -4]} intensity={0.16} color={COLORS.rimLight} />
+      {/* Cool back rim-light — moved further BEHIND (more -z, less side/down) so it
+          catches the silhouette edge instead of grazing across the visible lower-left
+          surface, and dimmed — this grazing light was the shimmer trigger there. */}
+      <directionalLight position={[-3.5, 0.5, -7]} intensity={0.1} color={COLORS.rimLight} />
 
       {/* Realistic lunar surface */}
       <group ref={spinRef} rotation={[0.1, 0, 0]}>

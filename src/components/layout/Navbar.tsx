@@ -6,6 +6,8 @@ import { Menu, X, FileDown } from 'lucide-react';
 import { navLinks, site } from '@/data/content';
 import { useActiveSection } from '@/lib/hooks';
 
+import Image from 'next/image';
+
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const active = useActiveSection(navLinks.map((l) => l.id));
@@ -23,8 +25,17 @@ export default function Navbar() {
       className="fixed inset-x-0 top-4 z-50 flex justify-center px-4"
     >
       <nav className="glass flex w-full max-w-4xl items-center justify-between rounded-full px-5 py-2.5">
-        <button onClick={() => go('home')} className="font-display text-2xl leading-none text-text">
-          LS<span className="text-rim">.</span>
+        <button 
+          onClick={() => go('home')} 
+          className="relative h-9 w-9 overflow-hidden rounded-full ring-2 ring-rim/40 transition-all hover:ring-rim"
+          aria-label="Home"
+        >
+          <Image 
+            src="/pfp/pfp.png" 
+            alt="Profile" 
+            fill 
+            className="object-cover"
+          />
         </button>
 
         {/* desktop */}
@@ -56,7 +67,7 @@ export default function Navbar() {
           rel="noopener noreferrer"
           className="hidden items-center gap-1.5 rounded-full border border-rim/40 px-4 py-1.5 text-sm text-rim-hi transition-colors hover:bg-rim hover:text-void md:inline-flex"
         >
-          <FileDown size={15} /> Resume
+          <FileDown size={15} /> CV
         </a>
 
         {/* mobile toggle */}
@@ -94,7 +105,7 @@ export default function Navbar() {
                   rel="noopener noreferrer"
                   className="mt-1 flex items-center gap-2 rounded-lg bg-rim px-4 py-2.5 text-sm font-medium text-void"
                 >
-                  <FileDown size={15} /> Download Resume
+                  <FileDown size={15} /> Download CV
                 </a>
               </li>
             </ul>

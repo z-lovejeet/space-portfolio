@@ -11,7 +11,7 @@
 
 ---
 
-## ⏸️ PROGRESS STATUS — resume here (last updated: 2026-07-06)
+## ✅ PROGRESS STATUS — ALL 9 PHASES COMPLETE (last updated: 2026-07-07)
 
 **Working dir:** `/Users/lovejeetsingh1/Documents/AI Portfolio/portfolio`
 **CRITICAL:** Do **NOT** commit or push — the user handles all git/GitHub themselves.
@@ -178,7 +178,27 @@ Rebuilt `Hero.tsx` from a static text stack into a cinematic "mission-control" h
 - Existing per-section float/drift + 3D spotlight cards (About SYS_SPECS, Skills constellation, etc.) kept — they now animate in purple.
 - Verified: **zero** undefined legacy classes remain in `src/` (only the legit `--font-*` variable defs in `layout.tsx`). `tsc` clean, `next build` ✓.
 
-### ▶️ NEXT: Phase 9 — Perf, Accessibility, Cross-Device, Cleanup, Ship
+### ✅ Phase 8 (proper) — Section Headings & Scroll Motion Polish (DONE)
+The aesthetic re-skin the plan actually specified (the earlier "Phase 8" entry was really the class-migration groundwork — kept, it enabled this).
+- **NEW `ui/SectionEyebrow.tsx`** — space-themed story-spine "chapter marker" eyebrow (`// 001 — ORIGIN` style), mono, with a draw-in hairline beside it, `align` left/center/right, reduced-motion safe. Added to all 7 sections with the story spine: **001 Origin** (About), **002 The Work** (Projects), **003 Capabilities** (Skills), **004 Trajectory** (Education), **005 Arena** (Hackathons — inline, shares the animated tunnel title wrapper), **006 Milestones** (Achievements), **007 Uplink** (Contact).
+- **`ui/Reveal.tsx`** refined: soft slide + fade + **micro-blur** (`blur(8px)→0`), cinematic easing `[0.16,1,0.3,1]`, duration 0.85, now **reduced-motion aware** (opacity-only fallback).
+- **`ui/GlassCard.tsx`**: added optional `float`/`floatDelay` (zero-g `animate-float-up`, 7s) + inner top highlight via `.glass`.
+- **`ui/SectionHeading.tsx`**: now renders `SectionEyebrow` when given `index`+`eyebrow`.
+- **`globals.css`**: float utilities given a default 7s duration + **reduced-motion pause**; `.glass` got an `inset 0 1px 0 rgba(255,255,255,.06)` top-edge highlight for a more premium glass.
+- Fixed last hardcoded `text-white` heading (Projects card `h3`) → `text-text`.
+- **Content 100% untouched** — `content.ts` never edited (only presentation/wrappers/eyebrow strings). `tsc` clean, `next build` ✓ (First Load 492kB).
+
+### ✅ Phase 9 — Perf, Accessibility, Cross-Device, Cleanup, Ship (DONE) — 🎉 REDESIGN COMPLETE
+- **Legacy Tailwind aliases removed**: deleted `plum/dusk/gold/violet/cream` from `tailwind.config.ts` (confirmed **0** utility-class usages remained after P7/P8 migration). Only the semantic `void/moon/star/rim/text` palette remains. Build verified — nothing broke.
+- **Dead code trimmed**: `three/config.ts` reduced to just the `moon` block (the `camera/particles/stars/cosmos/orb/material` blocks all had 0 usages — leftovers from the pre-redesign orb scene).
+- **Repo hygiene**: deleted unimported `test.css` (48KB) and all `.DS_Store` files. `.gitignore` already covers `.DS_Store`, `moon-original.glb`, screenshots, raw asteroid/spacecraft sources.
+- **WebGL fallback**: `SceneCanvas` now probes for WebGL on mount (`detectWebGL()`); if unavailable it renders nothing and the DOM `<Background/>` deep-space gradient shows through → site stays beautiful/usable instead of blanking on a failed context.
+- **Metadata/SEO**: added `metadataBase` (fixes OG image URL resolution) + `siteName`; moved `themeColor`/`colorScheme:dark` into the proper Next 14 `viewport` export.
+- **Perf/a11y audit (verified, already solid)**: mobile scales star counts ×0.4; `PerformanceMonitor` adapts DPR 1.25↔2 and drops the post-FX stack on weak GPUs; two reduced-motion guards in `globals.css` (global animation killer + the P8 float-pause); all autonomous 3D motion (spin/drift/twinkle/sway/SunRays shimmer) checks `useReducedMotion`; scroll-driven motion (camera/finale) is user-controlled so fine under RM.
+- Verified: `tsc` clean, `next build` ✓ (First Load 495kB), no metadata warnings.
+- **Optional/not done** (cosmetic, needs user assets): favicon/app icon, OG share image, real `resume.pdf` (currently `/resume.pdf` placeholder), robots/sitemap. `metadataBase` URL `https://lovejeet.dev` is a placeholder — update to the real deploy domain.
+
+### (archived) NEXT pointer — all 9 phases complete
 Perf pass (DPR/FX gating/counts on real mobile, target 60fps), full reduced-motion audit, WebGL fallback, remove temporary Tailwind legacy aliases (`plum/dusk/gold/violet/cream` in `tailwind.config.ts`) now that all usages are migrated, delete dead `orb`/`particles`/`material` blocks in `config.ts`, repo hygiene (test.css/.DS_Store, gitignore moon-original.glb), optional favicon/OG/resume.
 Note: the legacy color aliases in `tailwind.config.ts` are now UNUSED by sections/ui — safe to remove in P9 (double-check `three/` + `layout/` first).
 Tunables the user may want after seeing bloom: Bloom `intensity`/`luminanceThreshold`, grain `opacity`, vignette `darkness`; Earth city-lights brightness now that bloom is on.

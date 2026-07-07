@@ -11,7 +11,7 @@ export const site = {
   metaDescription:
     'Lovejeet Singh — AI Engineer, Java Developer and Full Stack Developer building AI agents, agentic systems and intelligent, scalable applications.',
   bootLine: 'SYSTEM_BOOT // INTELLIGENCE_ATELIER_ONLINE',
-  resumeUrl: '/resume.pdf',
+  resumeUrl: '/cv/Lovejeet-CV.pdf',
 };
 
 export const social = {
@@ -186,6 +186,26 @@ export const projects: Project[] = [
       'System.nanoTime() monotonic timing for JMeter/Gatling-grade latency accuracy.',
       'O(log n) binary search for breakpoint detection + statistical linear regression for health trends.',
       'Global exception handling returning RFC 7807 Problem Details.',
+    ],
+  },
+  {
+    name: 'Algora',
+    tagline: 'Interactive algorithm execution & data-structure visualization platform',
+    status: 'In active development',
+    overview:
+      'A modern, interactive algorithm execution platform that visualizes data structures and algorithms in real time. It synchronizes code execution with smooth animations, step-by-step playback, live complexity analysis, and interactive visualizations to make learning and debugging algorithms intuitive and engaging.',
+    features: [
+      'Real-time visualization of data structures and algorithms as the code runs.',
+      'Code execution synchronized with smooth, frame-accurate animations.',
+      'Step-by-step playback to trace algorithm execution at your own pace.',
+      'Live time & space complexity analysis surfaced as the algorithm runs.',
+      'Interactive visualizations (graphs, trees, arrays) built on React Flow + HTML5 Canvas.',
+      'Live collaborative execution backed by a FastAPI engine over WebSockets.',
+    ],
+    tech: [
+      'Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Motion', 'React Flow', 'HTML5 Canvas',
+      'FastAPI', 'PostgreSQL', 'Prisma ORM', 'Redis', 'WebSockets', 'Zustand', 'TanStack Query',
+      'Monaco Editor', 'Shiki', 'Zod', 'Docker', 'GitHub Actions', 'Playwright', 'Vitest', 'Pytest', 'Vercel',
     ],
   },
   {

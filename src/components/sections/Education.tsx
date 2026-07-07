@@ -3,6 +3,7 @@
 import { useRef } from 'react';
 import { educationTimeline } from '@/data/content';
 import GlassCard from '@/components/ui/GlassCard';
+import SectionEyebrow from '@/components/ui/SectionEyebrow';
 import { motion, useScroll, useTransform, useMotionValue, useMotionTemplate, useSpring } from 'framer-motion';
 import { globalState } from '@/lib/store';
 
@@ -144,6 +145,7 @@ export default function Education() {
       <div className="container mx-auto px-6 md:px-12 pointer-events-auto">
         
         <div className="mb-32 text-center flex flex-col items-center">
+          <SectionEyebrow index="004" label="Trajectory" align="center" />
           <h2 className="font-serif text-4xl md:text-5xl text-text font-light tracking-wide mb-6">
             Engineering <span className="text-text/50 italic">Journey</span>
           </h2>

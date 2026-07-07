@@ -125,7 +125,7 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
               : "0 20px 40px -10px rgba(0,0,0,0.6), inset 0 0 10px rgba(139,111,224,0.05)"
           }}
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
-          className="group relative w-full rounded-xl cursor-crosshair border border-white/10 bg-[#0a0a0c]/80 backdrop-blur-3xl overflow-hidden"
+          className="group relative w-full rounded-xl cursor-crosshair border border-white/10 bg-[#08080b]/95 overflow-hidden"
         >
           {/* Dynamic Hologram Glow powered by Scroll */}
           <motion.div 
@@ -300,6 +300,9 @@ export default function Hackathons() {
             }}
             className="absolute z-50 flex flex-col items-center justify-center pointer-events-none"
           >
+            <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.35em] text-rim-hi/70">
+              <span className="text-rim/50">// 005</span> <span className="text-rim/40">—</span> Arena
+            </div>
             <h2 className="font-serif text-5xl md:text-7xl text-text font-light tracking-widest uppercase mb-4 text-center mix-blend-screen drop-shadow-[0_0_30px_rgba(255,255,255,0.4)]">
               Missions
             </h2>

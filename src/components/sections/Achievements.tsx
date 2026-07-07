@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { currentResearch, certifications, careerObjective } from '@/data/content';
 import { globalState } from '@/lib/store';
 import Reveal from '@/components/ui/Reveal';
+import SectionEyebrow from '@/components/ui/SectionEyebrow';
 
 export default function Achievements() {
   return (
@@ -17,6 +18,7 @@ export default function Achievements() {
         {/* Section Title */}
         <Reveal delay={0.1}>
           <div className="mb-24 md:mb-32 text-center flex flex-col items-center">
+            <SectionEyebrow index="006" label="Milestones" align="center" />
             <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-text font-light tracking-wide mb-6">
               Professional <span className="text-rim/80 italic">Journey</span>
             </h2>

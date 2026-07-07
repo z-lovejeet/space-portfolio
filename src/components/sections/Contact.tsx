@@ -7,6 +7,7 @@ import { globalState } from '@/lib/store';
 import { Github, Linkedin, Instagram, Mail, Send } from 'lucide-react';
 import MagneticButton from '@/components/ui/MagneticButton';
 import Reveal from '@/components/ui/Reveal';
+import SectionEyebrow from '@/components/ui/SectionEyebrow';
 
 // Custom Discord SVG Icon
 const DiscordIcon = ({ className }: { className?: string }) => (
@@ -87,6 +88,7 @@ export default function Contact() {
           
           {/* Left Side: Header & Info */}
           <Reveal delay={0.2} className="flex flex-col items-start text-left">
+            <SectionEyebrow index="007" label="Uplink" align="left" />
             <h2 className="font-serif text-4xl md:text-5xl text-text font-light tracking-wide mb-8">
               Let's <br/><span className="text-text/50 italic">Connect</span>
             </h2>

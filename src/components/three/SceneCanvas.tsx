@@ -18,44 +18,70 @@ import SunRays from './SunRays';
 import Spacecraft from './Spacecraft';
 import SpaceDust from './SpaceDust';
 import PostFX from './PostFX';
-import { globalState } from '@/lib/store';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 function CSSVariableSyncer() {
+  // Track last-written pointer so we only touch the DOM when it actually changes.
+  const last = React.useRef({ mx: 2, my: 2, init: false });
   useFrame((state) => {
-    const scrollVal = Math.max(0, Math.min(1, globalState.scrollProgress));
-    // Calculate a subtle heartbeat for the orb energy (syncs with orb core pulse)
-    const time = performance.now() / 1000;
-    const energy = 1.0 + Math.sin(time * 2.0) * 0.1;
+    // Constant HDR exposure (GPU state only — no DOM cost).
+    state.gl.toneMappingExposure = 1.08;
 
-    document.documentElement.style.setProperty('--orb-energy', energy.toFixed(3));
-    document.documentElement.style.setProperty('--scroll-progress', scrollVal.toFixed(3));
-
-    // Export normalized mouse coordinates (-1 to 1) for DOM reactions
-    document.documentElement.style.setProperty('--mouse-x', state.pointer.x.toFixed(3));
-    document.documentElement.style.setProperty('--mouse-y', state.pointer.y.toFixed(3));
-
-    // Constant HDR exposure across the whole page (no scroll dimming), with just a
-    // whisper of breathing so the image feels alive but never fades on scroll.
-    const targetExposure = 1.08 + Math.sin(time * 0.25) * 0.015;
-    state.gl.toneMappingExposure = THREE.MathUtils.lerp(state.gl.toneMappingExposure, targetExposure, 0.04);
+    // Write the mouse CSS vars ONLY when the pointer actually moved. Previously the
+    // syncer wrote --orb-energy (a per-frame sine "breathing") + mouse vars every
+    // single frame, which forced a style recalc + repaint of every .glass element
+    // 60×/sec even while idle. Now idle frames do zero DOM work → steadier 60fps.
+    // (--orb-energy uses its CSS fallback of 1; --scroll-progress was unused → dropped.)
+    const mx = Math.round(state.pointer.x * 1000) / 1000;
+    const my = Math.round(state.pointer.y * 1000) / 1000;
+    if (!last.current.init || mx !== last.current.mx || my !== last.current.my) {
+      const root = document.documentElement.style;
+      root.setProperty('--mouse-x', mx.toFixed(3));
+      root.setProperty('--mouse-y', my.toFixed(3));
+      last.current = { mx, my, init: true };
+    }
   });
   return null;
 }
 
+/** One-time WebGL capability probe (SSR-safe). */
+function detectWebGL(): boolean {
+  if (typeof window === 'undefined') return true; // assume yes during SSR; re-checked on mount
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(
+      window.WebGLRenderingContext &&
+      (canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default function SceneCanvas() {
-  const [dpr, setDpr] = React.useState(1.75); // Sharper; PerformanceMonitor drops it if fps dips
+  // DPR ceiling is the biggest 60fps lever (bloom + additive overdraw scale with pixel
+  // count). 1.5 + SMAA is still crisp; PerformanceMonitor drops it further if fps dips.
+  const [dpr, setDpr] = React.useState(1.5);
   const [perfOk, setPerfOk] = React.useState(true); // gated off if GPU declines
   const prefersReducedMotion = useReducedMotion();
 
   // Detect small screens once on mount (cinematic post-FX is desktop-first)
   const [isMobile, setIsMobile] = React.useState(false);
+  const [webglOk, setWebglOk] = React.useState(true);
   React.useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
+    const mobile = window.innerWidth < 768;
+    setIsMobile(mobile);
+    setWebglOk(detectWebGL());
+    if (mobile) setDpr(1.15); // cap mobile fill-rate for a steady 60fps
   }, []);
 
   // Full cinematic stack only when the device can afford it and motion is allowed.
   const fxEnabled = perfOk && !prefersReducedMotion && !isMobile;
+
+  // Graceful fallback: if WebGL is unavailable, skip the Canvas entirely. The DOM
+  // <Background /> (deep-space gradient + glows) shows through, so the site stays
+  // beautiful and fully usable rather than blanking on a failed context.
+  if (!webglOk) return null;
 
   return (
     <div className="fixed inset-0 z-0 h-full w-full pointer-events-auto">
@@ -85,7 +111,7 @@ export default function SceneCanvas() {
             </group>
           </Environment>
           
-          <PerformanceMonitor setDpr={setDpr} setPerfOk={setPerfOk} />
+          <PerformanceMonitor setDpr={setDpr} setPerfOk={setPerfOk} maxDpr={isMobile ? 1.15 : 1.5} />
           
           <CameraRig />
           <InteractionController />

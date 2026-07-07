@@ -6,21 +6,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // --- New space semantic palette (single source of truth) ---
+        // --- Space semantic palette (single source of truth) ---
+        // Legacy aliases (plum/dusk/gold/violet/cream) were removed in Phase 9 once all
+        // usages had been migrated to these semantic keys.
         void: { DEFAULT: SPACE.void0, 0: SPACE.void0, 1: SPACE.void1, 2: SPACE.void2 },
         moon: { DEFAULT: SPACE.moon, lo: SPACE.moonLo },
         star: { DEFAULT: SPACE.star, dim: SPACE.starDim },
         rim: { DEFAULT: SPACE.rim, hi: SPACE.rimHi },
         text: { DEFAULT: SPACE.text, dim: SPACE.textDim },
-
-        // --- Legacy aliases → remapped to space palette ---
-        // Kept so existing class names (gold/plum/dusk/violet/cream) keep resolving
-        // during the phased migration. Removed in Phase 9.
-        plum: { DEFAULT: SPACE.void1, deep: SPACE.void0, light: SPACE.rimHi },
-        dusk: { DEFAULT: SPACE.void2, light: SPACE.starDim },
-        gold: { DEFAULT: SPACE.rim, soft: SPACE.rimHi },
-        violet: { glow: SPACE.rimHi },
-        cream: SPACE.text,
       },
       fontFamily: {
         // Cinematic display serif for hero name / logo / headings

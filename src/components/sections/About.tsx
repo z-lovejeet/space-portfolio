@@ -5,6 +5,7 @@ import { motion, useMotionValue, useMotionTemplate, useSpring } from 'framer-mot
 import { about } from '@/data/content';
 import { globalState } from '@/lib/store';
 import Reveal from '@/components/ui/Reveal';
+import SectionEyebrow from '@/components/ui/SectionEyebrow';
 
 // Word Component for Premium Hover
 function HoverWord({ children }: { children: string }) {
@@ -169,6 +170,7 @@ export default function About() {
           
           {/* Left Column: Narrative */}
           <div className="lg:col-span-6 flex flex-col">
+            <SectionEyebrow index="001" label="Origin" align="left" />
             <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-text font-light tracking-wide mb-12 drop-shadow-lg">
               Intelligence <br />
               <span className="text-rim/80 italic">Architecture</span>
