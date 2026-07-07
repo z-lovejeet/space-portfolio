@@ -64,27 +64,21 @@ export default function Moon() {
           mat.metalness = 0.0;
           mat.envMapIntensity = 0.06; // very low so the shadow side reads near-black (contrast)
 
-          // Mip-filter + MAX anisotropy on EVERY texture slot (not just the colour map).
-          // Grazing-angle sampling on the shadow/terminator side is where the shimmer
-          // came from — an un-mipped baked normal map aliases badly there.
-          const maps = [
-            mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap,
-            mat.aoMap, mat.bumpMap, mat.displacementMap,
-          ];
-          maps.forEach((t) => {
-            if (t) {
-              t.anisotropy = maxAniso;
-              t.generateMipmaps = true;
-              t.minFilter = THREE.LinearMipmapLinearFilter;
-              t.magFilter = THREE.LinearFilter;
-              t.needsUpdate = true;
-            }
-          });
+          // The GLB carries a SINGLE 4096×2048 baseColor JPEG (no normal/rough/bump maps —
+          // all surface relief is real geometry). Ensure that colour map has trilinear
+          // mipmaps + max anisotropy so grazing-angle texels don't shimmer/crawl.
+          if (mat.map) {
+            mat.map.anisotropy = maxAniso;
+            mat.map.generateMipmaps = true;
+            mat.map.minFilter = THREE.LinearMipmapLinearFilter;
+            mat.map.magFilter = THREE.LinearFilter;
+            mat.map.needsUpdate = true;
+          }
 
-          // Soften the baked normal relief so sub-pixel crater facets near the
-          // terminator don't flicker between lit/shadow as the moon rotates.
-          if (mat.normalMap && mat.normalScale) mat.normalScale.set(0.55, 0.55);
-          if (mat.bumpMap) mat.bumpScale *= 0.55;
+          // The GLB material is exported doubleSided; on a closed sphere that draws
+          // back-faces behind front-faces → silhouette z-fight + flipped shading normals
+          // (edge flicker) + wasted overdraw. Render front faces only.
+          mat.side = THREE.FrontSide;
 
           mat.needsUpdate = true;
         }
