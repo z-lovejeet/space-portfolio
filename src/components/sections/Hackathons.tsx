@@ -84,7 +84,6 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
     [enterStart, enterEnd, start + chunk * 0.5, exitStart, exitEnd],
     [0, 0.1, 0.25, 0.1, 0]
   );
-  const glowString = useMotionTemplate`rgba(139,111,224,${glowIntensity})`;
 
   return (
     <motion.div
@@ -127,11 +126,12 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
           className="group relative w-full rounded-xl cursor-crosshair border border-white/10 bg-[#08080b]/95 overflow-hidden"
         >
-          {/* Dynamic Hologram Glow powered by Scroll */}
+          {/* Dynamic Hologram Glow powered by Scroll (Using opacity for hardware acceleration) */}
           <motion.div 
-            className="pointer-events-none absolute inset-0 z-0 transition-opacity duration-300 mix-blend-screen"
+            className="pointer-events-none absolute inset-0 z-0 mix-blend-screen"
             style={{
-              background: useMotionTemplate`radial-gradient(800px circle at 50% 50%, ${glowString}, transparent 70%)`,
+              opacity: glowIntensity,
+              background: "radial-gradient(800px circle at 50% 50%, rgba(139,111,224,1), transparent 70%)",
             }}
           />
 
@@ -232,17 +232,7 @@ export default function Hackathons() {
     restDelta: 0.001
   });
 
-  // --- DYNAMIC MOTION BLUR BASED ON SCROLL VELOCITY ---
-  const scrollVelocity = useVelocity(scrollYProgress);
-  const smoothVelocity = useSpring(scrollVelocity, {
-    damping: 50,
-    stiffness: 400
-  });
-  
-  // Convert velocity to an absolute blur value (0 when stopped, up to 15px when scrolling fast)
-  // useVelocity outputs roughly -1 to 1 based on speed
-  const velocityBlur = useTransform(smoothVelocity, [-0.5, 0, 0.5], [10, 0, 10]);
-  const tunnelFilter = useMotionTemplate`blur(${velocityBlur}px)`;
+
 
   // --- TITLE FLYTHROUGH ---
   // The title starts normal, stays slightly longer to act as an entry portal, then blasts into the camera
@@ -269,9 +259,9 @@ export default function Hackathons() {
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden flex items-center justify-center bg-transparent">
         
-        {/* Dynamic Motion Blur Wrapper - Blurs everything when scrolling fast */}
+        {/* Hardware-Accelerated Wrapper - removed heavy motion blur for scroll performance */}
         <motion.div 
-          style={{ filter: tunnelFilter, perspective: 2000 }} 
+          style={{ perspective: 2000 }} 
           className="absolute inset-0 w-full h-full flex items-center justify-center"
         >
           
