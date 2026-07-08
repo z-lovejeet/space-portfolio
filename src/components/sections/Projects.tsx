@@ -21,10 +21,11 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
   // NOTE: only transforms are animated in the loop — animating boxShadow every frame
   // forces a full repaint (major scroll jank), so the shadow is now static via CSS.
   const floatingAnimation = {
-    y: [0, -10, 0],
-    rotateX: [5, 8, 5],
-    rotateY: index % 2 === 0 ? [-3, 2, -3] : [3, -2, 3],
-    rotateZ: index % 2 === 0 ? [-1, 1, -1] : [1, -1, 1],
+    y: [0, -10],
+    rotateX: [5, 8],
+    rotateY: index % 2 === 0 ? [-3, 2] : [3, -2],
+    rotateZ: index % 2 === 0 ? [-1, 1] : [1, -1],
+    scale: 1,
   };
 
   const hoverState = {
@@ -33,7 +34,6 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
     rotateY: 0,
     rotateZ: 0,
     scale: 1.02,
-    boxShadow: "0px 40px 80px -20px rgba(0,0,0,0.6)",
   };
 
   return (
@@ -49,10 +49,10 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
         transition={
           isHovered
             ? { type: "spring", stiffness: 300, damping: 20 }
-            : { duration: 6 + index, repeat: Infinity, ease: "easeInOut" }
+            : { duration: 3 + index * 0.5, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }
         }
         style={{ transformStyle: "preserve-3d", willChange: "transform" }}
-        className="group relative w-full min-h-[200px] rounded-3xl cursor-crosshair shadow-[0px_24px_50px_-12px_rgba(0,0,0,0.55)]"
+        className="group relative w-full min-h-[200px] rounded-3xl cursor-crosshair shadow-[0px_24px_50px_-12px_rgba(0,0,0,0.55)] transition-shadow duration-500 hover:shadow-[0px_40px_80px_-20px_rgba(0,0,0,0.6)]"
       >
         {/* Transparent Premium Glass Base — opaque instead of backdrop-blur so scrolling
             over the moving 3D canvas doesn't re-blur every frame (kills scroll jank). */}
