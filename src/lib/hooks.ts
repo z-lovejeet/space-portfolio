@@ -32,20 +32,34 @@ export function useMousePosition() {
 /** Tracks the currently active section id via IntersectionObserver. */
 export function useActiveSection(ids: string[]): string {
   const [active, setActive] = useState(ids[0] ?? '');
+  
+  // Stable string dependency to prevent the observer from constantly disconnecting and reconnecting
+  // because Navbar passes a dynamically mapped array: `navLinks.map((l) => l.id)`
+  const idsString = ids.join(',');
+
   useEffect(() => {
-    const observers: IntersectionObserver[] = [];
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        (entries) => entries.forEach((en) => en.isIntersecting && setActive(id)),
-        { rootMargin: '-45% 0px -50% 0px', threshold: 0 },
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
-    return () => observers.forEach((o) => o.disconnect());
-  }, [ids]);
+    const idArray = idsString.split(',');
+    const elements = idArray.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    if (elements.length === 0) return;
+
+    // Use a single observer for all sections with a more generous center band.
+    // -40% top and -40% bottom means the middle 20% of the screen is the "active" zone.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActive(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-40% 0px -40% 0px', threshold: 0 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, [idsString]);
+
   return active;
 }
 
