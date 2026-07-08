@@ -130,7 +130,7 @@ export const skillGroups: SkillGroup[] = [
     skills: [
       { name: 'Prompt Engineering' }, { name: 'RAG Systems' }, { name: 'Context Window Management' },
       { name: 'JSON Structured Outputs' }, { name: 'Semantic Routing' },
-      { name: 'LangGraph' }, { name: 'Agent Orchestration' }, { name: 'Autonomous Workflows' },
+      { name: 'Agent Orchestration' }, { name: 'Autonomous Workflows' },
       { name: 'Multi-Agent Routing' },
     ],
   },
@@ -144,7 +144,7 @@ export const skillGroups: SkillGroup[] = [
   {
     category: 'Currently Learning',
     skills: [
-      { name: 'Java Spring Boot', learning: true }, { name: 'Evaluation Pipelines', learning: true }, { name: 'MLOps', learning: true },
+      { name: 'LangGraph', learning: true }, { name: 'Java Spring Boot', learning: true }, { name: 'Evaluation Pipelines', learning: true }, { name: 'MLOps', learning: true },
       { name: 'Docker', learning: true }, { name: 'Kubernetes', learning: true }, { name: 'CI/CD', learning: true },
     ],
   }
