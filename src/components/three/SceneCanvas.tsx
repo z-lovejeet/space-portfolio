@@ -72,7 +72,7 @@ export default function SceneCanvas() {
     const mobile = window.innerWidth < 768;
     setIsMobile(mobile);
     setWebglOk(detectWebGL());
-    if (mobile) setDpr(1.15); // cap mobile fill-rate for a steady 60fps
+    if (mobile) setDpr(1); // cap mobile fill-rate for a steady 60fps
   }, []);
 
   // Full cinematic stack only when the device can afford it and motion is allowed.
@@ -111,7 +111,7 @@ export default function SceneCanvas() {
             </group>
           </Environment>
           
-          <PerformanceMonitor setDpr={setDpr} setPerfOk={setPerfOk} maxDpr={isMobile ? 1.15 : 1.5} />
+          <PerformanceMonitor setDpr={setDpr} setPerfOk={setPerfOk} maxDpr={isMobile ? 1 : 1.5} />
           
           <CameraRig />
           <InteractionController />
@@ -129,7 +129,7 @@ export default function SceneCanvas() {
             <Starfield />
             <SpaceDust />
             <CosmicField />
-            <Spacecraft />
+            {!isMobile && <Spacecraft />}
           </group>
 
           {/* Cinematic post-processing (adaptive — see fxEnabled gating above) */}

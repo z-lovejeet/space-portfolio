@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { motion, useMotionTemplate, useMotionValue, useScroll, useTransform, useSpring, useVelocity, MotionValue } from 'framer-motion';
 import { hackathons } from '@/data/content';
 import { globalState } from '@/lib/store';
@@ -220,6 +220,14 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
 
 export default function Hackathons() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
   
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -249,6 +257,59 @@ export default function Hackathons() {
   // --- TUNNEL RINGS ---
   // Ambient structural rings that fly past to give a sense of continuous speed and depth
   const tunnelRings = [0, 0.33, 0.66]; // Staggered delays
+
+  if (isMobile) {
+    return (
+      <section id="hackathons" className="relative w-full py-20 z-10" onMouseEnter={() => { globalState.currentSection = 'hackathons'; }}>
+        <div className="container mx-auto px-6">
+          <div className="mb-16 text-center">
+             <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.35em] text-rim-hi/70">
+              <span className="text-rim/50">// 005</span> <span className="text-rim/40">—</span> Arena
+            </div>
+            <h2 className="font-serif text-4xl text-text font-light tracking-widest uppercase mb-4 text-center">
+              Missions
+            </h2>
+            <div className="w-16 h-[1px] bg-rim/50 mx-auto" />
+          </div>
+          <div className="flex flex-col space-y-8">
+            {hackathons.map((mission, idx) => (
+              <div key={idx} className="group relative w-full rounded-xl border border-white/10 bg-[#08080b]/95 overflow-hidden p-6">
+                <div className="mb-6">
+                  <div className="font-mono text-[9px] text-rim/90 uppercase tracking-[0.2em] mb-3 flex items-center space-x-2">
+                    <span className="w-1 h-1 rounded-full bg-rim" />
+                    <span>{mission.event} · {mission.timeConstraint}</span>
+                  </div>
+                  <h3 className="font-serif text-2xl text-text font-light mb-2">{mission.name}</h3>
+                  {mission.winner && (
+                    <span className="inline-block px-2.5 py-1 text-[9px] font-mono uppercase tracking-widest rounded-[4px] border border-rim/30 text-rim bg-rim/10">
+                      {mission.result}
+                    </span>
+                  )}
+                </div>
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-mono text-[9px] text-text/40 uppercase tracking-widest mb-1">Problem</h4>
+                    <p className="font-inter text-text/70 text-[11px] leading-relaxed font-light">{mission.problem}</p>
+                  </div>
+                  <div>
+                    <h4 className="font-mono text-[9px] text-text/40 uppercase tracking-widest mb-1">Outcome</h4>
+                    <p className="font-inter text-rim/80 text-[11px] leading-relaxed font-light">{mission.outcome}</p>
+                  </div>
+                  <div className="pt-4 border-t border-white/5">
+                    <h4 className="font-mono text-[9px] text-text/40 uppercase tracking-widest mb-1">Architecture</h4>
+                    <p className="font-inter text-text/80 text-[11px] leading-relaxed font-light mb-2">{mission.solution}</p>
+                    <div className="px-3 py-2 bg-white/[0.03] rounded-md border border-white/5">
+                      <p className="font-mono text-text/60 text-[10px] leading-relaxed font-light">{mission.architecture}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section 
