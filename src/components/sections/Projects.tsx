@@ -163,7 +163,7 @@ export default function Projects() {
               >
                 {/* On desktop, the last odd item takes exactly the width of one column (50% minus half the 4rem gap) */}
                 <div className={isLastOdd ? "w-full lg:w-[calc(50%-2rem)]" : "w-full"}>
-                  <Reveal delay={0.2 * (idx + 1)}>
+                  <Reveal delay={0.1 * (idx % 2)}>
                     <AgentPod3D project={proj} index={idx} />
                   </Reveal>
                 </div>
