@@ -258,6 +258,25 @@ export default function Hackathons() {
   // Ambient structural rings that fly past to give a sense of continuous speed and depth
   const tunnelRings = [0, 0.33, 0.66]; // Staggered delays
 
+  // Pre-calculate hooks for rings to avoid conditional hook calls
+  const ring0Progress = useTransform(smoothProgress, (p) => (p + 0) % 1);
+  const ring0Scale = useTransform(ring0Progress, [0, 1], [0.1, 15]);
+  const ring0Opacity = useTransform(ring0Progress, [0, 0.5, 1], [0, 0.05, 0]);
+
+  const ring1Progress = useTransform(smoothProgress, (p) => (p + 0.33) % 1);
+  const ring1Scale = useTransform(ring1Progress, [0, 1], [0.1, 15]);
+  const ring1Opacity = useTransform(ring1Progress, [0, 0.5, 1], [0, 0.05, 0]);
+
+  const ring2Progress = useTransform(smoothProgress, (p) => (p + 0.66) % 1);
+  const ring2Scale = useTransform(ring2Progress, [0, 1], [0.1, 15]);
+  const ring2Opacity = useTransform(ring2Progress, [0, 0.5, 1], [0, 0.05, 0]);
+
+  const ringStyles = [
+    { scale: ring0Scale, opacity: ring0Opacity },
+    { scale: ring1Scale, opacity: ring1Opacity },
+    { scale: ring2Scale, opacity: ring2Opacity },
+  ];
+
   if (isMobile) {
     return (
       <section id="hackathons" ref={containerRef} className="relative w-full py-20 z-10" onMouseEnter={() => { globalState.currentSection = 'hackathons'; }}>
@@ -327,20 +346,13 @@ export default function Hackathons() {
         >
           
           {/* Ambient Warp Rings */}
-          {tunnelRings.map((offset, i) => {
-            // Each ring is driven by a wrapping progress (progress + offset % 1)
-            const ringProgress = useTransform(smoothProgress, (p) => (p + offset) % 1);
-            const ringScale = useTransform(ringProgress, [0, 1], [0.1, 15]);
-            const ringOpacity = useTransform(ringProgress, [0, 0.5, 1], [0, 0.05, 0]);
-            
-            return (
-              <motion.div
-                key={i}
-                style={{ scale: ringScale, opacity: ringOpacity }}
-                className="absolute w-[300px] h-[300px] rounded-full border border-rim/30 pointer-events-none"
-              />
-            );
-          })}
+          {tunnelRings.map((offset, i) => (
+            <motion.div
+              key={i}
+              style={ringStyles[i]}
+              className="absolute w-[300px] h-[300px] rounded-full border border-rim/30 pointer-events-none"
+            />
+          ))}
 
           {/* Title Flythrough Sequence (Entry Portal) */}
           <motion.div 
