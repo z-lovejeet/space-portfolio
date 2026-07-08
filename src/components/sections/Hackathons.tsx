@@ -260,7 +260,7 @@ export default function Hackathons() {
 
   if (isMobile) {
     return (
-      <section id="hackathons" className="relative w-full py-20 z-10" onMouseEnter={() => { globalState.currentSection = 'hackathons'; }}>
+      <section id="hackathons" ref={containerRef} className="relative w-full py-20 z-10" onMouseEnter={() => { globalState.currentSection = 'hackathons'; }}>
         <div className="container mx-auto px-6">
           <div className="mb-16 text-center">
              <div className="mb-4 font-mono text-[11px] uppercase tracking-[0.35em] text-rim-hi/70">

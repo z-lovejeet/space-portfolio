@@ -61,18 +61,19 @@ function detectWebGL(): boolean {
 export default function SceneCanvas() {
   // DPR ceiling is the biggest 60fps lever (bloom + additive overdraw scale with pixel
   // count). 1.5 + SMAA is still crisp; PerformanceMonitor drops it further if fps dips.
-  const [dpr, setDpr] = React.useState(1.5);
+  const [dpr, setDpr] = React.useState(() => (typeof window !== 'undefined' && window.innerWidth < 768) ? 1 : 1.5);
   const [perfOk, setPerfOk] = React.useState(true); // gated off if GPU declines
   const prefersReducedMotion = useReducedMotion();
 
   // Detect small screens once on mount (cinematic post-FX is desktop-first)
-  const [isMobile, setIsMobile] = React.useState(false);
+  const [isMobile, setIsMobile] = React.useState(() => typeof window !== 'undefined' ? window.innerWidth < 768 : false);
   const [webglOk, setWebglOk] = React.useState(true);
+  
   React.useEffect(() => {
-    const mobile = window.innerWidth < 768;
-    setIsMobile(mobile);
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
     setWebglOk(detectWebGL());
-    if (mobile) setDpr(1); // cap mobile fill-rate for a steady 60fps
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   // Full cinematic stack only when the device can afford it and motion is allowed.
