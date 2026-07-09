@@ -61,7 +61,7 @@ function detectWebGL(): boolean {
 export default function SceneCanvas() {
   // DPR ceiling is the biggest 60fps lever (bloom + additive overdraw scale with pixel
   // count). 1.5 + SMAA is still crisp; PerformanceMonitor drops it further if fps dips.
-  const [dpr, setDpr] = React.useState(() => (typeof window !== 'undefined' && window.innerWidth < 768) ? 1 : 1.5);
+  const [dpr, setDpr] = React.useState(1.5);
   const [perfOk, setPerfOk] = React.useState(true); // gated off if GPU declines
   const prefersReducedMotion = useReducedMotion();
 
@@ -77,7 +77,8 @@ export default function SceneCanvas() {
   }, []);
 
   // Full cinematic stack only when the device can afford it and motion is allowed.
-  const fxEnabled = perfOk && !prefersReducedMotion && !isMobile;
+  // Mobile gets a stripped-down version (enabled, but passes isMobile flag).
+  const fxEnabled = perfOk && !prefersReducedMotion;
 
   // Graceful fallback: if WebGL is unavailable, skip the Canvas entirely. The DOM
   // <Background /> (deep-space gradient + glows) shows through, so the site stays
@@ -112,7 +113,7 @@ export default function SceneCanvas() {
             </group>
           </Environment>
           
-          <PerformanceMonitor setDpr={setDpr} setPerfOk={setPerfOk} maxDpr={isMobile ? 1 : 1.5} />
+          <PerformanceMonitor setDpr={setDpr} setPerfOk={setPerfOk} maxDpr={1.5} />
           
           <CameraRig />
           <InteractionController />
@@ -134,7 +135,7 @@ export default function SceneCanvas() {
           </group>
 
           {/* Cinematic post-processing (adaptive — see fxEnabled gating above) */}
-          <PostFX enabled={fxEnabled} />
+          <PostFX enabled={fxEnabled} isMobile={isMobile} />
         </Canvas>
       </Suspense>
     </div>

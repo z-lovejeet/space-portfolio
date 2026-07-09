@@ -14,6 +14,8 @@ import * as THREE from 'three';
 interface Props {
   /** When true, the full cinematic stack runs. When false, nothing renders. */
   enabled: boolean;
+  /** When true, a lightweight post-processing stack is used (no SMAA, no noise). */
+  isMobile?: boolean;
 }
 
 /**
@@ -25,7 +27,7 @@ interface Props {
  *
  * Adaptive: the parent gates `enabled` off for reduced-motion / low-perf / mobile.
  */
-export default function PostFX({ enabled }: Props) {
+export default function PostFX({ enabled, isMobile }: Props) {
   if (!enabled) return null;
 
   return (
@@ -34,26 +36,32 @@ export default function PostFX({ enabled }: Props) {
     // multisampling (was 0), so sub-pixel triangle edges near the terminator sparkled
     // every frame. SMAA (post, morphological) can't resolve sub-pixel GEOMETRY aliasing;
     // MSAA resolves it at the source. SMAA is kept for shading/specular edges MSAA misses.
-    <EffectComposer multisampling={4}>
-      <SMAA />
+    // On mobile, we rely on high native DPR instead of MSAA to save massive fill-rate.
+    <EffectComposer multisampling={isMobile ? 0 : 4}>
+      {!isMobile && <SMAA />}
       <Bloom
         intensity={0.9}
         luminanceThreshold={0.7}
         luminanceSmoothing={0.4}
         mipmapBlur
         radius={0.78}
+        // Force a slightly lower resolution for bloom on mobile to save bandwidth
+        resolutionX={isMobile ? 256 : undefined}
+        resolutionY={isMobile ? 256 : undefined}
       />
-      <ChromaticAberration
-        blendFunction={BlendFunction.NORMAL}
-        offset={new THREE.Vector2(0.0006, 0.0006)}
-        // radialModulation confines the R/G/B split to the extreme frame corners and
-        // leaves the center (the moon) fringe-free. Uniform CA was fanning every bright
-        // sub-pixel speck into the rainbow dots seen in the screenshot.
-        radialModulation
-        modulationOffset={0.35}
-      />
+      {!isMobile && (
+        <ChromaticAberration
+          blendFunction={BlendFunction.NORMAL}
+          offset={new THREE.Vector2(0.0006, 0.0006)}
+          // radialModulation confines the R/G/B split to the extreme frame corners and
+          // leaves the center (the moon) fringe-free. Uniform CA was fanning every bright
+          // sub-pixel speck into the rainbow dots seen in the screenshot.
+          radialModulation
+          modulationOffset={0.35}
+        />
+      )}
       <Vignette eskil={false} offset={0.32} darkness={0.68} />
-      <Noise premultiply blendFunction={BlendFunction.OVERLAY} opacity={0.2} />
+      {!isMobile && <Noise premultiply blendFunction={BlendFunction.OVERLAY} opacity={0.2} />}
     </EffectComposer>
   );
 }
