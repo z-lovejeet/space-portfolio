@@ -33,6 +33,7 @@ export const StarShaderMaterial = {
 
     varying vec3  vColor;
     varying float vTwinkle;
+    varying float vBrightnessScale;
 
     void main() {
       vColor = aColor;
@@ -49,15 +50,22 @@ export const StarShaderMaterial = {
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       gl_Position = projectionMatrix * mv;
 
-      // Twinkle: soften amplitude so it's a subtle pulse (0.75 to 1.0) instead of a harsh flicker
-      float tw = 0.75 + 0.25 * sin(uTime * aTwinkle.x + aTwinkle.y);
+      // Twinkle: 0.8 .. 1.0 brightness for a much more subtle, realistic twinkle
+      float tw = 0.8 + 0.2 * sin(uTime * aTwinkle.x + aTwinkle.y);
       vTwinkle = tw;
 
       // Size: base * pixelRatio * distance attenuation * subtle twinkle pulse
-      float sizePulse = 0.95 + 0.05 * tw;
-      gl_PointSize = aScale * uSize * uPixelRatio * (1.0 / -mv.z) * sizePulse;
-      // Never let a star fall below ~2.2px, or it shimmers/flickers when it drifts/scrolls
-      gl_PointSize = max(gl_PointSize, 2.2 * uPixelRatio);
+      float sizePulse = 0.85 + 0.15 * tw;
+      float targetSize = aScale * uSize * uPixelRatio * (1.0 / -mv.z) * sizePulse;
+      
+      // Never let a star fall below ~1.4px, or it shimmers/flickers when it drifts
+      float clampedSize = max(targetSize, 1.4 * uPixelRatio);
+      gl_PointSize = clampedSize;
+      
+      // Energy conservation: if we artificially clamp the point larger to prevent shimmering,
+      // we MUST dim its brightness proportionally so it still reads as a faint, distant star
+      // instead of a harsh white dot. This allows tiny stars to blend perfectly into the Milky Way.
+      vBrightnessScale = min(1.0, (targetSize * targetSize) / (clampedSize * clampedSize));
     }
   `,
   fragmentShader: /* glsl */ `
@@ -65,6 +73,7 @@ export const StarShaderMaterial = {
 
     varying vec3  vColor;
     varying float vTwinkle;
+    varying float vBrightnessScale;
 
     void main() {
       vec2 uv = gl_PointCoord - 0.5;
@@ -74,15 +83,17 @@ export const StarShaderMaterial = {
       // Soft round falloff with a bright, tight core
       float soft = smoothstep(0.5, 0.0, d);
       float core = pow(soft, 3.0);
-      // Higher contrast: punchier core, tighter/dimmer halo so faint fuzz recedes into
-      // the (now darker) void and bright stars read as crisp points.
-      float intensity = core * 1.05 + pow(soft, 1.6) * 0.14;
+      
+      // Softer intensity calculation so they blend into space rather than pierce it
+      float intensity = core * 0.8 + pow(soft, 1.5) * 0.4;
 
-      float alpha = intensity * vTwinkle;
+      // Apply the brightness scale to dim artificially enlarged stars
+      float alpha = intensity * vTwinkle * vBrightnessScale;
 
       // Brighter stars read whiter/hotter at the core (more contrast in temperature)
-      vec3 col = mix(vColor, vec3(1.0), core * 0.6);
-      col *= 1.0 + core * 0.35; // slight HDR overshoot on cores → catches bloom
+      // Modulate this by brightness scale so faint distant stars keep their original color
+      vec3 col = mix(vColor, vec3(1.0), core * 0.6 * vBrightnessScale);
+      col *= 1.0 + core * 0.35 * vBrightnessScale;
 
       gl_FragColor = vec4(col, alpha);
     }

@@ -58,10 +58,10 @@ export default function Starfield() {
 
   const LAYERS = useMemo<LayerCfg[]>(
     () => [
-      { key: 'tiny',   count: Math.round(8500 * m), size: 20, rMin: 34, rMax: 78, twinkle: false, band: false, minScale: 0.4, maxScale: 1.0, drift: 0 },
-      { key: 'medium', count: Math.round(3200 * m), size: 34, rMin: 20, rMax: 52, twinkle: false, band: false, minScale: 0.55, maxScale: 1.5, drift: 0.05 },
-      { key: 'large',  count: Math.round(300 * m),  size: 72, rMin: 11, rMax: 22, twinkle: true,  band: false, minScale: 1.2, maxScale: 2.8, drift: 0.12 },
-      { key: 'milkyway', count: Math.round(3200 * m), size: 26, rMin: 30, rMax: 74, twinkle: false, band: true, minScale: 0.4, maxScale: 1.5, drift: 0 },
+      { key: 'tiny',   count: Math.round(8500 * m), size: 16, rMin: 34, rMax: 78, twinkle: true, band: false, minScale: 0.15, maxScale: 0.7, drift: 0 },
+      { key: 'medium', count: Math.round(3200 * m), size: 28, rMin: 20, rMax: 52, twinkle: true, band: false, minScale: 0.3, maxScale: 1.0, drift: 0.05 },
+      { key: 'large',  count: Math.round(300 * m),  size: 64, rMin: 11, rMax: 22, twinkle: true,  band: false, minScale: 0.8, maxScale: 2.2, drift: 0.12 },
+      { key: 'milkyway', count: Math.round(3200 * m), size: 22, rMin: 30, rMax: 74, twinkle: true, band: true, minScale: 0.15, maxScale: 1.0, drift: 0 },
     ],
     [m]
   );
@@ -109,7 +109,8 @@ export default function Starfield() {
 
         depths[i] = THREE.MathUtils.clamp((r - R_MIN_GLOBAL) / (R_MAX_GLOBAL - R_MIN_GLOBAL), 0, 1);
 
-        twinkles[i * 2 + 0] = cfg.twinkle ? 0.4 + Math.random() * 2.2 : 0.0;
+        // Slow, majestic twinkle
+        twinkles[i * 2 + 0] = cfg.twinkle ? 0.2 + Math.random() * 0.8 : 0.0;
         twinkles[i * 2 + 1] = Math.random() * Math.PI * 2;
 
         // Band stars trend whiter/bluer; others use the weighted palette
