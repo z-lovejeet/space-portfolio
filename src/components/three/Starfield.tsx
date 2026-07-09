@@ -61,7 +61,7 @@ export default function Starfield() {
       { key: 'tiny',   count: Math.round(8500 * m), size: 20, rMin: 34, rMax: 78, twinkle: false, band: false, minScale: 0.4, maxScale: 1.0, drift: 0 },
       { key: 'medium', count: Math.round(3200 * m), size: 34, rMin: 20, rMax: 52, twinkle: true,  band: false, minScale: 0.55, maxScale: 1.5, drift: 0.05 },
       { key: 'large',  count: Math.round(300 * m),  size: 72, rMin: 11, rMax: 22, twinkle: true,  band: false, minScale: 1.2, maxScale: 2.8, drift: 0.12 },
-      { key: 'milkyway', count: Math.round(3200 * m), size: 26, rMin: 30, rMax: 74, twinkle: true, band: true, minScale: 0.4, maxScale: 1.5, drift: 0 },
+      { key: 'milkyway', count: Math.round(3200 * m), size: 26, rMin: 30, rMax: 74, twinkle: false, band: true, minScale: 0.4, maxScale: 1.5, drift: 0 },
     ],
     [m]
   );

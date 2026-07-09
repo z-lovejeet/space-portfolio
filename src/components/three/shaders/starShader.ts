@@ -49,15 +49,15 @@ export const StarShaderMaterial = {
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       gl_Position = projectionMatrix * mv;
 
-      // Twinkle: 0.55 .. 1.0 brightness
-      float tw = 0.55 + 0.45 * sin(uTime * aTwinkle.x + aTwinkle.y);
+      // Twinkle: soften amplitude so it's a subtle pulse (0.75 to 1.0) instead of a harsh flicker
+      float tw = 0.75 + 0.25 * sin(uTime * aTwinkle.x + aTwinkle.y);
       vTwinkle = tw;
 
       // Size: base * pixelRatio * distance attenuation * subtle twinkle pulse
-      float sizePulse = 0.85 + 0.15 * tw;
+      float sizePulse = 0.95 + 0.05 * tw;
       gl_PointSize = aScale * uSize * uPixelRatio * (1.0 / -mv.z) * sizePulse;
-      // Never let a star fall below ~1.6px, or it shimmers/flickers when it drifts
-      gl_PointSize = max(gl_PointSize, 1.6 * uPixelRatio);
+      // Never let a star fall below ~2.2px, or it shimmers/flickers when it drifts/scrolls
+      gl_PointSize = max(gl_PointSize, 2.2 * uPixelRatio);
     }
   `,
   fragmentShader: /* glsl */ `
