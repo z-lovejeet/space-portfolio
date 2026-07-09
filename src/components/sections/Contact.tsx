@@ -76,7 +76,7 @@ export default function Contact() {
       {/* Dynamic Background */}
       <div className="absolute inset-0 w-full h-full pointer-events-none">
         <div className="absolute top-1/4 -right-1/4 w-[800px] h-[800px] bg-rim/5 rounded-full blur-[120px] mix-blend-screen animate-pulse-slow" />
-        <div className="absolute -bottom-1/4 -left-1/4 w-[600px] h-[600px] bg-rim-hi/5 rounded-full blur-[100px] mix-blend-screen" />
+        <div className="absolute bottom-1/4 -left-1/4 w-[500px] h-[500px] bg-rim-hi/5 rounded-full blur-[120px] mix-blend-screen" />
       </div>
 
       <div className="max-w-7xl mx-auto px-6 w-full relative z-10">
