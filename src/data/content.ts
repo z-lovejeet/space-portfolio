@@ -197,7 +197,7 @@ export const projects: Project[] = [
     features: [
       'Interactive 3D visualizer — a 25×50 board rendered with React Three Fiber, Three.js, instanced geometry, bloom, and orbit controls.',
       'Six pathfinding algorithms — BFS, DFS, Dijkstra, A*, Greedy Best-First Search, and Bidirectional BFS.',
-      'Five animated maze generators — Recursive Division, Recursive Backtracker, Randomized Prim\\'s, Randomized Kruskal\\'s, and Random Scatter.',
+      "Five animated maze generators — Recursive Division, Recursive Backtracker, Randomized Prim's, Randomized Kruskal's, and Random Scatter.",
       'Compare outcomes — run two algorithms on the same comparison board and inspect animated traversals, metrics, and generated insights.',
       'Learn by doing — educational algorithm cards, Shiki-rendered pseudocode, step-by-step explanations, and complexity comparisons.',
       'Share links workflow — persists board layouts and selected algorithms to a serverless Neon PostgreSQL database via Drizzle ORM.',
