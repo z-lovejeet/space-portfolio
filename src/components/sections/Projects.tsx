@@ -136,7 +136,7 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
 
 export default function Projects() {
   return (
-    <section id="projects" className="relative w-full min-h-screen py-16 -mt-16 z-10 pointer-events-none">
+    <section id="projects" className="perf-section relative w-full min-h-screen py-16 -mt-16 z-10 pointer-events-none">
       
       <div className="container mx-auto px-6 md:px-12 pointer-events-auto">
         
