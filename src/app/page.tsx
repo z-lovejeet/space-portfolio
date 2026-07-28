@@ -10,6 +10,7 @@ import Hackathons from '@/components/sections/Hackathons';
 import Achievements from '@/components/sections/Achievements';
 import Education from '@/components/sections/Education';
 import Contact from '@/components/sections/Contact';
+import SectionDivider from '@/components/ui/SectionDivider';
 
 const SceneCanvas = dynamic(() => import('@/components/three/SceneCanvas'), { 
   ssr: false 
@@ -27,10 +28,13 @@ export default function Home() {
       <SceneCanvas />
       <main className="flex flex-col w-full">
         <Hero />
+        <SectionDivider />
         <About />
         <Projects />
+        <SectionDivider />
         <Skills />
         <Education />
+        <SectionDivider />
         <Hackathons />
         <Achievements />
         <Contact />
@@ -38,3 +42,4 @@ export default function Home() {
     </>
   );
 }
+
