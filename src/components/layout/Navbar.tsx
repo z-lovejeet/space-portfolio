@@ -1,16 +1,43 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, FileDown } from 'lucide-react';
 import { navLinks, site } from '@/data/content';
 import { useActiveSection } from '@/lib/hooks';
+import { gsap, ScrollTrigger } from '@/lib/gsap-config';
 
 import Image from 'next/image';
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const active = useActiveSection(navLinks.map((l) => l.id));
+  const progressRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+
+  // GSAP scroll progress bars for each section
+  useEffect(() => {
+    const triggers: ScrollTrigger[] = [];
+
+    navLinks.forEach((link) => {
+      const section = document.getElementById(link.id);
+      const bar = progressRefs.current.get(link.id);
+      if (!section || !bar) return;
+
+      const trigger = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: 'bottom top',
+        onUpdate: (self) => {
+          bar.style.transform = `scaleX(${self.progress})`;
+        },
+      });
+      triggers.push(trigger);
+    });
+
+    return () => {
+      triggers.forEach((t) => t.kill());
+    };
+  }, []);
 
   const go = (id: string) => {
     setOpen(false);
@@ -56,6 +83,16 @@ export default function Navbar() {
                   />
                 )}
                 {l.label}
+                {/* Scroll progress bar */}
+                <div
+                  ref={(el) => {
+                    if (el) progressRefs.current.set(l.id, el);
+                  }}
+                  className={`absolute -bottom-1 left-1/2 -translate-x-1/2 h-[2px] w-3/4 origin-left rounded-full transition-opacity duration-300 ${
+                    active === l.id ? 'bg-void/60 opacity-100' : 'bg-rim/40 opacity-0'
+                  }`}
+                  style={{ transform: 'scaleX(0)' }}
+                />
               </button>
             </li>
           ))}
