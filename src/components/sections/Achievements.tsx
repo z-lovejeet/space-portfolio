@@ -1,38 +1,118 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { useEffect, useRef } from 'react';
 import { currentResearch, certifications, careerObjective } from '@/data/content';
 import { globalState } from '@/lib/store';
-import Reveal from '@/components/ui/Reveal';
 import SectionEyebrow from '@/components/ui/SectionEyebrow';
+import { gsap, ScrollTrigger } from '@/lib/gsap-config';
+import { useGSAP } from '@/hooks/useGSAP';
 
 export default function Achievements() {
+  const { scope: sectionRef, prefersReducedMotion } = useGSAP();
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      // D) Section heading fade up
+      gsap.set('.section-heading', { opacity: 0, y: 30 });
+      ScrollTrigger.create({
+        trigger: '.section-heading',
+        start: 'top 80%',
+        animation: gsap.to('.section-heading', {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          ease: 'power3.out'
+        })
+      });
+
+      // A) Core Directive Quote — Word-by-word scroll reveal
+      const words = gsap.utils.toArray<HTMLElement>('[data-word]');
+      gsap.set(words, { opacity: 0.15 });
+
+      ScrollTrigger.create({
+        trigger: '.core-directive-container',
+        start: 'top 75%',
+        end: 'bottom 50%',
+        scrub: 0.8,
+        animation: gsap.to(words, {
+          opacity: 1,
+          stagger: 0.1,
+          ease: 'none',
+        }),
+      });
+
+      // B) Certifications — Staggered slide-in
+      const certs = gsap.utils.toArray<HTMLElement>('[data-cert]');
+      gsap.set(certs, { opacity: 0, x: -40 });
+
+      ScrollTrigger.create({
+        trigger: '.certs-container',
+        start: 'top 80%',
+        animation: gsap.to(certs, {
+          opacity: 1,
+          x: 0,
+          stagger: 0.15,
+          ease: 'power4.out',
+          duration: 1.2
+        }),
+      });
+
+      // C) Areas of Interest — Sequential line-draw + text
+      const interests = gsap.utils.toArray<HTMLElement>('[data-interest]');
+      gsap.set(interests, { opacity: 0, x: -20 });
+      const dots = gsap.utils.toArray<HTMLElement>('[data-interest-dot]');
+      gsap.set(dots, { scale: 0 });
+
+      ScrollTrigger.create({
+        trigger: '.interests-container',
+        start: 'top 80%',
+        animation: gsap.timeline()
+          .to(dots, {
+            scale: 1,
+            stagger: 0.1,
+            ease: 'power4.out',
+            duration: 0.8
+          }, 0)
+          .to(interests, {
+            opacity: 1,
+            x: 0,
+            stagger: 0.1,
+            ease: 'power4.out',
+            duration: 0.8
+          }, 0)
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion, sectionRef]);
+
   return (
     <section 
       id="profile"
-      className="relative w-full min-h-screen py-24 md:py-32 bg-transparent z-10 pointer-events-none"
+      ref={sectionRef}
+      className="perf-section relative w-full min-h-screen py-24 md:py-32 bg-transparent z-10 pointer-events-none"
       onMouseEnter={() => { globalState.currentSection = 'profile'; }}
     >
       <div className="max-w-7xl mx-auto px-6 md:px-12 w-full pointer-events-auto">
         
         {/* Section Title */}
-        <Reveal delay={0.1}>
-          <div className="mb-24 md:mb-32 text-center flex flex-col items-center">
-            <SectionEyebrow index="006" label="Milestones" align="center" />
-            <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-text font-light tracking-wide mb-6">
-              Professional <span className="text-rim/80 italic">Journey</span>
-            </h2>
-            <div className="w-12 h-[1px] bg-rim/50" />
-          </div>
-        </Reveal>
+        <div className="section-heading mb-24 md:mb-32 text-center flex flex-col items-center">
+          <SectionEyebrow index="006" label="Milestones" align="center" />
+          <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-text font-light tracking-wide mb-6">
+            Professional <span className="text-rim/80 italic">Journey</span>
+          </h2>
+          <div className="w-12 h-[1px] bg-rim/50" />
+        </div>
 
         {/* Minimal Editorial Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 w-full items-start mt-12 md:mt-16">
           
           {/* Card 1: Core Directive (Spans full width) */}
-          <Reveal delay={0.2} className="lg:col-span-12">
+          <div className="lg:col-span-12">
             <div 
-              className="animate-float-up" 
+              className="animate-float-up core-directive-container" 
               style={{ animationDuration: '7s' }}
             >
               <div className="relative text-center flex flex-col items-center">
@@ -42,14 +122,16 @@ export default function Achievements() {
                 </div>
                 
                 <p className="font-serif text-xl md:text-2xl lg:text-3xl text-text/90 font-light leading-relaxed max-w-4xl mx-auto">
-                  {careerObjective}
+                  {careerObjective.split(' ').map((word, i) => (
+                    <span key={i} data-word className="inline-block mr-[0.25em] last:mr-0" dangerouslySetInnerHTML={{ __html: word }} />
+                  ))}
                 </p>
               </div>
             </div>
-          </Reveal>
+          </div>
 
           {/* Card 2: Certifications */}
-          <Reveal delay={0.4} className="lg:col-span-6 lg:col-start-1 mt-12 lg:mt-24">
+          <div className="lg:col-span-6 lg:col-start-1 mt-12 lg:mt-24 certs-container">
             <div 
               className="animate-float-down"
               style={{ animationDuration: '8s' }}
@@ -62,7 +144,7 @@ export default function Achievements() {
 
                 <ul className="space-y-10 w-full">
                   {certifications.map((cert, idx) => (
-                    <li key={idx} className="flex flex-col space-y-3 group cursor-default">
+                    <li key={idx} data-cert className="flex flex-col space-y-3 group cursor-default">
                       <span className="font-serif text-text/80 text-xl md:text-2xl font-light transition-colors duration-500 group-hover:text-rim">
                         {cert.name}
                       </span>
@@ -75,7 +157,6 @@ export default function Achievements() {
                           {cert.year}
                         </span>
                       </div>
-                      {/* Render description if available */}
                       {cert.description && (
                         <p className="font-inter text-text/60 text-sm leading-relaxed pt-1 w-full md:w-11/12 group-hover:text-text/80 transition-colors duration-500">
                           {cert.description}
@@ -86,10 +167,10 @@ export default function Achievements() {
                 </ul>
               </div>
             </div>
-          </Reveal>
+          </div>
 
           {/* Card 3: Areas of Interest */}
-          <Reveal delay={0.6} className="lg:col-span-5 lg:col-start-8 mt-12 lg:mt-24">
+          <div className="lg:col-span-5 lg:col-start-8 mt-12 lg:mt-24 interests-container">
             <div 
               className="animate-float-up"
               style={{ animationDuration: '6s' }}
@@ -103,8 +184,8 @@ export default function Achievements() {
                 <ul className="flex flex-col space-y-6 pt-2">
                   {currentResearch.map((res, idx) => (
                     <li key={idx} className="flex items-center space-x-6 group">
-                      <span className="w-1.5 h-1.5 rounded-full bg-rim/40 group-hover:bg-rim transition-colors duration-500" />
-                      <span className="font-mono text-xs md:text-sm text-text/70 group-hover:text-text transition-colors duration-500 uppercase tracking-[0.15em] cursor-default">
+                      <span data-interest-dot className="w-1.5 h-1.5 rounded-full bg-rim/40 group-hover:bg-rim transition-colors duration-500" />
+                      <span data-interest className="font-mono text-xs md:text-sm text-text/70 group-hover:text-text transition-colors duration-500 uppercase tracking-[0.15em] cursor-default">
                         {res.topic}
                       </span>
                     </li>
@@ -112,7 +193,7 @@ export default function Achievements() {
                 </ul>
               </div>
             </div>
-          </Reveal>
+          </div>
 
         </div>
       </div>
