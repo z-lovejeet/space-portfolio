@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import {
   motion,
   AnimatePresence,
@@ -13,6 +13,8 @@ import {
 import { site } from '@/data/content';
 import MagneticButton from '@/components/ui/MagneticButton';
 import { globalState } from '@/lib/store';
+import { gsap, ScrollTrigger } from '@/lib/gsap-config';
+import { useGSAP } from '@/hooks/useGSAP';
 
 // Name split into two display lines (presentation only — copy unchanged)
 const [FIRST, ...REST] = site.name.split(' ');
@@ -34,8 +36,8 @@ const nameLine: Variants = {
   show: { opacity: 1, y: 0, transition: { duration: 1.0, ease: EASE } },
 };
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 18, filter: 'blur(6px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.8, ease: EASE } },
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE } },
 };
 const lineDraw: Variants = {
   hidden: { scaleX: 0, opacity: 0 },
@@ -88,9 +90,206 @@ function RoleRotator() {
   );
 }
 
+/**
+ * StardustText — Hover over the name and particles scatter like stardust.
+ * At rest: canvas is fully transparent, text shows through cleanly.
+ * On hover: particles near cursor disperse with violet glow, then magnetically return.
+ */
+function StardustText({ text, className }: { text: string; className?: string }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const particlesRef = useRef<Particle[]>([]);
+  const mouseRef = useRef({ x: -9999, y: -9999, active: false });
+  const rafRef = useRef<number>(0);
+  const initializedRef = useRef(false);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (reduce || !containerRef.current || !canvasRef.current || !textRef.current) return;
+
+    const canvas = canvasRef.current;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const initParticles = () => {
+      const textEl = textRef.current!;
+      const rect = textEl.getBoundingClientRect();
+      const containerRect = containerRef.current!.getBoundingClientRect();
+
+      const dpr = Math.min(window.devicePixelRatio, 2);
+      canvas.width = containerRect.width * dpr;
+      canvas.height = containerRect.height * dpr;
+      canvas.style.width = `${containerRect.width}px`;
+      canvas.style.height = `${containerRect.height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const computed = window.getComputedStyle(textEl);
+      const fontSize = parseFloat(computed.fontSize);
+
+      // Offscreen canvas to sample text pixel positions
+      const offscreen = document.createElement('canvas');
+      const offCtx = offscreen.getContext('2d', { willReadFrequently: true })!;
+      offscreen.width = Math.ceil(rect.width * dpr);
+      offscreen.height = Math.ceil(rect.height * dpr);
+      offCtx.scale(dpr, dpr);
+      offCtx.font = `${computed.fontStyle} ${computed.fontWeight} ${fontSize}px ${computed.fontFamily}`;
+      offCtx.fillStyle = '#fff';
+      offCtx.textBaseline = 'top';
+      offCtx.fillText(text, 0, 0);
+
+      const imageData = offCtx.getImageData(0, 0, offscreen.width, offscreen.height);
+      const particles: Particle[] = [];
+      // Sparse sampling — fewer particles = cleaner look + better perf
+      const gap = Math.max(3, Math.round(fontSize / 12));
+      const offsetX = rect.left - containerRect.left;
+      const offsetY = rect.top - containerRect.top;
+
+      for (let py = 0; py < offscreen.height; py += gap * dpr) {
+        for (let px = 0; px < offscreen.width; px += gap * dpr) {
+          const i = (py * offscreen.width + px) * 4;
+          if (imageData.data[i + 3] > 128) {
+            const x = px / dpr + offsetX;
+            const y = py / dpr + offsetY;
+            particles.push({
+              x, y,
+              originX: x, originY: y,
+              vx: 0, vy: 0,
+              size: Math.random() * 1.8 + 0.8,
+              hue: 255 + Math.random() * 40, // violet range
+            });
+          }
+        }
+      }
+      particlesRef.current = particles;
+      initializedRef.current = true;
+    };
+
+    const animate = () => {
+      if (!ctx) return;
+      const { width, height } = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, width, height);
+
+      const mouse = mouseRef.current;
+      const particles = particlesRef.current;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+
+        // Cursor repulsion
+        if (mouse.active) {
+          const dx = p.x - mouse.x;
+          const dy = p.y - mouse.y;
+          const distSq = dx * dx + dy * dy;
+          const radius = 90;
+          if (distSq < radius * radius) {
+            const dist = Math.sqrt(distSq);
+            const force = (radius - dist) / radius;
+            const angle = Math.atan2(dy, dx);
+            p.vx += Math.cos(angle) * force * 1.2;
+            p.vy += Math.sin(angle) * force * 1.2;
+            p.vx += (Math.random() - 0.5) * force * 0.6;
+            p.vy += (Math.random() - 0.5) * force * 0.6;
+          }
+        }
+
+        // Spring back to origin
+        p.vx += (p.originX - p.x) * 0.045;
+        p.vy += (p.originY - p.y) * 0.045;
+        p.vx *= 0.9;
+        p.vy *= 0.9;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        // Only draw if displaced — at rest the canvas stays transparent
+        const displacement = Math.abs(p.x - p.originX) + Math.abs(p.y - p.originY);
+        if (displacement < 0.5) continue; // Skip — particle is home
+
+        // Alpha proportional to displacement (fades in as it scatters)
+        const alpha = Math.min(displacement / 15, 1);
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${p.hue}, 65%, 78%, ${alpha * 0.9})`;
+        ctx.fill();
+      }
+
+      rafRef.current = requestAnimationFrame(animate);
+    };
+
+    const initTimeout = setTimeout(() => {
+      initParticles();
+      rafRef.current = requestAnimationFrame(animate);
+    }, 1800);
+
+    const onResize = () => { if (initializedRef.current) initParticles(); };
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      clearTimeout(initTimeout);
+      cancelAnimationFrame(rafRef.current);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [reduce, text]);
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!containerRef.current) return;
+    const rect = containerRef.current.getBoundingClientRect();
+    mouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top, active: true };
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative inline-block pointer-events-auto cursor-default"
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => { mouseRef.current.active = false; }}
+    >
+      <span ref={textRef} className={className}>{text}</span>
+      <canvas
+        ref={canvasRef}
+        className="absolute inset-0 pointer-events-none"
+        style={{ zIndex: 1 }}
+        aria-hidden
+      />
+    </div>
+  );
+}
+
+type Particle = {
+  x: number; y: number;
+  originX: number; originY: number;
+  vx: number; vy: number;
+  size: number; hue: number;
+};
+
 export default function Hero() {
   const reduce = useReducedMotion();
   const clock = useClock();
+  
+  const { scope, prefersReducedMotion } = useGSAP();
+  const heroContentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prefersReducedMotion || !heroContentRef.current) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(heroContentRef.current, {
+        scrollTrigger: {
+          trigger: '#home',
+          start: 'top top',
+          end: '80% top',
+          scrub: 0.5,
+        },
+        opacity: 0,
+        scale: 0.95,
+        y: -30,
+        ease: 'none',
+      });
+    }, scope);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion, scope]);
 
   // Pointer-driven parallax (layered depth). Spring-smoothed for weight.
   const px = useMotionValue(0);
@@ -115,6 +314,7 @@ export default function Hero() {
   return (
     <motion.section
       id="home"
+      ref={scope}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       className="relative z-10 flex min-h-screen w-full flex-col justify-center pointer-events-none"
@@ -147,7 +347,7 @@ export default function Hero() {
           {/* Entire hero column floats as ONE synced unit (single speed/phase), matching
               the always-on drift of the other sections' cards. The float lives on this
               inner wrapper so it composes with the parent's pointer-parallax transform. */}
-          <div className="animate-float-up w-full" style={{ animationDuration: '6s' }}>
+          <div ref={heroContentRef} className="animate-float-up w-full" style={{ animationDuration: '6s' }}>
             {/* Slim live-status row (real-time clock kept, boot line removed) */}
             <motion.div variants={fadeUp} className="mb-6 flex items-center gap-2.5">
               <span className="relative flex h-1.5 w-1.5">
@@ -168,14 +368,14 @@ export default function Hero() {
                 variants={nameLine}
                 className="block bg-gradient-to-r from-white via-[#c9d0e2] to-white bg-[length:200%_auto] bg-clip-text pb-[0.08em] pr-[0.1em] text-transparent text-[2.9rem] sm:text-[3.9rem] lg:text-[6.4rem] [animation:gradient-shift_7s_ease-in-out_infinite]"
               >
-                {FIRST}
+                <StardustText text={FIRST} />
               </motion.span>
               {LAST && (
                 <motion.span
                   variants={nameLine}
                   className="mt-[-0.05em] block bg-gradient-to-r from-[#a98fe6] via-[#d8c9ff] to-[#8b6fe0] bg-[length:200%_auto] bg-clip-text pb-[0.14em] pl-[0.5em] pr-[0.14em] italic text-transparent text-[2.9rem] sm:text-[3.9rem] lg:text-[6.4rem] [animation:gradient-shift_7s_ease-in-out_infinite_reverse]"
                 >
-                  {LAST}
+                  <StardustText text={LAST} />
                 </motion.span>
               )}
             </h1>
