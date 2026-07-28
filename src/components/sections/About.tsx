@@ -160,7 +160,7 @@ export default function About() {
   return (
     <motion.section 
       id="about" 
-      className="relative w-full min-h-screen flex items-center py-12 -mt-24 z-10 pointer-events-none"
+      className="perf-section relative w-full min-h-screen flex items-center py-12 -mt-24 z-10 pointer-events-none"
       onViewportEnter={() => { globalState.currentSection = 'about'; }}
       viewport={{ amount: 0.2, margin: "-150px" }}
     >
