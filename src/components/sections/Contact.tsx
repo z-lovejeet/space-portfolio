@@ -2,12 +2,14 @@
 
 import { motion } from 'framer-motion';
 import { social, site } from '@/data/content';
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { globalState } from '@/lib/store';
 import { Github, Linkedin, Instagram, Mail, Send } from 'lucide-react';
 import MagneticButton from '@/components/ui/MagneticButton';
 import Reveal from '@/components/ui/Reveal';
 import SectionEyebrow from '@/components/ui/SectionEyebrow';
+import { gsap, ScrollTrigger } from '@/lib/gsap-config';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 // Custom Discord SVG Icon
 const DiscordIcon = ({ className }: { className?: string }) => (
@@ -25,6 +27,51 @@ export default function Contact() {
   const [formState, setFormState] = useState({ name: '', email: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errors, setErrors] = useState({ name: '', email: '', message: '' });
+  const sectionRef = useRef<HTMLElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  // Track section viewport for nav state (was missing)
+  useEffect(() => {
+    if (!sectionRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          globalState.currentSection = 'contact';
+        }
+      },
+      { threshold: 0.2, rootMargin: '-80px' }
+    );
+    observer.observe(sectionRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // GSAP sequential form field reveal
+  useEffect(() => {
+    if (prefersReducedMotion || !formRef.current) return;
+
+    const fields = formRef.current.querySelectorAll('[data-form-field]');
+    if (!fields.length) return;
+
+    const ctx = gsap.context(() => {
+      gsap.set(fields, { opacity: 0, y: 25 });
+
+      gsap.to(fields, {
+        opacity: 1,
+        y: 0,
+        duration: 0.7,
+        ease: 'power4.out',
+        stagger: 0.12,
+        scrollTrigger: {
+          trigger: formRef.current,
+          start: 'top 82%',
+          toggleActions: 'play none none none',
+        },
+      });
+    }, formRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,17 +119,15 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="relative w-full min-h-screen py-32 overflow-hidden flex items-center justify-center">
+    <section ref={sectionRef} id="contact" className="perf-section relative w-full min-h-screen py-32 overflow-hidden flex items-center justify-center">
       {/* Dynamic Background */}
       <div className="absolute inset-0 w-full h-full pointer-events-none">
-        <div className="absolute top-10 -right-1/4 w-[600px] h-[600px] bg-rim/5 rounded-full blur-[120px] mix-blend-screen animate-pulse-slow" />
-        <div className="absolute bottom-1/3 -left-1/4 w-[500px] h-[500px] bg-rim-hi/5 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="nebula-orb absolute top-10 -right-1/4 w-[600px] h-[600px] bg-rim/5 rounded-full blur-[120px] mix-blend-screen animate-pulse-slow" />
+        <div className="nebula-orb absolute bottom-1/3 -left-1/4 w-[500px] h-[500px] bg-rim-hi/5 rounded-full blur-[120px] mix-blend-screen" />
       </div>
 
       <div className="max-w-7xl mx-auto px-6 w-full relative z-10">
-        <motion.div 
-          animate={{ y: [0, -20, 0] }}
-          transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
+        <div 
           className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center"
         >
           
@@ -133,10 +178,10 @@ export default function Contact() {
 
           {/* Right Side: Contact Form */}
           <Reveal delay={0.4} className="w-full flex flex-col">
-            <form onSubmit={handleSubmit} noValidate className="flex flex-col space-y-6 w-full">
+            <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col space-y-6 w-full">
               
               {/* Name Field */}
-              <div className="relative group">
+              <div className="relative group" data-form-field>
                 <input 
                   type="text"
                   id="name"
@@ -163,7 +208,7 @@ export default function Contact() {
               </div>
 
               {/* Email Field */}
-              <div className="relative group">
+              <div className="relative group" data-form-field>
                 <input 
                   type="email"
                   id="email"
@@ -190,7 +235,7 @@ export default function Contact() {
               </div>
 
               {/* Message Field */}
-              <div className="relative group flex flex-col">
+              <div className="relative group flex flex-col" data-form-field>
                 <textarea 
                   id="message"
                   value={formState.message}
@@ -248,7 +293,7 @@ export default function Contact() {
 
             </form>
           </Reveal>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
