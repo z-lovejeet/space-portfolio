@@ -138,7 +138,7 @@ export default function Education() {
   return (
     <motion.section 
       id="education" 
-      className="relative w-full min-h-screen py-16 -mt-16 z-10 pointer-events-none overflow-hidden"
+      className="perf-section relative w-full min-h-screen py-16 -mt-16 z-10 pointer-events-none overflow-hidden"
       onViewportEnter={() => { globalState.currentSection = 'education'; }}
       viewport={{ amount: 0.2, margin: "-150px" }}
     >
