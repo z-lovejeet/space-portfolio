@@ -1,11 +1,72 @@
 'use client';
 
+import { useRef, useEffect } from 'react';
 import { skillGroups } from '@/data/content';
 import SectionEyebrow from '@/components/ui/SectionEyebrow';
+import { gsap, ScrollTrigger } from '@/lib/gsap-config';
+import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 export default function Skills() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (prefersReducedMotion || !sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      // Set initial state — avoid filter:blur for GPU performance
+      gsap.set('[data-skill-group]', {
+        opacity: 0,
+        y: 50,
+      });
+      
+      gsap.set('[data-skill-pill]', {
+        opacity: 0,
+        y: 20,
+        scale: 0.9,
+      });
+
+      // Animate skill groups
+      gsap.to('[data-skill-group]', {
+        scrollTrigger: {
+          trigger: '[data-skills-grid]',
+          start: 'top 85%',
+        },
+        opacity: 1,
+        y: 0,
+        duration: 0.9,
+        stagger: 0.12,
+        ease: 'power4.out',
+      });
+
+      // Animate skill pills
+      const groups = gsap.utils.toArray<HTMLElement>('[data-skill-group]');
+      groups.forEach((group) => {
+        const pills = group.querySelectorAll('[data-skill-pill]');
+        gsap.to(pills, {
+          scrollTrigger: {
+            trigger: group,
+            start: 'top 85%',
+          },
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.5,
+          stagger: {
+            each: 0.03,
+            from: 'random',
+          },
+          ease: 'back.out(1.4)',
+        });
+      });
+
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, [prefersReducedMotion]);
+
   return (
-    <section id="skills" className="relative w-full min-h-screen py-16 -mt-16 z-10 pointer-events-none overflow-hidden">
+    <section ref={sectionRef} id="skills" className="perf-section relative w-full min-h-screen py-16 -mt-16 z-10 pointer-events-none overflow-hidden">
       
       <div className="container mx-auto px-6 md:px-12 pointer-events-auto relative z-10">
         
@@ -18,7 +79,7 @@ export default function Skills() {
         </div>
 
         {/* Constellation Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-16 relative items-start">
+        <div data-skills-grid className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-16 relative items-start">
           
           {skillGroups.map((group, idx) => {
             // Desynchronize the floating animation for each cluster
@@ -29,6 +90,7 @@ export default function Skills() {
             return (
               <div
                 key={idx}
+                data-skill-group
                 className={`flex flex-col space-y-6 ${floatClass}`}
                 style={{ 
                   willChange: "transform",
@@ -47,6 +109,7 @@ export default function Skills() {
                   {group.skills.map((skill, sIdx) => (
                     <div 
                       key={sIdx} 
+                      data-skill-pill
                       className={`px-4 py-2 text-sm font-inter transition-colors duration-300 rounded-xl border
                         /* REMOVED shadows to fix GPU compositor lag */
                         ${skill.learning 
