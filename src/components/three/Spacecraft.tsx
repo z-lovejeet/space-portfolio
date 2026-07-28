@@ -81,7 +81,7 @@ export default function Spacecraft() {
       const R = 10;
       issRef.current.position.set(
         EARTH.x + Math.cos(ang) * R,
-        EARTH.y + Math.sin(ang) * R * 0.9,
+        EARTH.y + Math.sin(ang) * R * 0.9 - 2.5,
         EARTH.z + 9 + Math.sin(t * 0.04) * 1.2
       );
       if (!prefersReducedMotion) {

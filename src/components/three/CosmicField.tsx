@@ -31,10 +31,15 @@ export default function CosmicField() {
     // Earth flies from the far upper-left to sit up-front in the sky above the close
     // lunar horizon — a clear, prominent disc "seen from the moon".
     if (earthRef.current) {
+      const isMobile = state.viewport.width < 6;
       // Full disc up in front, clearly above the close half-moon dome, slightly left
       // of centre — a prominent Earth "seen from the moon" (close-up finale).
-      const ex = THREE.MathUtils.lerp(-16, -1.0, finaleT);
-      const ey = THREE.MathUtils.lerp(7, 5.4, finaleT);
+      // On mobile, push Earth much higher (y=11) so it stays above the full-width Contact form.
+      const finalX = isMobile ? 0 : -1.0;
+      const finalY = isMobile ? 11.0 : 5.4;
+      
+      const ex = THREE.MathUtils.lerp(-16, finalX, finaleT);
+      const ey = THREE.MathUtils.lerp(7, finalY, finaleT);
       const ez = THREE.MathUtils.lerp(-32, -13, finaleT);
       easing.damp3(earthRef.current.position, [ex, ey, ez], 0.6, delta);
       // Publish live Earth position so spacecraft orbit it wherever it goes

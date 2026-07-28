@@ -81,7 +81,9 @@ export default function CameraRig() {
 
     // Damped scroll → filmic momentum (the camera never snaps)
     const target = THREE.MathUtils.clamp(globalState.scrollProgress, 0, 1);
-    smoothedScroll.current = THREE.MathUtils.damp(smoothedScroll.current, target, 2.2, d);
+    const isMobile = state.viewport.width < 6;
+    const dampSpeed = isMobile ? 8.0 : 2.2; // Much tighter tracking for touch scrolling
+    smoothedScroll.current = THREE.MathUtils.damp(smoothedScroll.current, target, dampSpeed, d);
     const t = smoothedScroll.current;
 
     // getPointAt (arc-length parameterized) → the camera travels at a CONSTANT

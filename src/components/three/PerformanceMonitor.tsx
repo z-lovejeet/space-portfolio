@@ -18,15 +18,12 @@ export default function PerformanceMonitor({ setDpr, setPerfOk, maxDpr = 1.5 }: 
       flipflops={3}
       onFallback={() => {
         setDpr(1);
-        setPerfOk?.(false);
       }}
       onDecline={() => {
         setDpr(1);
-        setPerfOk?.(false); // drop the heavy post stack on weak GPUs
       }}
       onIncline={() => {
         setDpr(maxDpr); // climb back to the (capped) ceiling when there's headroom
-        setPerfOk?.(true);
       }}
     />
   );
