@@ -17,15 +17,15 @@ export default function Background() {
       />
       {/* cool starlight / nebula glows */}
       <div
-        className="absolute -top-40 -left-40 h-[40rem] w-[40rem] rounded-full blur-[120px] opacity-30 animate-float"
+        className="nebula-orb absolute -top-40 -left-40 h-[40rem] w-[40rem] rounded-full blur-[120px] opacity-30 animate-float"
         style={{ background: 'radial-gradient(circle, rgba(91,141,214,0.45), transparent 70%)' }}
       />
       <div
-        className="absolute top-1/3 -right-40 h-[36rem] w-[36rem] rounded-full blur-[130px] opacity-20 animate-float"
+        className="nebula-orb absolute top-1/3 -right-40 h-[36rem] w-[36rem] rounded-full blur-[130px] opacity-20 animate-float"
         style={{ background: 'radial-gradient(circle, rgba(143,184,255,0.4), transparent 70%)', animationDelay: '2s' }}
       />
       <div
-        className="absolute bottom-0 left-1/3 h-[32rem] w-[32rem] rounded-full blur-[120px] opacity-20 animate-float"
+        className="nebula-orb absolute bottom-0 left-1/3 h-[32rem] w-[32rem] rounded-full blur-[120px] opacity-20 animate-float"
         style={{ background: 'radial-gradient(circle, rgba(159,178,212,0.35), transparent 70%)', animationDelay: '4s' }}
       />
       {/* deep vignette for cosmic depth */}
