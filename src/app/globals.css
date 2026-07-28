@@ -10,7 +10,9 @@
 
 * { box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+/* NOTE: smooth scroll removed — it conflicts with GSAP ScrollTrigger
+   calculations and causes jank. ScrollTrigger manages its own interpolation. */
+html { scroll-behavior: auto; }
 
 body {
   background: #05060a;
@@ -40,6 +42,8 @@ body {
       inset 0 1px 0 rgba(255,255,255,0.06),
       inset calc(var(--mouse-x, 0) * 15px) calc(var(--mouse-y, 0) * 15px) 30px rgba(139, 111, 224, calc(0.08 * var(--orb-energy, 1))),
       0 8px 40px rgba(0,0,0,0.5);
+    will-change: transform;
+    contain: layout style;
   }
   .glass-hover {
     transition: border-color .4s ease, transform .4s ease, box-shadow .4s ease;
@@ -77,25 +81,45 @@ body {
     z-index: 1;
     opacity: 0.035;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    will-change: auto;
   }
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+  /* GPU-promoted float animations — will-change tells the compositor
+     to keep these on their own layer, avoiding main-thread repaints */
   .animate-float-up {
     animation: float-up 7s ease-in-out infinite;
+    will-change: transform;
+    contain: layout style;
   }
   .animate-float-down {
     animation: float-down 7s ease-in-out infinite;
+    will-change: transform;
+    contain: layout style;
+  }
+
+  /* Nebula glow orbs — isolate their enormous blur paint area */
+  .nebula-orb {
+    will-change: transform;
+    contain: strict;
+    transform: translateZ(0); /* force compositor layer */
+  }
+
+  /* Sections skip rendering when far off-screen */
+  .perf-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 100vh;
   }
 }
 
 @keyframes float-up {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-15px); }
+  0%, 100% { transform: translateY(0) translateZ(0); }
+  50% { transform: translateY(-15px) translateZ(0); }
 }
 @keyframes float-down {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(15px); }
+  0%, 100% { transform: translateY(0) translateZ(0); }
+  50% { transform: translateY(15px) translateZ(0); }
 }
 
 /* Zero-g floats pause under reduced-motion (accessibility) */
@@ -109,3 +133,4 @@ body {
 ::-webkit-scrollbar-track { background: #05060a; }
 ::-webkit-scrollbar-thumb { background: #10182e; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #8b6fe0; }
+
