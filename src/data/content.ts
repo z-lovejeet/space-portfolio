@@ -168,6 +168,7 @@ export const projects: Project[] = [
     name: 'StormAPI',
     tagline: 'High-performance, real-time API load testing & monitoring platform',
     status: 'In active development',
+    repoUrl: 'https://github.com/z-lovejeet/stormapi',
     overview:
       'A comprehensive performance testing tool built to simulate complex traffic patterns against APIs. Designed for engineering teams to validate the reliability and scalability of backend systems, it runs Load, Stress, Spike, Soak, Breakpoint and Scalability tests with real-time visualization and millisecond precision — leveraging modern concurrency and lock-free data structures to simulate tens of thousands of users from a single instance.',
     features: [
