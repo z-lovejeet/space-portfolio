@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { motion, useMotionValue, useMotionTemplate } from 'framer-motion';
+import { ExternalLink, Github } from 'lucide-react';
 import { projects, Project } from '@/data/content';
 import Reveal from '@/components/ui/Reveal';
 import SectionEyebrow from '@/components/ui/SectionEyebrow';
@@ -93,12 +94,51 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
           <div className="absolute left-4 top-8 bottom-8 w-[1px] bg-gradient-to-b from-transparent via-rim/30 to-transparent opacity-30 group-hover:opacity-100 transition-opacity duration-700" />
 
           <div className="ml-4 transition-all duration-500 pointer-events-auto">
-            {project.status && (
-              <div className="font-mono text-[10px] text-rim uppercase tracking-widest mb-4 flex items-center space-x-2 drop-shadow-md">
-                <span className="w-1.5 h-1.5 rounded-full bg-rim animate-pulse shadow-[0_0_8px_rgba(139,111,224,1)]" />
-                <span>{project.status}</span>
+            {/* Top Bar: Status badge on left, Live & Repo icon buttons on right */}
+            <div className="flex items-center justify-between mb-4 gap-4">
+              {project.status ? (
+                <div className="font-mono text-[10px] uppercase tracking-widest flex items-center space-x-2 drop-shadow-md text-rim">
+                  <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${
+                    project.status.toLowerCase() === 'live' 
+                      ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]' 
+                      : 'bg-rim shadow-[0_0_8px_rgba(139,111,224,1)]'
+                  }`} />
+                  <span className={project.status.toLowerCase() === 'live' ? 'text-emerald-400' : 'text-rim'}>
+                    {project.status}
+                  </span>
+                </div>
+              ) : <div />}
+
+              {/* Quick Redirect Action Icon Buttons (1-click, textless) */}
+              <div className="flex items-center space-x-2 z-40 pointer-events-auto">
+                {project.liveUrl && (
+                  <a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Live Demo"
+                    aria-label={`Live demo of ${project.name}`}
+                    className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-rim/30 hover:border-rim/50 transition-all duration-300 shadow-md group/btn"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <ExternalLink className="w-4 h-4 transition-transform duration-300 group-hover/btn:scale-110" />
+                  </a>
+                )}
+                {project.repoUrl && (
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="GitHub Repository"
+                    aria-label={`GitHub repository of ${project.name}`}
+                    className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-text/70 hover:text-white hover:bg-rim/30 hover:border-rim/50 transition-all duration-300 shadow-md group/btn"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Github className="w-4 h-4 transition-transform duration-300 group-hover/btn:scale-110" />
+                  </a>
+                )}
               </div>
-            )}
+            </div>
             
             <h3 className="font-serif text-2xl md:text-3xl text-text mb-2 font-light drop-shadow-md">
               {project.name}

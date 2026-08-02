@@ -159,6 +159,8 @@ export type Project = {
   tech: string[];
   highlights?: string[];
   links?: { label: string; url: string }[];
+  liveUrl?: string;
+  repoUrl?: string;
 };
 
 export const projects: Project[] = [
@@ -192,6 +194,8 @@ export const projects: Project[] = [
     name: 'Pathfinding Visualizer',
     tagline: 'Interactive 3D pathfinding visualizer & maze generation explorer',
     status: 'Live',
+    liveUrl: 'https://pathfinding-visualizer-flax-one.vercel.app/',
+    repoUrl: 'https://github.com/z-lovejeet/Pathfinding-Visualizer',
     overview:
       'A polished, browser-first interactive 3D pathfinding visualizer for exploring algorithms, maze generation, and route trade-offs. Build a board, place obstacles or weighted terrain, generate a maze, and watch the selected algorithm explore the world in real time. It features a glassmorphism interface, an educational Learn area, and a share-link workflow backed by Neon PostgreSQL.',
     features: [
@@ -214,6 +218,9 @@ export const projects: Project[] = [
   {
     name: 'Lumos',
     tagline: 'AI-Powered Academic Operating System — “Google Maps + Jarvis” for students',
+    status: 'Live',
+    liveUrl: 'https://lumos-mauve.vercel.app/about',
+    repoUrl: 'https://github.com/z-lovejeet/lumos',
     overview:
       'A comprehensive, AI-driven academic intelligence platform for university students. Going far beyond a CGPA calculator, Lumos tracks academic progression, predicts future grades, optimizes study strategies and assists with post-graduate and career planning — currently being extended with agentic AI using LangGraph.',
     features: [
@@ -233,11 +240,17 @@ export const projects: Project[] = [
       'Designed to operate at ~$0/month using edge computing, local browser ML and intelligent fallbacks.',
       'Supabase Auth with Row-Level Security for strict per-user data isolation.',
     ],
+    links: [
+      { label: 'Live Demo', url: 'https://lumos-mauve.vercel.app/about' },
+      { label: 'Source', url: 'https://github.com/z-lovejeet/lumos' },
+    ],
   },
   {
     name: 'CareerAI',
     tagline: 'Agentic AI Career Mentor — 7 autonomous agents for placement prep',
-    status: 'Geekverse Hackathon Winner · backend paused for cost',
+    status: 'Live',
+    liveUrl: 'https://career-coach-snowy.vercel.app/',
+    repoUrl: 'https://github.com/z-lovejeet/career-coach',
     overview:
       'An AI-powered placement preparation platform featuring 7 autonomous agents, proactive coaching and gamified learning. Built around a custom lightweight agent-orchestration layer for fast, reliable serverless performance.',
     features: [
@@ -254,12 +267,19 @@ export const projects: Project[] = [
     ],
     highlights: [
       '🏆 Won the Geekverse Hackathon (GeeksforGeeks × LPU).',
-      'Deployed on Vercel (backend currently paused to reduce API & Supabase costs).',
+      'Deployed on Vercel.',
+    ],
+    links: [
+      { label: 'Live Demo', url: 'https://career-coach-snowy.vercel.app/' },
+      { label: 'Source', url: 'https://github.com/z-lovejeet/career-coach' },
     ],
   },
   {
     name: 'Bengaluru House Price Predictor',
     tagline: 'End-to-end ML pipeline + full-stack app across 178 Bengaluru locations',
+    status: 'Live',
+    liveUrl: 'https://house-prediction-wine.vercel.app/',
+    repoUrl: 'https://github.com/z-lovejeet/house-prediction',
     overview:
       'An end-to-end Machine Learning pipeline and full-stack web application predicting real estate prices across 178 locations in Bengaluru, processing 9,200+ property listings to turn raw data into actionable, highly visual real-estate insights.',
     features: [
@@ -274,10 +294,16 @@ export const projects: Project[] = [
       'FastAPI', 'Uvicorn', 'Pydantic', 'Next.js 16', 'React', 'Chart.js', 'Tailwind',
     ],
     highlights: ['Backend deployed on Render, frontend on Vercel.'],
+    links: [
+      { label: 'Live Demo', url: 'https://house-prediction-wine.vercel.app/' },
+      { label: 'Source', url: 'https://github.com/z-lovejeet/house-prediction' },
+    ],
   },
   {
     name: 'Wealify Labs',
     tagline: 'The Modern Side Hustle Blueprint — premium course platform built from scratch',
+    status: 'Live',
+    liveUrl: 'https://wealifylabs.site',
     overview:
       'A premium, single-course educational platform designed to optimize conversion and deliver a seamless student experience. Built completely from scratch without any third-party LMS, it handles everything from landing-page marketing to secure video streaming and payment processing.',
     features: [
@@ -292,6 +318,9 @@ export const projects: Project[] = [
       'Supabase', 'Next.js Server Actions', 'PayPal SDK', 'NOWPayments API',
     ],
     highlights: ['Deployed on Vercel with a custom domain.'],
+    links: [
+      { label: 'Live Demo', url: 'https://wealifylabs.site' },
+    ],
   },
 ];
 
