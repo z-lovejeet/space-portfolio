@@ -97,15 +97,9 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
             {/* Top Bar: Status badge on left, Live & Repo icon buttons on right */}
             <div className="flex items-center justify-between mb-4 gap-4">
               {project.status ? (
-                <div className="font-mono text-[10px] uppercase tracking-widest flex items-center space-x-2 drop-shadow-md text-rim">
-                  <span className={`w-1.5 h-1.5 rounded-full animate-pulse ${
-                    project.status.toLowerCase() === 'live' 
-                      ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]' 
-                      : 'bg-rim shadow-[0_0_8px_rgba(139,111,224,1)]'
-                  }`} />
-                  <span className={project.status.toLowerCase() === 'live' ? 'text-emerald-400' : 'text-rim'}>
-                    {project.status}
-                  </span>
+                <div className="font-mono text-[10px] text-rim uppercase tracking-widest flex items-center space-x-2 drop-shadow-md">
+                  <span className="w-1.5 h-1.5 rounded-full bg-rim animate-pulse shadow-[0_0_8px_rgba(139,111,224,1)]" />
+                  <span>{project.status}</span>
                 </div>
               ) : <div />}
 
