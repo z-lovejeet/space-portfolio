@@ -65,7 +65,7 @@ export const educationTimeline = [
   },
   {
     period: 'Phase 05',
-    title: 'AI Engineering Specialization',
+    title: 'B.Tech CSE - AI Engineering Specialization',
     description: 'Diving deep into Artificial Intelligence at LPU. Moving beyond traditional programming into neural networks, statistical modeling, and the mathematics of machine learning.',
   },
   {
