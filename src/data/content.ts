@@ -128,7 +128,7 @@ export const skillGroups: SkillGroup[] = [
   {
     category: 'LLM & Agentic AI',
     skills: [
-      { name: 'Prompt Engineering' }, { name: 'RAG Systems' }, { name: 'Context Window Management' },
+      { name: 'LangChain' }, { name: 'Prompt Engineering' }, { name: 'RAG Systems' }, { name: 'Context Window Management' },
       { name: 'JSON Structured Outputs' }, { name: 'Semantic Routing' },
       { name: 'Agent Orchestration' }, { name: 'Autonomous Workflows' },
       { name: 'Multi-Agent Routing' },
