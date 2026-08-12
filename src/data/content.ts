@@ -60,13 +60,13 @@ export const educationTimeline = [
   },
   {
     period: 'Phase 04',
-    title: 'Hackathons & Rapid Prototyping',
-    description: 'Testing skills under extreme pressure. Architecting full-stack applications and agentic systems in 24-72 hour sprints, competing against top engineers, and securing multiple podium finishes.',
+    title: 'B.Tech CSE - AI Engineering Specialization',
+    description: 'Diving deep into Artificial Intelligence at LPU. Moving beyond traditional programming into neural networks, statistical modeling, and the mathematics of machine learning.',
   },
   {
     period: 'Phase 05',
-    title: 'B.Tech CSE - AI Engineering Specialization',
-    description: 'Diving deep into Artificial Intelligence at LPU. Moving beyond traditional programming into neural networks, statistical modeling, and the mathematics of machine learning.',
+    title: 'Hackathons & Rapid Prototyping',
+    description: 'Testing skills under extreme pressure. Architecting full-stack applications and agentic systems in 24-72 hour sprints, competing against top engineers, and securing multiple podium finishes.',
   },
   {
     period: 'Phase 06',
