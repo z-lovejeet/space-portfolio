@@ -28,17 +28,116 @@ interface CelestialSvgBackdropProps {
  * 5. Precision Aerospace HUD telemetry (azimuth, declination, epoch scales)
  * 6. Spring-smoothed mouse parallax depth
  */
+export interface Waypoint {
+  index: string;
+  label: string;
+  sub: string;
+  target: string;
+  fraction: number;
+  threshold: number;
+  fallback: { x: number; y: number };
+  align: 'left' | 'right';
+}
+
+export const PORTFOLIO_WAYPOINTS: Waypoint[] = [
+  {
+    index: '000',
+    label: 'ATELIER',
+    sub: 'SYSTEM BOOT',
+    target: '#home',
+    fraction: 0.000,
+    threshold: 0.00,
+    fallback: { x: 140, y: 160 },
+    align: 'right',
+  },
+  {
+    index: '001',
+    label: 'ORIGIN',
+    sub: 'THE SELF',
+    target: '#about',
+    fraction: 0.101,
+    threshold: 0.05,
+    fallback: { x: 280, y: 380 },
+    align: 'right',
+  },
+  {
+    index: '002',
+    label: 'THE WORK',
+    sub: 'SELECTED PROJECTS',
+    target: '#projects',
+    fraction: 0.241,
+    threshold: 0.17,
+    fallback: { x: 620, y: 240 },
+    align: 'right',
+  },
+  {
+    index: '003',
+    label: 'CAPABILITIES',
+    sub: 'TECHNICAL MATRIX',
+    target: '#skills',
+    fraction: 0.385,
+    threshold: 0.31,
+    fallback: { x: 980, y: 360 },
+    align: 'right',
+  },
+  {
+    index: '004',
+    label: 'TRAJECTORY',
+    sub: 'ACADEMIC PATH',
+    target: '#education',
+    fraction: 0.543,
+    threshold: 0.46,
+    fallback: { x: 1350, y: 540 },
+    align: 'right',
+  },
+  {
+    index: '005',
+    label: 'MISSIONS',
+    sub: 'ARENA HACKATHONS',
+    target: '#hackathons',
+    fraction: 0.692,
+    threshold: 0.62,
+    fallback: { x: 1040, y: 720 },
+    align: 'left',
+  },
+  {
+    index: '006',
+    label: 'MILESTONES',
+    sub: 'JOURNEY & SPECS',
+    target: '#profile',
+    fraction: 0.870,
+    threshold: 0.78,
+    fallback: { x: 1440, y: 840 },
+    align: 'right',
+  },
+  {
+    index: '007',
+    label: 'UPLINK',
+    sub: 'SIGNAL TRANSMISSION',
+    target: '#contact',
+    fraction: 1.000,
+    threshold: 0.93,
+    fallback: { x: 1760, y: 720 },
+    align: 'left',
+  },
+];
+
+const FLIGHT_PATH_D =
+  'M 140,160 C 200,260 220,380 280,380 C 380,380 500,230 620,240 C 760,250 860,370 980,360 C 1120,350 1230,460 1350,540 C 1420,590 1200,690 1040,720 C 920,745 1280,840 1440,840 C 1560,840 1660,710 1760,720';
+
 export default function CelestialSvgBackdrop({
   mode = 'dark',
   className = '',
 }: CelestialSvgBackdropProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const probeGroupRef = useRef<SVGGElement>(null);
+  const probeHeadingRef = useRef<SVGGElement>(null);
+  const telemetryCoordRef = useRef<SVGTextElement>(null);
+
   const prefersReduced = useReducedMotion();
   const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const [activeIdx, setActiveIdx] = useState(0);
 
   // Global scroll tracking (0 to 1)
   const { scrollYProgress } = useScroll();
@@ -116,6 +215,60 @@ export default function CelestialSvgBackdrop({
         textFaint: 'rgba(234, 242, 255, 0.45)',
         glowColor: 'rgba(139, 111, 224, 0.25)',
       };
+
+  useEffect(() => {
+    setMounted(true);
+    const path = pathRef.current;
+    if (!path) return;
+
+    let totalLength = 2665;
+    try {
+      totalLength = path.getTotalLength() || 2665;
+    } catch {
+      totalLength = 2665;
+    }
+
+    const updateProbe = (progress: number) => {
+      const p = Math.max(0, Math.min(1, progress));
+      const dist = p * totalLength;
+      const pt = path.getPointAtLength(dist);
+      const nextPt = path.getPointAtLength(Math.min(dist + 3, totalLength));
+      const angle = Math.atan2(nextPt.y - pt.y, nextPt.x - pt.x) * (180 / Math.PI);
+
+      if (probeGroupRef.current) {
+        probeGroupRef.current.setAttribute('transform', `translate(${pt.x}, ${pt.y})`);
+      }
+      if (probeHeadingRef.current) {
+        probeHeadingRef.current.setAttribute('transform', `rotate(${angle + 90})`);
+      }
+      if (telemetryCoordRef.current) {
+        telemetryCoordRef.current.textContent = `POS: [X:${Math.round(pt.x).toString().padStart(4, '0')} · Y:${Math.round(pt.y).toString().padStart(4, '0')}] · PRG: ${(p * 100).toFixed(1)}%`;
+      }
+
+      let currentIdx = 0;
+      for (let i = 0; i < PORTFOLIO_WAYPOINTS.length; i++) {
+        if (p >= PORTFOLIO_WAYPOINTS[i].threshold) {
+          currentIdx = i;
+        }
+      }
+      setActiveIdx((prev) => (prev !== currentIdx ? currentIdx : prev));
+    };
+
+    updateProbe(smoothScroll.get());
+
+    const unsub = smoothScroll.on('change', (latest) => {
+      updateProbe(latest);
+    });
+
+    return () => unsub();
+  }, [smoothScroll]);
+
+  const handleWaypointClick = (target: string) => {
+    const el = document.querySelector(target);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <div
@@ -280,7 +433,7 @@ export default function CelestialSvgBackdrop({
         <g id="flight-trajectory-system">
           {/* Inactive trajectory track guide */}
           <path
-            d="M 120, 200 C 420, 260 520, 580 820, 480 S 1120, 180 1350, 540 S 1580, 880 1840, 720"
+            d={FLIGHT_PATH_D}
             fill="none"
             stroke={themeStyles.strokeFaint}
             strokeWidth="1.5"
@@ -289,7 +442,8 @@ export default function CelestialSvgBackdrop({
 
           {/* Active scroll-scrubbed glowing flight path */}
           <motion.path
-            d="M 120, 200 C 420, 260 520, 580 820, 480 S 1120, 180 1350, 540 S 1580, 880 1840, 720"
+            ref={pathRef}
+            d={FLIGHT_PATH_D}
             fill="none"
             stroke="url(#trajectoryGrad)"
             strokeWidth="2.5"
@@ -301,57 +455,239 @@ export default function CelestialSvgBackdrop({
           />
 
           {/* Waypoint telemetry nodes along the path */}
-          {[
-            { x: 120, y: 200, id: 'T-00 // ORIGIN', sub: 'LAUNCH MATRIX' },
-            { x: 580, y: 460, id: 'T-01 // ESCAPE', sub: 'ORBITAL INSERTION' },
-            { x: 980, y: 320, id: 'T-02 // TRANSIT', sub: 'DEEP SPACE TRANSLATION' },
-            { x: 1350, y: 540, id: 'T-03 // PERIAPSIS', sub: 'CELESTIAL RENDEZVOUS' },
-            { x: 1720, y: 780, id: 'T-04 // FINALE', sub: 'SIGNAL RECEPTION' },
-          ].map((wp, idx) => (
-            <g key={`wp-${idx}`} transform={`translate(${wp.x}, ${wp.y})`}>
-              <rect
-                x="-12"
-                y="-12"
-                width="24"
-                height="24"
-                fill="none"
-                stroke={themeStyles.strokeSecondary}
-                strokeWidth="1"
-                transform="rotate(45)"
+          {PORTFOLIO_WAYPOINTS.map((wp, idx) => {
+            const isActive = activeIdx === idx;
+            const isPassed = activeIdx > idx;
+            const isLeft = wp.align === 'left';
+            const textX = isLeft ? -26 : 26;
+            const textAnchor = isLeft ? 'end' : 'start';
+
+            return (
+              <g
+                key={`wp-${wp.index}`}
+                transform={`translate(${wp.fallback.x}, ${wp.fallback.y})`}
+                onClick={() => handleWaypointClick(wp.target)}
+                className="cursor-pointer pointer-events-auto transition-all duration-300 group"
+                role="button"
+                tabIndex={0}
+                aria-label={`Jump to ${wp.index} ${wp.label}`}
+              >
+                {/* Target glow aura when active */}
+                {isActive && (
+                  <circle
+                    r="28"
+                    fill={themeStyles.glowColor}
+                    className="animate-pulse"
+                  />
+                )}
+
+                {/* Outer rotating diamond bracket */}
+                <rect
+                  x="-14"
+                  y="-14"
+                  width="28"
+                  height="28"
+                  fill={isActive ? themeStyles.glowColor : 'none'}
+                  stroke={
+                    isActive
+                      ? themeStyles.accentSolid
+                      : isPassed
+                      ? themeStyles.strokePrimary
+                      : themeStyles.strokeSecondary
+                  }
+                  strokeWidth={isActive ? '1.5' : '1'}
+                  transform="rotate(45)"
+                  className="transition-all duration-300 group-hover:scale-125"
+                />
+
+                {/* Inner diamond reticle */}
+                <rect
+                  x="-8"
+                  y="-8"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke={isActive ? themeStyles.accentSolid : themeStyles.strokeFaint}
+                  strokeWidth="0.75"
+                  strokeDasharray={isActive ? 'none' : '2 2'}
+                  transform="rotate(45)"
+                />
+
+                {/* Center node dot */}
+                <circle
+                  r={isActive ? 4 : isPassed ? 3 : 2.5}
+                  fill={
+                    isActive
+                      ? '#ffffff'
+                      : isPassed
+                      ? themeStyles.accentSolid
+                      : themeStyles.strokeSecondary
+                  }
+                />
+
+                {/* Ping ring when active */}
+                {isActive && (
+                  <circle
+                    r="22"
+                    fill="none"
+                    stroke={themeStyles.accentSolid}
+                    strokeWidth="1"
+                    className="animate-ping opacity-75"
+                    style={{ animationDuration: '2.5s' }}
+                  />
+                )}
+
+                {/* Primary index & label */}
+                <text
+                  x={textX}
+                  y="-5"
+                  fill={
+                    isActive
+                      ? '#ffffff'
+                      : isPassed
+                      ? themeStyles.accentSolid
+                      : themeStyles.textFaint
+                  }
+                  fontSize="9.5"
+                  fontWeight={isActive ? '700' : '500'}
+                  fontFamily="ui-monospace, monospace"
+                  textAnchor={textAnchor}
+                  letterSpacing="0.2em"
+                  className="transition-colors duration-300 group-hover:fill-white"
+                >
+                  {wp.index} // {wp.label}
+                </text>
+
+                {/* Subtitle / status tag */}
+                <text
+                  x={textX}
+                  y="9"
+                  fill={
+                    isActive
+                      ? themeStyles.accentSolid
+                      : themeStyles.textFaint
+                  }
+                  fontSize="7.5"
+                  fontFamily="ui-monospace, monospace"
+                  textAnchor={textAnchor}
+                  letterSpacing="0.14em"
+                  opacity={isActive ? 1 : 0.7}
+                >
+                  {isActive
+                    ? `● LOCKED · ${wp.sub}`
+                    : isPassed
+                    ? `✓ TRAVERSED`
+                    : `○ ${wp.sub}`}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* 4.5 The Travelling Probe (Active Telemetry Beacon) */}
+          <g
+            ref={probeGroupRef}
+            transform={`translate(${PORTFOLIO_WAYPOINTS[0].fallback.x}, ${PORTFOLIO_WAYPOINTS[0].fallback.y})`}
+            className="pointer-events-none"
+          >
+            {/* Outer Radar Ping */}
+            <circle
+              r="24"
+              fill="none"
+              stroke={themeStyles.accentSolid}
+              strokeWidth="1"
+              className="animate-ping opacity-50"
+              style={{ animationDuration: '3s' }}
+            />
+
+            {/* Outer Targeting Reticle */}
+            <circle
+              r="16"
+              fill="none"
+              stroke={themeStyles.accentSolid}
+              strokeWidth="0.8"
+              strokeDasharray="3 3"
+            />
+
+            {/* Crosshair target ticks */}
+            <line x1="-20" y1="0" x2="-14" y2="0" stroke={themeStyles.accentSolid} strokeWidth="1.2" />
+            <line x1="14" y1="0" x2="20" y2="0" stroke={themeStyles.accentSolid} strokeWidth="1.2" />
+            <line x1="0" y1="-20" x2="0" y2="-14" stroke={themeStyles.accentSolid} strokeWidth="1.2" />
+            <line x1="0" y1="14" x2="0" y2="20" stroke={themeStyles.accentSolid} strokeWidth="1.2" />
+
+            {/* Rotatable aerospace delta drone */}
+            <g ref={probeHeadingRef}>
+              {/* Trailing ion flame */}
+              <line
+                x1="0"
+                y1="6"
+                x2="0"
+                y2="18"
+                stroke={themeStyles.accentSecondary}
+                strokeWidth="2"
+                strokeLinecap="round"
+                opacity="0.85"
               />
-              <circle r="3" fill={themeStyles.accentSolid} />
-              <circle
-                r="16"
-                fill="none"
+              <line
+                x1="0"
+                y1="8"
+                x2="0"
+                y2="24"
+                stroke="#ffffff"
+                strokeWidth="1"
+                strokeLinecap="round"
+                opacity="0.5"
+              />
+
+              {/* Aerospace craft body */}
+              <path
+                d="M 0,-10 L 6,5 L 0,2 L -6,5 Z"
+                fill={themeStyles.accentSolid}
+                stroke="#ffffff"
+                strokeWidth="0.75"
+              />
+            </g>
+
+            {/* Radiant Core */}
+            <circle r="4" fill="#ffffff" />
+            <circle r="2" fill={themeStyles.accentSolid} />
+
+            {/* Floating Probe HUD Tag */}
+            <g transform="translate(22, -10)">
+              <rect
+                x="-4"
+                y="-8"
+                width="118"
+                height="26"
+                fill={themeStyles.bg}
                 stroke={themeStyles.accentSolid}
                 strokeWidth="0.75"
-                opacity="0.35"
-                strokeDasharray="2 4"
+                opacity="0.9"
+                rx="2"
               />
-              {/* Waypoint ID tag */}
               <text
-                x="20"
-                y="-6"
+                x="4"
+                y="3"
                 fill={themeStyles.accentSolid}
-                fontSize="9"
-                fontWeight="600"
+                fontSize="7.5"
+                fontWeight="700"
                 fontFamily="ui-monospace, monospace"
                 letterSpacing="0.18em"
               >
-                {wp.id}
+                PROBE // {PORTFOLIO_WAYPOINTS[activeIdx]?.index || '000'}
               </text>
               <text
-                x="20"
-                y="8"
+                ref={telemetryCoordRef}
+                x="4"
+                y="13"
                 fill={themeStyles.textFaint}
-                fontSize="7.5"
+                fontSize="6.5"
                 fontFamily="ui-monospace, monospace"
-                letterSpacing="0.15em"
+                letterSpacing="0.12em"
               >
-                {wp.sub}
+                SECTOR: {PORTFOLIO_WAYPOINTS[activeIdx]?.label || 'ATELIER'}
               </text>
             </g>
-          ))}
+          </g>
         </g>
 
         {/* 5. Master Celestial Astrolabe (Scroll-Driven Differential Engine) */}
@@ -569,7 +905,7 @@ export default function CelestialSvgBackdrop({
               fontFamily="ui-monospace, monospace"
               letterSpacing="0.16em"
             >
-              EPOCH J2026.5 · VECTOR SYNCHRONIZED
+              VECTOR: {PORTFOLIO_WAYPOINTS[activeIdx]?.index} // {PORTFOLIO_WAYPOINTS[activeIdx]?.label}
             </text>
           </g>
 
@@ -612,7 +948,7 @@ export default function CelestialSvgBackdrop({
               fontFamily="ui-monospace, monospace"
               letterSpacing="0.18em"
             >
-              SCALE: 1 AU ≙ 1.496 × 10⁸ KM
+              SCALE: 1 AU ≙ 1.496 × 10⁸ KM · 8 SECTORS
             </text>
             <text
               x="24"
@@ -623,7 +959,7 @@ export default function CelestialSvgBackdrop({
               fontFamily="ui-monospace, monospace"
               letterSpacing="0.22em"
             >
-              AZIMUTH FLIGHT PROJECTION ACTIVE
+              SECTOR TRACKING: {PORTFOLIO_WAYPOINTS[activeIdx]?.label} ACTIVE
             </text>
           </g>
 
