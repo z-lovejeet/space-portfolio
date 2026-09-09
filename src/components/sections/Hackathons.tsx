@@ -124,7 +124,7 @@ function HologramCard({ mission, idx, totalCards, scrollProgress }: { mission: a
               : "0 20px 40px -10px rgba(0,0,0,0.6), inset 0 0 10px rgba(139,111,224,0.05)"
           }}
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
-          className="group relative w-full rounded-xl cursor-crosshair border border-white/10 bg-[#08080b]/95 overflow-hidden"
+          className="hackathon-card-surface group relative w-full rounded-xl cursor-crosshair border border-white/10 bg-[#08080b]/95 overflow-hidden"
         >
           {/* Dynamic Hologram Glow powered by Scroll (Using opacity for hardware acceleration) */}
           <motion.div 
@@ -292,7 +292,7 @@ export default function Hackathons() {
           </div>
           <div className="flex flex-col space-y-8">
             {hackathons.map((mission, idx) => (
-              <div key={idx} className="group relative w-full rounded-xl border border-white/10 bg-[#08080b]/95 overflow-hidden p-6">
+              <div key={idx} className="hackathon-card-surface group relative w-full rounded-xl border border-white/10 bg-[#08080b]/95 overflow-hidden p-6">
                 <div className="mb-6">
                   <div className="font-mono text-[9px] text-rim/90 uppercase tracking-[0.2em] mb-3 flex items-center space-x-2">
                     <span className="w-1 h-1 rounded-full bg-rim" />

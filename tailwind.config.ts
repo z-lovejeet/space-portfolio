@@ -6,14 +6,26 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // --- Space semantic palette (single source of truth) ---
-        // Legacy aliases (plum/dusk/gold/violet/cream) were removed in Phase 9 once all
-        // usages had been migrated to these semantic keys.
-        void: { DEFAULT: SPACE.void0, 0: SPACE.void0, 1: SPACE.void1, 2: SPACE.void2 },
-        moon: { DEFAULT: SPACE.moon, lo: SPACE.moonLo },
+        // --- Space semantic palette with dynamic CSS variable support ---
+        void: {
+          DEFAULT: 'rgb(var(--color-void, 5 6 10) / <alpha-value>)',
+          0: 'rgb(var(--color-void-0, 5 6 10) / <alpha-value>)',
+          1: 'rgb(var(--color-void-1, 10 14 26) / <alpha-value>)',
+          2: 'rgb(var(--color-void-2, 16 24 46) / <alpha-value>)',
+        },
+        moon: {
+          DEFAULT: 'rgb(var(--color-moon, 216 220 227) / <alpha-value>)',
+          lo: 'rgb(var(--color-moon-lo, 107 114 128) / <alpha-value>)',
+        },
         star: { DEFAULT: SPACE.star, dim: SPACE.starDim },
-        rim: { DEFAULT: SPACE.rim, hi: SPACE.rimHi },
-        text: { DEFAULT: SPACE.text, dim: SPACE.textDim },
+        rim: {
+          DEFAULT: 'rgb(var(--color-rim, 139 111 224) / <alpha-value>)',
+          hi: 'rgb(var(--color-rim-hi, 183 155 255) / <alpha-value>)',
+        },
+        text: {
+          DEFAULT: 'rgb(var(--color-text, 238 242 251) / <alpha-value>)',
+          dim: 'rgb(var(--color-text-dim, 154 166 189) / <alpha-value>)',
+        },
       },
       fontFamily: {
         // Cinematic display serif for hero name / logo / headings

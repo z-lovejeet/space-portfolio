@@ -58,7 +58,7 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
         {/* Transparent Premium Glass Base — opaque instead of backdrop-blur so scrolling
             over the moving 3D canvas doesn't re-blur every frame (kills scroll jank). */}
         <div
-          className="absolute inset-0 rounded-3xl overflow-hidden border border-white/5 bg-[#0a0a12]/85 transition-colors duration-500 group-hover:bg-[#0d0d16]/90"
+          className="agent-pod-surface absolute inset-0 rounded-3xl overflow-hidden border border-white/5 bg-[#0a0a12]/85 transition-colors duration-500 group-hover:bg-[#0d0d16]/90"
           style={{ transform: "translateZ(0px)" }}
         >
           {/* Subtle Premium Glare */}

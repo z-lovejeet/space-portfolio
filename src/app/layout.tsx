@@ -4,6 +4,8 @@ import './globals.css';
 import { site } from '@/data/content';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
+import { ThemeProvider } from '@/context/ThemeContext';
+import ModeTransitionCurtain from '@/components/ui/ModeTransitionCurtain';
 
 const fraunces = Fraunces({
   subsets: ['latin'],
@@ -47,16 +49,18 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#05060a',
-  colorScheme: 'dark',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${instrument.variable} ${inter.variable} ${jetbrains.variable}`}>
       <body className="noise relative">
-        <Navbar />
-        {children}
-        <Footer />
+        <ThemeProvider>
+          <ModeTransitionCurtain />
+          <Navbar />
+          {children}
+          <Footer />
+        </ThemeProvider>
       </body>
     </html>
   );

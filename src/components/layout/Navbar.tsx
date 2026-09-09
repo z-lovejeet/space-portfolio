@@ -2,10 +2,11 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Menu, X, FileDown } from 'lucide-react';
+import { Menu, X, FileDown, Sparkles, Orbit } from 'lucide-react';
 import { navLinks, site } from '@/data/content';
 import { useActiveSection } from '@/lib/hooks';
 import { gsap, ScrollTrigger } from '@/lib/gsap-config';
+import { useTheme } from '@/context/ThemeContext';
 
 import Image from 'next/image';
 
@@ -13,6 +14,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const active = useActiveSection(navLinks.map((l) => l.id));
   const progressRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const { theme, switchTheme, toggleTheme } = useTheme();
 
   // GSAP scroll progress bars for each section
   useEffect(() => {
@@ -98,19 +100,62 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <a
-          href={site.resumeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden items-center gap-1.5 rounded-full border border-rim/40 px-4 py-1.5 text-sm text-rim-hi transition-colors hover:bg-rim hover:text-void md:inline-flex"
-        >
-          <FileDown size={15} /> CV
-        </a>
+        <div className="hidden items-center gap-3 md:flex">
+          {/* Mode Switcher Capsule (Desktop) */}
+          <div className="flex items-center p-0.5 rounded-full border border-rim/30 bg-void/50 backdrop-blur-md">
+            <button
+              onClick={() => switchTheme('professional')}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono transition-all duration-300 ${
+                theme === 'professional'
+                  ? 'bg-rim text-void font-semibold shadow-[0_0_12px_rgba(99,102,241,0.5)]'
+                  : 'text-text/60 hover:text-text'
+              }`}
+              title="Lightweight 2D Vector Mode (Zero GPU / High Readability)"
+            >
+              <Sparkles size={12} />
+              <span>Professional</span>
+            </button>
+            <button
+              onClick={() => switchTheme('cosmic')}
+              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono transition-all duration-300 ${
+                theme === 'cosmic'
+                  ? 'bg-rim text-void font-semibold shadow-[0_0_12px_rgba(139,111,224,0.5)]'
+                  : 'text-text/60 hover:text-text'
+              }`}
+              title="Interactive 3D WebGL Spacecraft & Celestial Bodies"
+            >
+              <Orbit size={12} />
+              <span>Cosmic 3D</span>
+            </button>
+          </div>
 
-        {/* mobile toggle */}
-        <button onClick={() => setOpen((o) => !o)} className="text-text md:hidden" aria-label="Menu">
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
+          <a
+            href={site.resumeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 rounded-full border border-rim/40 px-4 py-1.5 text-sm text-rim-hi transition-colors hover:bg-rim hover:text-void"
+          >
+            <FileDown size={15} /> CV
+          </a>
+        </div>
+
+        {/* mobile actions */}
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            onClick={toggleTheme}
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-rim/40 text-rim text-xs font-mono"
+            aria-label="Toggle Mode"
+          >
+            {theme === 'professional' ? <Sparkles size={13} /> : <Orbit size={13} />}
+            <span className="text-[10px] uppercase tracking-wider">
+              {theme === 'professional' ? 'Pro' : '3D'}
+            </span>
+          </button>
+
+          <button onClick={() => setOpen((o) => !o)} className="text-text" aria-label="Menu">
+            {open ? <X size={22} /> : <Menu size={22} />}
+          </button>
+        </div>
       </nav>
 
       {/* mobile menu */}
@@ -135,6 +180,29 @@ export default function Navbar() {
                   </button>
                 </li>
               ))}
+              <li>
+                <div className="my-2 pt-2 border-t border-rim/15 flex items-center justify-between px-2">
+                  <span className="font-mono text-[11px] text-text/60 uppercase tracking-wider">Mode</span>
+                  <div className="flex items-center p-0.5 rounded-full border border-rim/30 bg-void/50">
+                    <button
+                      onClick={() => { switchTheme('professional'); setOpen(false); }}
+                      className={`px-3 py-1 rounded-full text-xs font-mono transition-colors ${
+                        theme === 'professional' ? 'bg-rim text-void font-semibold' : 'text-text/60'
+                      }`}
+                    >
+                      Professional
+                    </button>
+                    <button
+                      onClick={() => { switchTheme('cosmic'); setOpen(false); }}
+                      className={`px-3 py-1 rounded-full text-xs font-mono transition-colors ${
+                        theme === 'cosmic' ? 'bg-rim text-void font-semibold' : 'text-text/60'
+                      }`}
+                    >
+                      Cosmic 3D
+                    </button>
+                  </div>
+                </div>
+              </li>
               <li>
                 <a
                   href={site.resumeUrl}

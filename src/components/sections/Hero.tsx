@@ -207,10 +207,13 @@ function StardustText({ text, className }: { text: string; className?: string })
 
         // Alpha proportional to displacement (fades in as it scatters)
         const alpha = Math.min(displacement / 15, 1);
+        const isLight = typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'professional';
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-        ctx.fillStyle = `hsla(${p.hue}, 65%, 78%, ${alpha * 0.9})`;
+        ctx.fillStyle = isLight
+          ? `hsla(${p.hue}, 80%, 42%, ${alpha * 0.95})`
+          : `hsla(${p.hue}, 65%, 78%, ${alpha * 0.9})`;
         ctx.fill();
       }
 
@@ -366,14 +369,14 @@ export default function Hero() {
             <h1 className="relative select-none font-serif font-semibold leading-[1.12] tracking-[-0.03em] drop-shadow-[0_6px_50px_rgba(139,111,224,0.18)]">
               <motion.span
                 variants={nameLine}
-                className="block bg-gradient-to-r from-white via-[#c9d0e2] to-white bg-[length:200%_auto] bg-clip-text pb-[0.08em] pr-[0.1em] text-transparent text-[2.9rem] sm:text-[3.9rem] lg:text-[6.4rem] [animation:gradient-shift_7s_ease-in-out_infinite]"
+                className="hero-name-first block bg-gradient-to-r from-white via-[#c9d0e2] to-white bg-[length:200%_auto] bg-clip-text pb-[0.08em] pr-[0.1em] text-transparent text-[2.9rem] sm:text-[3.9rem] lg:text-[6.4rem] [animation:gradient-shift_7s_ease-in-out_infinite]"
               >
                 <StardustText text={FIRST} />
               </motion.span>
               {LAST && (
                 <motion.span
                   variants={nameLine}
-                  className="mt-[-0.05em] block bg-gradient-to-r from-[#a98fe6] via-[#d8c9ff] to-[#8b6fe0] bg-[length:200%_auto] bg-clip-text pb-[0.14em] pl-[0.5em] pr-[0.14em] italic text-transparent text-[2.9rem] sm:text-[3.9rem] lg:text-[6.4rem] [animation:gradient-shift_7s_ease-in-out_infinite_reverse]"
+                  className="hero-name-last mt-[-0.05em] block bg-gradient-to-r from-[#a98fe6] via-[#d8c9ff] to-[#8b6fe0] bg-[length:200%_auto] bg-clip-text pb-[0.14em] pl-[0.5em] pr-[0.14em] italic text-transparent text-[2.9rem] sm:text-[3.9rem] lg:text-[6.4rem] [animation:gradient-shift_7s_ease-in-out_infinite_reverse]"
                 >
                   <StardustText text={LAST} />
                 </motion.span>

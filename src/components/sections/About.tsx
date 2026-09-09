@@ -95,7 +95,7 @@ function SpecsCard3D() {
       >
         {/* Transparent Premium Glass Base */}
         <div 
-          className="absolute inset-0 rounded-2xl overflow-hidden border border-white/5 bg-black/40 backdrop-blur-2xl transition-colors duration-500 group-hover:bg-black/60"
+          className="about-card-surface absolute inset-0 rounded-2xl overflow-hidden border border-white/5 bg-black/40 backdrop-blur-2xl transition-colors duration-500 group-hover:bg-black/60"
           style={{ transform: "translateZ(0px)" }}
         >
           {/* Subtle Premium Glare */}
