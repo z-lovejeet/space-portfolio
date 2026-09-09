@@ -3,7 +3,8 @@
 @tailwind utilities;
 
 :root,
-[data-theme="cosmic"] {
+[data-theme="cosmic"],
+[data-theme="professional"] {
   --bg-0: #05060a;
   --bg-1: #0a0e1a;
   --accent: #8b6fe0;
@@ -17,22 +18,6 @@
   --color-rim-hi: 183 155 255;
   --color-moon: 216 220 227;
   --color-moon-lo: 107 114 128;
-}
-
-[data-theme="professional"] {
-  --bg-0: #f8f9fd;
-  --bg-1: #ffffff;
-  --accent: #6366f1;
-  --color-void: 248 249 253;
-  --color-void-0: 248 249 253;
-  --color-void-1: 255 255 255;
-  --color-void-2: 241 245 249;
-  --color-text: 15 23 42;
-  --color-text-dim: 71 85 105;
-  --color-rim: 99 102 241;
-  --color-rim-hi: 79 70 229;
-  --color-moon: 51 65 85;
-  --color-moon-lo: 100 116 139;
 }
 
 * { box-sizing: border-box; }
@@ -98,72 +83,6 @@ body {
     100% { background-position: 0% 50%; }
   }
   .hairline { border-color: rgba(139,111,224, calc(0.18 * var(--orb-energy, 1))); }
-
-  /* Professional / Light Mode Component Overrides */
-  [data-theme="professional"] .glass {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(248, 250, 252, 0.8));
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(99, 102, 241, 0.16);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 1),
-      0 10px 30px -5px rgba(99, 102, 241, 0.07),
-      0 1px 3px 0 rgba(0, 0, 0, 0.04);
-  }
-  [data-theme="professional"] .glass-hover:hover {
-    border-color: rgba(99, 102, 241, 0.45);
-    transform: translateY(-4px);
-    box-shadow:
-      0 20px 35px -8px rgba(99, 102, 241, 0.14),
-      0 0 20px rgba(99, 102, 241, 0.06);
-  }
-  [data-theme="professional"] .hairline {
-    border-color: rgba(99, 102, 241, 0.2);
-  }
-  [data-theme="professional"] .text-gradient {
-    background: linear-gradient(110deg, #0f172a 0%, #334155 35%, #6366f1 75%, #0f172a 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-  [data-theme="professional"] .agent-pod-surface {
-    background-color: rgba(255, 255, 255, 0.92) !important;
-    border-color: rgba(99, 102, 241, 0.18) !important;
-    box-shadow: 0 12px 35px -10px rgba(99, 102, 241, 0.1) !important;
-  }
-  [data-theme="professional"] .about-card-surface {
-    background-color: rgba(255, 255, 255, 0.92) !important;
-    border-color: rgba(99, 102, 241, 0.18) !important;
-    box-shadow: 0 10px 30px -5px rgba(99, 102, 241, 0.08) !important;
-  }
-  [data-theme="professional"] .hackathon-card-surface {
-    background-color: rgba(255, 255, 255, 0.94) !important;
-    border-color: rgba(99, 102, 241, 0.2) !important;
-    box-shadow: 0 12px 35px -10px rgba(99, 102, 241, 0.1) !important;
-  }
-  [data-theme="professional"] [data-skill-pill] {
-    background-color: rgba(255, 255, 255, 0.92) !important;
-    border-color: rgba(99, 102, 241, 0.2) !important;
-    color: #0f172a !important;
-  }
-  [data-theme="professional"] [data-skill-pill]:hover {
-    background-color: #ffffff !important;
-    border-color: rgba(99, 102, 241, 0.6) !important;
-    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.14) !important;
-  }
-  [data-theme="professional"] .hero-name-first {
-    background: linear-gradient(90deg, #0f172a 0%, #334155 45%, #0f172a 100%) !important;
-    -webkit-background-clip: text !important;
-    background-clip: text !important;
-    -webkit-text-fill-color: transparent !important;
-  }
-  [data-theme="professional"] .hero-name-last {
-    background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #4f46e5 100%) !important;
-    -webkit-background-clip: text !important;
-    background-clip: text !important;
-    -webkit-text-fill-color: transparent !important;
-  }
 }
 
 @layer utilities {

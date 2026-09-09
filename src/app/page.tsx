@@ -35,7 +35,7 @@ export default function Home() {
           <SceneCanvas />
         </>
       ) : (
-        <CelestialSvgBackdrop mode="light" />
+        <CelestialSvgBackdrop mode="dark" />
       )}
       <ScrollTracker />
       <main className="flex flex-col w-full">

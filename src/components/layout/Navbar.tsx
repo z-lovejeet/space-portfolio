@@ -51,12 +51,13 @@ export default function Navbar() {
       initial={{ y: -80, opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.8, ease: 'easeOut' }}
-      className="fixed inset-x-0 top-4 z-50 flex justify-center px-4"
+      className="fixed inset-x-0 top-4 z-50 flex justify-center px-3 sm:px-6"
     >
-      <nav className="glass flex w-full max-w-4xl items-center justify-between rounded-full px-5 py-2.5">
+      <nav className="glass hairline flex w-full max-w-5xl items-center justify-between rounded-full px-4 sm:px-6 py-2 shadow-2xl">
+        {/* Brand Avatar */}
         <button 
           onClick={() => go('home')} 
-          className="relative h-9 w-9 overflow-hidden rounded-full ring-2 ring-rim/40 transition-all hover:ring-rim"
+          className="relative h-8 w-8 sm:h-9 sm:w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-rim/40 transition-all hover:ring-rim"
           aria-label="Home"
         >
           <Image 
@@ -67,20 +68,20 @@ export default function Navbar() {
           />
         </button>
 
-        {/* desktop */}
-        <ul className="hidden items-center gap-1 md:flex">
+        {/* Desktop Nav Links */}
+        <ul className="hidden items-center gap-0.5 lg:gap-1 xl:gap-2 lg:flex">
           {navLinks.map((l) => (
-            <li key={l.id}>
+            <li key={l.id} className="shrink-0">
               <button
                 onClick={() => go(l.id)}
-                className={`relative rounded-full px-3.5 py-1.5 text-sm transition-colors ${
-                  active === l.id ? 'text-void' : 'text-text/65 hover:text-text'
+                className={`relative rounded-full px-2.5 py-1 text-xs lg:px-3.5 lg:py-1.5 lg:text-sm font-sans whitespace-nowrap transition-colors ${
+                  active === l.id ? 'text-void font-medium' : 'text-text/65 hover:text-text'
                 }`}
               >
                 {active === l.id && (
                   <motion.span
                     layoutId="nav-pill"
-                    className="absolute inset-0 -z-10 rounded-full bg-rim"
+                    className="absolute inset-0 -z-10 rounded-full bg-rim shadow-[0_0_15px_rgba(139,111,224,0.4)]"
                     transition={{ type: 'spring', stiffness: 350, damping: 30 }}
                   />
                 )}
@@ -100,32 +101,33 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-3 md:flex">
+        {/* Desktop Actions */}
+        <div className="hidden items-center gap-2.5 lg:flex shrink-0">
           {/* Mode Switcher Capsule (Desktop) */}
           <div className="flex items-center p-0.5 rounded-full border border-rim/30 bg-void/50 backdrop-blur-md">
             <button
               onClick={() => switchTheme('professional')}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono transition-all duration-300 ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-mono transition-all duration-300 ${
                 theme === 'professional'
-                  ? 'bg-rim text-void font-semibold shadow-[0_0_12px_rgba(99,102,241,0.5)]'
+                  ? 'bg-rim text-void font-semibold shadow-[0_0_12px_rgba(139,111,224,0.6)]'
                   : 'text-text/60 hover:text-text'
               }`}
-              title="Lightweight 2D Vector Mode (Zero GPU / High Readability)"
+              title="2D Vector Telemetry (Fast / Zero-GPU)"
             >
-              <Sparkles size={12} />
-              <span>Professional</span>
+              <Sparkles size={13} />
+              <span>2D</span>
             </button>
             <button
               onClick={() => switchTheme('cosmic')}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono transition-all duration-300 ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-mono transition-all duration-300 ${
                 theme === 'cosmic'
-                  ? 'bg-rim text-void font-semibold shadow-[0_0_12px_rgba(139,111,224,0.5)]'
+                  ? 'bg-rim text-void font-semibold shadow-[0_0_12px_rgba(139,111,224,0.6)]'
                   : 'text-text/60 hover:text-text'
               }`}
-              title="Interactive 3D WebGL Spacecraft & Celestial Bodies"
+              title="3D WebGL Spacecraft & Celestial Bodies"
             >
-              <Orbit size={12} />
-              <span>Cosmic 3D</span>
+              <Orbit size={13} />
+              <span>3D</span>
             </button>
           </div>
 
@@ -133,26 +135,32 @@ export default function Navbar() {
             href={site.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-full border border-rim/40 px-4 py-1.5 text-sm text-rim-hi transition-colors hover:bg-rim hover:text-void"
+            className="flex items-center gap-1.5 rounded-full border border-rim/40 px-3.5 py-1 text-xs lg:text-sm text-rim-hi transition-colors hover:bg-rim hover:text-void shrink-0"
           >
-            <FileDown size={15} /> CV
+            <FileDown size={14} /> CV
           </a>
         </div>
 
-        {/* mobile actions */}
-        <div className="flex items-center gap-2 md:hidden">
+        {/* Mobile / Tablet actions */}
+        <div className="flex items-center gap-2 lg:hidden">
+          {/* Compact Mode Switch for Mobile */}
           <button
             onClick={toggleTheme}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-rim/40 text-rim text-xs font-mono"
-            aria-label="Toggle Mode"
+            className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-rim/40 text-rim text-xs font-mono hover:bg-rim/10 transition-colors"
+            aria-label="Toggle Theme Mode"
+            title={`Switch to ${theme === 'professional' ? '3D Cosmic' : '2D Vector'} Mode`}
           >
             {theme === 'professional' ? <Sparkles size={13} /> : <Orbit size={13} />}
-            <span className="text-[10px] uppercase tracking-wider">
-              {theme === 'professional' ? 'Pro' : '3D'}
+            <span className="text-[10px] uppercase tracking-wider font-semibold">
+              {theme === 'professional' ? '2D' : '3D'}
             </span>
           </button>
 
-          <button onClick={() => setOpen((o) => !o)} className="text-text" aria-label="Menu">
+          <button
+            onClick={() => setOpen((o) => !o)}
+            className="p-1 text-text/80 hover:text-text transition-colors"
+            aria-label="Menu"
+          >
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>

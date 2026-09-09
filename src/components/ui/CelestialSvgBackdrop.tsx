@@ -29,7 +29,7 @@ interface CelestialSvgBackdropProps {
  * 6. Spring-smoothed mouse parallax depth
  */
 export default function CelestialSvgBackdrop({
-  mode = 'light',
+  mode = 'dark',
   className = '',
 }: CelestialSvgBackdropProps) {
   const containerRef = useRef<HTMLDivElement>(null);
