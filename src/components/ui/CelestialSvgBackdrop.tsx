@@ -42,8 +42,8 @@ export interface Waypoint {
 export const PORTFOLIO_WAYPOINTS: Waypoint[] = [
   {
     index: '000',
-    label: 'ATELIER',
-    sub: 'SYSTEM BOOT',
+    label: 'ORIGIN',
+    sub: 'LAUNCH VECTOR · ATELIER',
     target: '#home',
     fraction: 0.000,
     threshold: 0.00,
@@ -52,8 +52,8 @@ export const PORTFOLIO_WAYPOINTS: Waypoint[] = [
   },
   {
     index: '001',
-    label: 'ORIGIN',
-    sub: 'THE SELF',
+    label: 'THE SELF',
+    sub: 'ORIGIN MATRIX',
     target: '#about',
     fraction: 0.101,
     threshold: 0.05,
@@ -112,8 +112,8 @@ export const PORTFOLIO_WAYPOINTS: Waypoint[] = [
   },
   {
     index: '007',
-    label: 'UPLINK',
-    sub: 'SIGNAL TRANSMISSION',
+    label: 'TERMINAL',
+    sub: 'TRANSMISSION · UPLINK',
     target: '#contact',
     fraction: 1.000,
     threshold: 0.93,
@@ -184,8 +184,6 @@ export default function CelestialSvgBackdrop({
   // Parallax subtle camera drifting
   const astrolabeX = useTransform(smoothMouseX, (v) => v * 0.8);
   const astrolabeY = useTransform(smoothMouseY, (v) => v * 0.8);
-  const constellationX = useTransform(smoothMouseX, (v) => -v * 1.2);
-  const constellationY = useTransform(smoothMouseY, (v) => -v * 1.2);
 
   // Palette definitions
   const isLight = mode === 'light';
@@ -372,64 +370,7 @@ export default function CelestialSvgBackdrop({
           ))}
         </g>
 
-        {/* 3. Constellation Astrometry Network (Left / Mid Section) */}
-        <motion.g
-          style={{ x: constellationX, y: constellationY }}
-          className="transition-transform duration-300"
-        >
-          {/* Geometric constellation polygons */}
-          <polygon
-            points="220,180 340,120 440,240 310,320"
-            fill="none"
-            stroke={themeStyles.strokeFaint}
-            strokeWidth="0.75"
-            strokeDasharray="2 4"
-          />
-          <polygon
-            points="180,680 290,590 410,740 260,820"
-            fill="none"
-            stroke={themeStyles.strokeFaint}
-            strokeWidth="0.75"
-            strokeDasharray="3 6"
-          />
-          <polyline
-            points="340,120 520,190 640,140 780,260"
-            fill="none"
-            stroke={themeStyles.strokeFaint}
-            strokeWidth="0.75"
-          />
-
-          {/* Star nodes (Precision Diamond & Cross Glyphs) */}
-          {[
-            { x: 220, y: 180, label: 'α-LYR 001' },
-            { x: 340, y: 120, label: 'β-CYG 002' },
-            { x: 440, y: 240, label: 'γ-AQL 003' },
-            { x: 310, y: 320, label: 'δ-CAS 004' },
-            { x: 520, y: 190, label: 'ε-ORI 005' },
-            { x: 640, y: 140, label: 'ζ-UMA 006' },
-            { x: 180, y: 680, label: 'η-AUR 007' },
-            { x: 290, y: 590, label: 'θ-CRB 008' },
-            { x: 410, y: 740, label: 'ι-PEG 009' },
-          ].map((star, i) => (
-            <g key={`star-${i}`} transform={`translate(${star.x}, ${star.y})`}>
-              <circle r="2.5" fill={themeStyles.accentSolid} />
-              <circle r="6" fill="none" stroke={themeStyles.accentSolid} strokeWidth="0.5" opacity="0.6" />
-              {/* Coordinate label */}
-              <text
-                x="10"
-                y="3"
-                fill={themeStyles.textFaint}
-                fontSize="8"
-                fontFamily="ui-monospace, monospace"
-                letterSpacing="0.15em"
-              >
-                {star.label}
-              </text>
-            </g>
-          ))}
-        </motion.g>
-
-        {/* 4. Grand Interplanetary Flight Path (Scroll-Drawn Trajectory) */}
+        {/* 3. Grand Interplanetary Flight Path (Scroll-Drawn Trajectory) */}
         <g id="flight-trajectory-system">
           {/* Inactive trajectory track guide */}
           <path
@@ -459,9 +400,219 @@ export default function CelestialSvgBackdrop({
             const isActive = activeIdx === idx;
             const isPassed = activeIdx > idx;
             const isLeft = wp.align === 'left';
-            const textX = isLeft ? -26 : 26;
+            const textX = isLeft ? -28 : 28;
             const textAnchor = isLeft ? 'end' : 'start';
 
+            if (idx === 0) {
+              /* --- REFINED START NODE (Origin / Launch Vector) --- */
+              return (
+                <g
+                  key="start-node"
+                  transform={`translate(${wp.fallback.x}, ${wp.fallback.y})`}
+                  onClick={() => handleWaypointClick(wp.target)}
+                  className="cursor-pointer pointer-events-auto transition-all duration-300 group"
+                  role="button"
+                  tabIndex={0}
+                  aria-label="Start Node: Origin Atelier"
+                >
+                  {/* Subtle, smooth ambient aura (no harsh flash) */}
+                  <motion.circle
+                    fill={themeStyles.accentSolid}
+                    animate={
+                      prefersReduced
+                        ? { r: 15, opacity: 0.04 }
+                        : {
+                            r: [13, 16, 13],
+                            opacity: [0.025, 0.06, 0.025],
+                          }
+                    }
+                    transition={{
+                      duration: 4.5,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                  />
+
+                  {/* Outer calibration ring with micro-dashes */}
+                  <circle
+                    r="13"
+                    fill="none"
+                    stroke={isActive ? themeStyles.accentSolid : themeStyles.strokeSecondary}
+                    strokeWidth="0.75"
+                    strokeDasharray="2 3"
+                    className="transition-all duration-300 group-hover:scale-105"
+                  />
+
+                  {/* Cardinal micro-ticks (N, S, E, W) */}
+                  <line x1="-17" y1="0" x2="-13" y2="0" stroke={themeStyles.strokePrimary} strokeWidth="0.75" />
+                  <line x1="13" y1="0" x2="17" y2="0" stroke={themeStyles.strokePrimary} strokeWidth="0.75" />
+                  <line x1="0" y1="-17" x2="0" y2="-13" stroke={themeStyles.strokePrimary} strokeWidth="0.75" />
+                  <line x1="0" y1="13" x2="0" y2="17" stroke={themeStyles.strokePrimary} strokeWidth="0.75" />
+
+                  {/* Inner focal launch emitter */}
+                  <circle
+                    r="3.5"
+                    fill={themeStyles.accentSolid}
+                    className="transition-all duration-300 group-hover:scale-115"
+                  />
+                  <circle r="1.2" fill="#ffffff" opacity="0.9" />
+
+                  {/* Silky-smooth active calibration pulse (soft, continuous, zero pop) */}
+                  {isActive && (
+                    <motion.circle
+                      fill="none"
+                      stroke={themeStyles.accentSolid}
+                      strokeWidth="0.75"
+                      animate={
+                        prefersReduced
+                          ? { r: 14, opacity: 0.2 }
+                          : {
+                              r: [12, 17, 12],
+                              opacity: [0.12, 0.32, 0.12],
+                            }
+                      }
+                      transition={{
+                        duration: 3.8,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                    />
+                  )}
+
+                  {/* Clean, minimal, non-overlapping label */}
+                  <text
+                    x="24"
+                    y="-4"
+                    fill="#ffffff"
+                    fontSize="8.5"
+                    fontWeight="600"
+                    fontFamily="ui-monospace, monospace"
+                    letterSpacing="0.22em"
+                    className="transition-colors duration-300 group-hover:fill-white"
+                  >
+                    000 // ORIGIN
+                  </text>
+                  <text
+                    x="24"
+                    y="9"
+                    fill={themeStyles.textFaint}
+                    fontSize="7"
+                    fontFamily="ui-monospace, monospace"
+                    letterSpacing="0.16em"
+                  >
+                    LAUNCH VECTOR · ATELIER
+                  </text>
+                </g>
+              );
+            }
+
+            if (idx === 7) {
+              /* --- REFINED END NODE (Terminal / Contact Vector) --- */
+              return (
+                <g
+                  key="end-node"
+                  transform={`translate(${wp.fallback.x}, ${wp.fallback.y})`}
+                  onClick={() => handleWaypointClick(wp.target)}
+                  className="cursor-pointer pointer-events-auto transition-all duration-300 group"
+                  role="button"
+                  tabIndex={0}
+                  aria-label="End Node: Terminal Uplink"
+                >
+                  {/* Subtle, smooth arrival aura (no harsh flash) */}
+                  <motion.circle
+                    fill={themeStyles.accentSolid}
+                    animate={
+                      prefersReduced
+                        ? { r: 15, opacity: 0.04 }
+                        : {
+                            r: [13, 16, 13],
+                            opacity: [0.025, 0.06, 0.025],
+                          }
+                    }
+                    transition={{
+                      duration: 4.5,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                  />
+
+                  {/* Target reticle outer circle */}
+                  <circle
+                    r="13"
+                    fill="none"
+                    stroke={isActive ? themeStyles.accentSolid : themeStyles.strokeSecondary}
+                    strokeWidth="0.75"
+                    className="transition-all duration-300 group-hover:scale-105"
+                  />
+
+                  {/* Precision target corner brackets */}
+                  <path
+                    d="M -13 -6 L -13 -13 L -6 -13 M 6 -13 L 13 -13 L 13 -6 M 13 6 L 13 13 L 6 13 M -6 13 L -13 13 L -13 6"
+                    fill="none"
+                    stroke={themeStyles.strokePrimary}
+                    strokeWidth="0.75"
+                  />
+
+                  {/* Inner focal terminal node */}
+                  <circle
+                    r="3.5"
+                    fill={themeStyles.accentSolid}
+                    className="transition-all duration-300 group-hover:scale-115"
+                  />
+                  <circle r="1.2" fill="#ffffff" opacity="0.9" />
+
+                  {/* Silky-smooth active arrival pulse (soft, continuous, zero pop) */}
+                  {isActive && (
+                    <motion.circle
+                      fill="none"
+                      stroke={themeStyles.accentSolid}
+                      strokeWidth="0.75"
+                      animate={
+                        prefersReduced
+                          ? { r: 14, opacity: 0.2 }
+                          : {
+                              r: [12, 17, 12],
+                              opacity: [0.12, 0.32, 0.12],
+                            }
+                      }
+                      transition={{
+                        duration: 3.8,
+                        repeat: Infinity,
+                        ease: 'easeInOut',
+                      }}
+                    />
+                  )}
+
+                  {/* Clean, minimal, non-overlapping label (aligned to the left) */}
+                  <text
+                    x="-24"
+                    y="-4"
+                    fill="#ffffff"
+                    fontSize="8.5"
+                    fontWeight="600"
+                    fontFamily="ui-monospace, monospace"
+                    textAnchor="end"
+                    letterSpacing="0.22em"
+                    className="transition-colors duration-300 group-hover:fill-white"
+                  >
+                    007 // TERMINAL
+                  </text>
+                  <text
+                    x="-24"
+                    y="9"
+                    fill={themeStyles.textFaint}
+                    fontSize="7"
+                    fontFamily="ui-monospace, monospace"
+                    textAnchor="end"
+                    letterSpacing="0.16em"
+                  >
+                    TRANSMISSION · UPLINK
+                  </text>
+                </g>
+              );
+            }
+
+            /* --- INTERMEDIATE SECTION NODES (001 to 006) --- */
             return (
               <g
                 key={`wp-${wp.index}`}
@@ -472,22 +623,33 @@ export default function CelestialSvgBackdrop({
                 tabIndex={0}
                 aria-label={`Jump to ${wp.index} ${wp.label}`}
               >
-                {/* Target glow aura when active */}
+                {/* Target glow aura when active (smooth breathing) */}
                 {isActive && (
-                  <circle
-                    r="28"
+                  <motion.circle
                     fill={themeStyles.glowColor}
-                    className="animate-pulse"
+                    animate={
+                      prefersReduced
+                        ? { r: 14, opacity: 0.08 }
+                        : {
+                            r: [12, 16, 12],
+                            opacity: [0.03, 0.08, 0.03],
+                          }
+                    }
+                    transition={{
+                      duration: 3.6,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
                   />
                 )}
 
-                {/* Outer rotating diamond bracket */}
+                {/* Minimal technical diamond marker */}
                 <rect
-                  x="-14"
-                  y="-14"
-                  width="28"
-                  height="28"
-                  fill={isActive ? themeStyles.glowColor : 'none'}
+                  x="-7"
+                  y="-7"
+                  width="14"
+                  height="14"
+                  fill={isActive ? themeStyles.accentSolid : 'none'}
                   stroke={
                     isActive
                       ? themeStyles.accentSolid
@@ -500,22 +662,9 @@ export default function CelestialSvgBackdrop({
                   className="transition-all duration-300 group-hover:scale-125"
                 />
 
-                {/* Inner diamond reticle */}
-                <rect
-                  x="-8"
-                  y="-8"
-                  width="16"
-                  height="16"
-                  fill="none"
-                  stroke={isActive ? themeStyles.accentSolid : themeStyles.strokeFaint}
-                  strokeWidth="0.75"
-                  strokeDasharray={isActive ? 'none' : '2 2'}
-                  transform="rotate(45)"
-                />
-
                 {/* Center node dot */}
                 <circle
-                  r={isActive ? 4 : isPassed ? 3 : 2.5}
+                  r={isActive ? 2.5 : 2}
                   fill={
                     isActive
                       ? '#ffffff'
@@ -525,22 +674,32 @@ export default function CelestialSvgBackdrop({
                   }
                 />
 
-                {/* Ping ring when active */}
+                {/* Smooth calibration radar wave when active (no ping pop) */}
                 {isActive && (
-                  <circle
-                    r="22"
+                  <motion.circle
                     fill="none"
                     stroke={themeStyles.accentSolid}
-                    strokeWidth="1"
-                    className="animate-ping opacity-75"
-                    style={{ animationDuration: '2.5s' }}
+                    strokeWidth="0.75"
+                    animate={
+                      prefersReduced
+                        ? { r: 15, opacity: 0.2 }
+                        : {
+                            r: [11, 16, 11],
+                            opacity: [0.12, 0.3, 0.12],
+                          }
+                    }
+                    transition={{
+                      duration: 3.6,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
                   />
                 )}
 
                 {/* Primary index & label */}
                 <text
                   x={textX}
-                  y="-5"
+                  y="-4"
                   fill={
                     isActive
                       ? '#ffffff'
@@ -548,7 +707,7 @@ export default function CelestialSvgBackdrop({
                       ? themeStyles.accentSolid
                       : themeStyles.textFaint
                   }
-                  fontSize="9.5"
+                  fontSize="9"
                   fontWeight={isActive ? '700' : '500'}
                   fontFamily="ui-monospace, monospace"
                   textAnchor={textAnchor}
@@ -583,110 +742,57 @@ export default function CelestialSvgBackdrop({
             );
           })}
 
-          {/* 4.5 The Travelling Probe (Active Telemetry Beacon) */}
+          {/* 3.5 The Travelling Probe (Clean & Minimal Aerospace Telemetry Craft) */}
           <g
             ref={probeGroupRef}
             transform={`translate(${PORTFOLIO_WAYPOINTS[0].fallback.x}, ${PORTFOLIO_WAYPOINTS[0].fallback.y})`}
             className="pointer-events-none"
           >
-            {/* Outer Radar Ping */}
-            <circle
-              r="24"
+            {/* Minimal smooth radar beacon wave */}
+            <motion.circle
               fill="none"
               stroke={themeStyles.accentSolid}
-              strokeWidth="1"
-              className="animate-ping opacity-50"
-              style={{ animationDuration: '3s' }}
+              strokeWidth="0.75"
+              animate={
+                prefersReduced
+                  ? { r: 10, opacity: 0.15 }
+                  : {
+                      r: [8, 13, 8],
+                      opacity: [0.08, 0.22, 0.08],
+                    }
+              }
+              transition={{
+                duration: 3.5,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
             />
-
-            {/* Outer Targeting Reticle */}
-            <circle
-              r="16"
-              fill="none"
-              stroke={themeStyles.accentSolid}
-              strokeWidth="0.8"
-              strokeDasharray="3 3"
-            />
-
-            {/* Crosshair target ticks */}
-            <line x1="-20" y1="0" x2="-14" y2="0" stroke={themeStyles.accentSolid} strokeWidth="1.2" />
-            <line x1="14" y1="0" x2="20" y2="0" stroke={themeStyles.accentSolid} strokeWidth="1.2" />
-            <line x1="0" y1="-20" x2="0" y2="-14" stroke={themeStyles.accentSolid} strokeWidth="1.2" />
-            <line x1="0" y1="14" x2="0" y2="20" stroke={themeStyles.accentSolid} strokeWidth="1.2" />
 
             {/* Rotatable aerospace delta drone */}
             <g ref={probeHeadingRef}>
               {/* Trailing ion flame */}
               <line
                 x1="0"
-                y1="6"
+                y1="4"
                 x2="0"
-                y2="18"
+                y2="14"
                 stroke={themeStyles.accentSecondary}
-                strokeWidth="2"
+                strokeWidth="1.5"
                 strokeLinecap="round"
                 opacity="0.85"
               />
-              <line
-                x1="0"
-                y1="8"
-                x2="0"
-                y2="24"
-                stroke="#ffffff"
-                strokeWidth="1"
-                strokeLinecap="round"
-                opacity="0.5"
-              />
 
-              {/* Aerospace craft body */}
+              {/* Minimal aerospace delta silhouette */}
               <path
-                d="M 0,-10 L 6,5 L 0,2 L -6,5 Z"
+                d="M 0,-8 L 4,3 L 0,1 L -4,3 Z"
                 fill={themeStyles.accentSolid}
                 stroke="#ffffff"
                 strokeWidth="0.75"
               />
             </g>
 
-            {/* Radiant Core */}
-            <circle r="4" fill="#ffffff" />
-            <circle r="2" fill={themeStyles.accentSolid} />
-
-            {/* Floating Probe HUD Tag */}
-            <g transform="translate(22, -10)">
-              <rect
-                x="-4"
-                y="-8"
-                width="118"
-                height="26"
-                fill={themeStyles.bg}
-                stroke={themeStyles.accentSolid}
-                strokeWidth="0.75"
-                opacity="0.9"
-                rx="2"
-              />
-              <text
-                x="4"
-                y="3"
-                fill={themeStyles.accentSolid}
-                fontSize="7.5"
-                fontWeight="700"
-                fontFamily="ui-monospace, monospace"
-                letterSpacing="0.18em"
-              >
-                PROBE // {PORTFOLIO_WAYPOINTS[activeIdx]?.index || '000'}
-              </text>
-              <text
-                ref={telemetryCoordRef}
-                x="4"
-                y="13"
-                fill={themeStyles.textFaint}
-                fontSize="6.5"
-                fontFamily="ui-monospace, monospace"
-                letterSpacing="0.12em"
-              >
-                SECTOR: {PORTFOLIO_WAYPOINTS[activeIdx]?.label || 'ATELIER'}
-              </text>
-            </g>
+            {/* Radiant Core Dot */}
+            <circle r="2" fill="#ffffff" />
           </g>
         </g>
 
@@ -869,14 +975,24 @@ export default function CelestialSvgBackdrop({
             <circle r="22" fill={themeStyles.bg} stroke={themeStyles.accentSolid} strokeWidth="1.5" />
             <circle r="7" fill={themeStyles.accentSolid} />
             <circle r="3" fill="#ffffff" />
-            {/* Pulsing focal radar wave */}
-            <circle
-              r="40"
+            {/* Smooth focal radar wave */}
+            <motion.circle
               fill="none"
               stroke={themeStyles.accentSolid}
               strokeWidth="0.75"
-              className="animate-ping opacity-25"
-              style={{ animationDuration: '4s' }}
+              animate={
+                prefersReduced
+                  ? { r: 32, opacity: 0.12 }
+                  : {
+                      r: [26, 36, 26],
+                      opacity: [0.04, 0.16, 0.04],
+                    }
+              }
+              transition={{
+                duration: 4.5,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
             />
           </g>
         </motion.g>
