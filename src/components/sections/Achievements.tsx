@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { currentResearch, certifications, careerObjective } from '@/data/content';
+import { currentResearch, certifications, careerObjective, honors } from '@/data/content';
 import { globalState } from '@/lib/store';
 import SectionEyebrow from '@/components/ui/SectionEyebrow';
 import { gsap, ScrollTrigger } from '@/lib/gsap-config';
@@ -25,6 +25,22 @@ export default function Achievements() {
           duration: 1,
           ease: 'power3.out'
         })
+      });
+
+      // E) Honors & Global Recognitions — Staggered fade up
+      const honorsEl = gsap.utils.toArray<HTMLElement>('[data-honor]');
+      gsap.set(honorsEl, { opacity: 0, y: 30 });
+
+      ScrollTrigger.create({
+        trigger: '.honors-container',
+        start: 'top 80%',
+        animation: gsap.to(honorsEl, {
+          opacity: 1,
+          y: 0,
+          stagger: 0.12,
+          ease: 'power3.out',
+          duration: 1.0,
+        }),
       });
 
       // A) Core Directive Quote — Word-by-word scroll reveal
@@ -130,7 +146,71 @@ export default function Achievements() {
             </div>
           </div>
 
-          {/* Card 2: Certifications */}
+          {/* Card 2: Key Honors & Global Recognitions (Stanford Summit & Grand Wins) */}
+          <div className="lg:col-span-12 mt-6 lg:mt-12 honors-container">
+            <div className="relative">
+              <div className="font-mono text-[10px] text-rim/70 uppercase tracking-[0.3em] mb-8 flex items-center justify-between border-b border-rim/20 pb-4">
+                <div className="flex items-center space-x-3">
+                  <span className="w-1.5 h-1.5 rounded-full bg-rim animate-pulse shadow-[0_0_8px_rgba(139,111,224,1)]" />
+                  <span>Key Honors &amp; Global Recognitions</span>
+                </div>
+                <span className="font-mono text-[9px] text-text/40 tracking-widest hidden sm:inline-block">
+                  STANFORD SUMMIT · GRAND PRIZE WINS
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+                {honors.map((honor, idx) => (
+                  <div
+                    key={idx}
+                    data-honor
+                    className="group relative p-6 md:p-8 rounded-2xl border border-white/10 bg-[#08080d]/80 backdrop-blur-xl transition-all duration-500 hover:border-rim/40 hover:bg-[#0c0c14]/90 hover:shadow-[0_20px_50px_-15px_rgba(139,111,224,0.15)] flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-3 mb-4">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] border border-rim/30 text-rim bg-rim/10 font-mono text-[9px] uppercase tracking-widest">
+                          {honor.badge || 'Honor'}
+                        </span>
+                        <span className="font-mono text-[10px] text-text/40 tracking-widest">
+                          {honor.date}
+                        </span>
+                      </div>
+
+                      <h3 className="font-serif text-xl md:text-2xl text-text font-light mb-2 group-hover:text-rim transition-colors duration-300">
+                        {honor.title}
+                      </h3>
+
+                      <div className="font-mono text-[11px] text-rim/90 tracking-wide mb-3 flex items-center gap-2">
+                        <span>{honor.award}</span>
+                        <span className="text-white/20">·</span>
+                        <span className="text-text/50">{honor.event}</span>
+                      </div>
+
+                      <p className="font-inter text-text/60 text-xs md:text-sm leading-relaxed font-light group-hover:text-text/80 transition-colors duration-300">
+                        {honor.description}
+                      </p>
+                    </div>
+
+                    {honor.link && (
+                      <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between">
+                        <span className="font-mono text-[9px] text-text/40 uppercase tracking-widest">Official Channel</span>
+                        <a
+                          href={honor.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono text-[10px] text-rim hover:underline flex items-center gap-1.5 transition-colors"
+                        >
+                          View Details →
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Card 3: Certifications */}
           <div className="lg:col-span-6 lg:col-start-1 mt-12 lg:mt-24 certs-container">
             <div 
               className="animate-float-down"

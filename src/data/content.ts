@@ -28,11 +28,12 @@ export const about = {
   paragraphs: [
     "I'm an aspiring AI Engineer and Java Developer who enjoys transforming ideas into real products.",
     'My expertise spans AI, Machine Learning, Agentic AI systems, Java development, Python, FastAPI, React, Next.js, and modern web technologies.',
-    'I love building applications that automate workflows, improve productivity, and solve practical problems. Alongside development, I actively participate in hackathons, collaborate with teams, and constantly improve my problem-solving skills through Data Structures & Algorithms.',
+    'I love building applications that automate workflows, improve productivity, and solve practical problems. Alongside development, I actively compete in premier hackathons — recently recognized as the Grand Prize Winner at the IncludAI Hackathon (in partnership with Stanford NNEA) for EmoLens, and selected to present at the 2026 Stanford Neurodiversity Summit (Stanford SNP Summit, California, US).',
     'My long-term goal is to become an AI Engineer working on cutting-edge intelligent systems while contributing to impactful products used by millions.',
   ],
   specs: [
     { label: 'Role', value: 'AI Engineer / Java & Full Stack Dev' },
+    { label: 'Honors', value: 'Stanford NNEA Grand Winner' },
     { label: 'Focus', value: 'Agentic AI · ML · Backend' },
     { label: 'University', value: 'Lovely Professional University' },
     { label: 'Degree', value: 'B.Tech CSE (AI & ML)' },
@@ -66,7 +67,7 @@ export const educationTimeline = [
   {
     period: 'Phase 05',
     title: 'Hackathons & Rapid Prototyping',
-    description: 'Testing skills under extreme pressure. Architecting full-stack applications and agentic systems in 24-72 hour sprints, competing against top engineers, and securing multiple podium finishes.',
+    description: 'Testing skills under extreme pressure. Architecting full-stack applications and agentic systems in sprint deadlines — securing Grand Prize Winner at the Stanford NNEA IncludAI Hackathon, winning Geekverse, and preparing to present EmoLens at Stanford University.',
   },
   {
     period: 'Phase 06',
@@ -164,6 +165,38 @@ export type Project = {
 };
 
 export const projects: Project[] = [
+  {
+    name: 'EmoLens',
+    tagline: 'AI Body-to-Emotion Translator for Neurodivergent Youth — Grand Prize Winner (Stanford NNEA)',
+    status: 'Grand Prize Winner · Live',
+    liveUrl: 'https://emo-lens-navy.vercel.app/',
+    repoUrl: 'https://github.com/z-lovejeet/EmoLens',
+    overview:
+      'An award-winning AI system engineered to bridge the alexithymia gap — the inability to identify and verbalize emotions affecting over 50% of autistic youth. Grounded in clinical interoception research (Cambridge & NIH), EmoLens inverts the traditional question "How do you feel?" into "What does your body feel like?". Users interact with a 3D anatomical body map to log somatic signals, translated via a stateful LangGraph multi-node graph into emotional hypotheses, evidence-based coping strategies, and exportable non-verbal Communication Cards.',
+    features: [
+      'Interactive 3D Body Mapping: 12 clickable anatomical zones rendered with React Three Fiber v9, GSAP camera zoom transitions, and 5-tier emissive intensity shaders (mint to coral). Includes automatic 2D SVG fallback.',
+      'LangGraph JS Stateful Graph: Server-side directed graph with persistent state, human-in-the-loop HTTP pause for hypothesis remapping (up to 2 cycles), and deterministic pattern merging.',
+      'Dual LLM Architecture: Google Gemini 3.6 Flash for primary body-to-emotion reasoning paired with Groq Llama 3.3 70B for parallel coping and card synthesis with sub-second failover.',
+      'Personal Emotion Dictionary: Local-first learning engine mapping recurring somatic patterns to emotions over time, feeding back into the AI for individualized accuracy.',
+      'Non-Verbal Communication Cards: Shareable visual cards with unique URLs enabling youth to express distress, emotional context, and coping needs to teachers, parents, and therapists without speaking.',
+      'Clinical Safety Guardrails: Automated crisis detection monitoring distress keywords or extreme multi-zone intensity with numbness, immediately halting inference and routing to the 988 Lifeline.',
+      'Privacy-First "Try First, Save Later": IndexedDB client-first storage with optional Google OAuth and Supabase PostgreSQL Row-Level Security — zero mandatory PII.',
+    ],
+    tech: [
+      'Next.js 16', 'React 19', 'TypeScript', 'Three.js', 'React Three Fiber', 'GSAP',
+      'LangGraph JS', 'Google Gemini 3.6 Flash', 'Groq (Llama 3.3 70B)', 'Supabase', 'PostgreSQL',
+      'IndexedDB', 'Zustand v5', 'Zod', 'Tailwind CSS',
+    ],
+    highlights: [
+      '🏆 Grand Prize Winner ($1,000 cash prize, 1st place overall) at IncludAI Hackathon (IncludEDU × Stanford NNEA).',
+      '🇺🇸 Selected to be showcased and presented live at the 2026 Stanford Neurodiversity Summit (Stanford SNP Summit, California, USA).',
+      'Engineered with a 4-layer fallback architecture (Gemini → Groq → static JSON matrix → 2D SVG) for 100% sensory-safe reliability.',
+    ],
+    links: [
+      { label: 'Live Demo', url: 'https://emo-lens-navy.vercel.app/' },
+      { label: 'Source', url: 'https://github.com/z-lovejeet/EmoLens' },
+    ],
+  },
   {
     name: 'StormAPI',
     tagline: 'High-performance, real-time API load testing & monitoring platform',
@@ -300,29 +333,6 @@ export const projects: Project[] = [
       { label: 'Source', url: 'https://github.com/z-lovejeet/house-prediction' },
     ],
   },
-  {
-    name: 'Wealify Labs',
-    tagline: 'The Modern Side Hustle Blueprint — premium course platform built from scratch',
-    status: 'Live',
-    liveUrl: 'https://wealifylabs.site',
-    overview:
-      'A premium, single-course educational platform designed to optimize conversion and deliver a seamless student experience. Built completely from scratch without any third-party LMS, it handles everything from landing-page marketing to secure video streaming and payment processing.',
-    features: [
-      'Server-first architecture (Next.js 16 App Router + Server Components) for near-instant page loads and strong SEO.',
-      'Robust auth & security with @supabase/ssr cookie-based sessions and strict PostgreSQL Row-Level Security so students only access purchased content.',
-      'Dual payment gateways supporting PayPal and cryptocurrency (NOWPayments), toggled dynamically via a global settings table.',
-      'Admin analytics dashboard with Recharts for real-time revenue, recent sales and user-progress tracking.',
-      'Premium dark-theme UI with Tailwind and Framer Motion — glassmorphism and polished micro-interactions.',
-    ],
-    tech: [
-      'Next.js 16', 'React 19', 'Tailwind CSS', 'Framer Motion', 'shadcn/ui',
-      'Supabase', 'Next.js Server Actions', 'PayPal SDK', 'NOWPayments API',
-    ],
-    highlights: ['Deployed on Vercel with a custom domain.'],
-    links: [
-      { label: 'Live Demo', url: 'https://wealifylabs.site' },
-    ],
-  },
 ];
 
 export type Hackathon = {
@@ -341,6 +351,26 @@ export type Hackathon = {
 };
 
 export const hackathons: Hackathon[] = [
+  {
+    name: 'EmoLens — Body-to-Emotion AI',
+    event: 'IncludAI Hackathon (IncludEDU × Stanford NNEA)',
+    result: 'Grand Prize Winner (1st Overall)',
+    winner: true,
+    timeConstraint: '1 Week Sprint',
+    teamSize: 'Lead Engineer',
+    problem: 'Over 50% of autistic youth experience alexithymia — the inability to identify or describe their emotions. Existing tools ask "how do you feel?", which alexithymic users cannot answer, triggering sensory escalation and preventable meltdowns.',
+    solution: 'An AI-powered body-first translation platform. Users pinpoint sensations on an interactive 3D body map; a stateful LangGraph multi-node workflow translates somatic data into emotion hypotheses, evidence-based coping mechanisms, and shareable non-verbal Communication Cards.',
+    architecture: 'Next.js 16 App Router + React Three Fiber v9 3D model. Stateful LangGraph JS graph with human-in-the-loop pause. Dual-LLM routing (Gemini 3.6 Flash + Groq Llama 3.3 70B). Dual-persistence via local IndexedDB + Supabase (RLS).',
+    decisions: [
+      'Pioneered a body-first check-in flow grounded in clinical interoception research (Cambridge & NIH 2024–2026).',
+      'Architected a 4-layer resilience fallback (Gemini → Groq fallback → static JSON matrix → 2D SVG body map) ensuring zero user downtime.',
+      'Implemented safety guardrails with crisis detection keyword interception routing directly to the 988 Lifeline.',
+      'Adopted a "Try First, Save Later" local-first paradigm with zero mandatory PII or sign-up hurdles for vulnerable youth.',
+      'Selected to showcase and present the project live at the Stanford Neurodiversity Summit (Stanford SNP Summit, California, US).'
+    ],
+    outcome: 'Awarded Grand Prize Winner ($1,000 cash prize, 1st place overall). Selected to be showcased and presented live at the Stanford Neurodiversity Summit (Stanford SNP Summit, California, US).',
+    lessons: 'Designing for neurodivergent accessibility requires strict sensory predictability: zero ambiguous emojis, calm lighting, and sub-5s dual-model failover.'
+  },
   {
     name: 'CareerAI Platform',
     event: 'Geekverse Hackathon (GeeksforGeeks × LPU)',
@@ -376,22 +406,6 @@ export const hackathons: Hackathon[] = [
     lessons: 'Multi-step agent flows must be strictly constrained by intermediate JSON validation to ensure output reliability.'
   },
   {
-    name: 'Predictive Disaster Intelligence',
-    event: 'Code-Carvan',
-    result: 'Finalist',
-    timeConstraint: '24 Hours',
-    teamSize: '4 Engineers',
-    problem: 'Existing disaster alert systems were reactive rather than predictive, causing delayed evacuations in vulnerable zones.',
-    solution: 'An AI-driven prediction engine ingesting environmental and meteorological signals to forecast risks and push real-time alerts.',
-    architecture: 'Python ML pipeline (Scikit-learn/XGBoost) for prediction, connected to a real-time WebSocket notification layer and dashboard.',
-    decisions: [
-      'Prioritized recall over precision in the ML model to minimize false negatives (missed disasters).',
-      'Used WebSocket streaming for instant alert delivery rather than HTTP polling.'
-    ],
-    outcome: 'Deployed a functional dashboard capable of processing live weather API feeds and classifying severity in under 200ms.',
-    lessons: 'Real-time data ingestion pipelines require aggressive fault tolerance against intermittent API failures.'
-  },
-  {
     name: 'Rapid MVP Architecture',
     event: 'Web Builders Arena',
     result: 'First Runner-up',
@@ -425,6 +439,54 @@ export const currentResearch = [
 export const careerObjective =
   'Seeking opportunities as an AI Engineer, Machine Learning Engineer, Java Backend Developer, Full Stack Developer or Software Engineer where I can build scalable AI-powered applications, contribute to impactful products, and continuously grow as an engineer.';
 
+export type Honor = {
+  title: string;
+  event: string;
+  award: string;
+  date: string;
+  badge?: string;
+  description: string;
+  link?: string;
+};
+
+export const honors: Honor[] = [
+  {
+    title: 'Stanford Neurodiversity Summit 2026',
+    event: 'Stanford University (California, USA)',
+    award: 'Invited Project Presenter & Speaker',
+    date: 'Sept 2026',
+    badge: 'Global Stage',
+    description: 'Selected to present and showcase EmoLens live at the prestigious 2026 Stanford Neurodiversity Summit (Stanford SNP Summit), presenting body-to-emotion AI translation to clinicians, researchers, and global advocates.',
+    link: 'https://med.stanford.edu/neurodiversity.html',
+  },
+  {
+    title: 'IncludAI: The Neurodiversity Hackathon',
+    event: 'IncludEDU × Stanford NNEA',
+    award: 'Grand Prize Winner ($1,000 Cash Prize)',
+    date: 'Aug 2026',
+    badge: '1st Overall',
+    description: 'Secured the #1 Grand Prize overall among international teams for building EmoLens — an AI-powered interoception translation engine designed with and for neurodivergent youth.',
+    link: 'https://emo-lens-navy.vercel.app/',
+  },
+  {
+    title: 'Geekverse Hackathon',
+    event: 'GeeksforGeeks × LPU',
+    award: 'Winner — 1st Place',
+    date: '2026',
+    badge: '1st Place',
+    description: 'Won 1st place for architecting CareerAI — an autonomous multi-agent career mentoring system featuring 7 specialized agents with custom sub-millisecond orchestration.',
+    link: 'https://career-coach-snowy.vercel.app/',
+  },
+  {
+    title: 'Web Builders Arena',
+    event: 'Arena Tech Sprint',
+    award: '1st Runner-up',
+    date: '2026',
+    badge: 'Podium Finish',
+    description: 'Secured First Runner-up by architecting, testing, and deploying a complete production-grade full-stack MVP in a 6-hour rapid engineering sprint.',
+  },
+];
+
 export type Achievement = {
   category: string;
   items: string[];
@@ -432,35 +494,44 @@ export type Achievement = {
 
 export const achievements: Achievement[] = [
   {
-    category: 'Winner',
-    items: ['1st Place, Geekverse Hackathon (GeeksforGeeks × LPU)']
+    category: 'Grand Winner & Global Stage',
+    items: [
+      'Grand Prize Winner ($1,000) — IncludAI: The Neurodiversity Hackathon (IncludEDU × Stanford NNEA)',
+      'Selected Project Presenter & Speaker — Stanford Neurodiversity Summit (Stanford SNP Summit, California, USA — Sept 2026)',
+    ]
   },
   {
-    category: 'Runner-up',
-    items: ['1st Runner-up, Web Builders Arena']
+    category: 'Podium Finishes',
+    items: [
+      'Grand Prize Winner, IncludAI Hackathon (Stanford NNEA × IncludEDU)',
+      '1st Place Winner, Geekverse Hackathon (GeeksforGeeks × LPU)',
+      '1st Runner-up, Web Builders Arena'
+    ]
   },
   {
     category: 'AI Systems Built',
     items: [
-      'Lumos (Academic Intelligence OS)',
-      'CareerAI (7-Agent Placement System)',
+      'EmoLens (AI Body-to-Emotion Translator — Stanford NNEA Grand Winner)',
+      'CareerAI (7-Agent Placement Platform — Geekverse Winner)',
+      'Lumos (Academic Intelligence OS with LangGraph)',
       'Autonomous CV Redesign Agent'
     ]
   },
   {
     category: 'Production Projects',
     items: [
-      'StormAPI (Load Testing Engine)',
-      'Wealify Labs (Premium LMS)',
-      'Bengaluru Real Estate Predictor'
+      'StormAPI (High-Concurrency Virtual Threads Load Testing Engine)',
+      'Pathfinding Visualizer (3D Interactive Algorithm Explorer)',
+      'Bengaluru Real Estate Predictor (ML Pipeline)'
     ]
   },
   {
     category: 'Research Areas',
     items: [
       'Multi-Agent Orchestration (LangGraph)',
-      'Deterministic LLM Evaluation',
-      'Advanced RAG Architectures'
+      'Clinical Interoception & Accessibility-First AI',
+      'Deterministic LLM Evaluation Pipelines',
+      'High-Concurrency Concurrency Models (Project Loom)'
     ]
   },
   {
