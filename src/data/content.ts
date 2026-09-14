@@ -352,23 +352,21 @@ export type Hackathon = {
 
 export const hackathons: Hackathon[] = [
   {
-    name: 'EmoLens — Body-to-Emotion AI',
-    event: 'IncludAI Hackathon (IncludEDU × Stanford NNEA)',
-    result: 'Grand Prize Winner (1st Overall)',
+    name: 'EmoLens Platform',
+    event: 'IncludAI Hackathon (Stanford NNEA)',
+    result: 'Grand Prize Winner',
     winner: true,
-    timeConstraint: '1 Week Sprint',
+    timeConstraint: '1 Week',
     teamSize: 'Lead Engineer',
-    problem: 'Over 50% of autistic youth experience alexithymia — the inability to identify or describe their emotions. Existing tools ask "how do you feel?", which alexithymic users cannot answer, triggering sensory escalation and preventable meltdowns.',
-    solution: 'An AI-powered body-first translation platform. Users pinpoint sensations on an interactive 3D body map; a stateful LangGraph multi-node workflow translates somatic data into emotion hypotheses, evidence-based coping mechanisms, and shareable non-verbal Communication Cards.',
-    architecture: 'Next.js 16 App Router + React Three Fiber v9 3D model. Stateful LangGraph JS graph with human-in-the-loop pause. Dual-LLM routing (Gemini 3.6 Flash + Groq Llama 3.3 70B). Dual-persistence via local IndexedDB + Supabase (RLS).',
+    problem: 'Over 50% of autistic youth face alexithymia — inability to name emotions. Traditional tools ask "how do you feel?", which users cannot answer.',
+    solution: 'An AI body-to-emotion translation platform. Somatic signals logged on a 3D model are mapped to emotional vocabulary and coping strategies.',
+    architecture: 'Next.js 16 + React Three Fiber 3D model. Stateful LangGraph JS graph with human-in-the-loop pause. Gemini 3.6 Flash + Groq Llama 3.3 70B.',
     decisions: [
-      'Pioneered a body-first check-in flow grounded in clinical interoception research (Cambridge & NIH 2024–2026).',
-      'Architected a 4-layer resilience fallback (Gemini → Groq fallback → static JSON matrix → 2D SVG body map) ensuring zero user downtime.',
-      'Implemented safety guardrails with crisis detection keyword interception routing directly to the 988 Lifeline.',
-      'Adopted a "Try First, Save Later" local-first paradigm with zero mandatory PII or sign-up hurdles for vulnerable youth.',
-      'Selected to showcase and present the project live at the Stanford Neurodiversity Summit (Stanford SNP Summit, California, US).'
+      'Pioneered a body-first check-in flow grounded in clinical interoception research (Cambridge & NIH).',
+      'Architected a 4-layer resilience fallback (Gemini → Groq fallback → static JSON matrix → 2D SVG).',
+      'Implemented automated crisis detection guardrails routing directly to the 988 Lifeline.'
     ],
-    outcome: 'Awarded Grand Prize Winner ($1,000 cash prize, 1st place overall). Selected to be showcased and presented live at the Stanford Neurodiversity Summit (Stanford SNP Summit, California, US).',
+    outcome: 'Won Grand Prize ($1,000, 1st place overall). Selected to present live at the 2026 Stanford Neurodiversity Summit in California.',
     lessons: 'Designing for neurodivergent accessibility requires strict sensory predictability: zero ambiguous emojis, calm lighting, and sub-5s dual-model failover.'
   },
   {
