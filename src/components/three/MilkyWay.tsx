@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 
@@ -69,6 +69,10 @@ export default function MilkyWay() {
       }),
     [tex]
   );
+
+  useEffect(() => {
+    return () => material.dispose();
+  }, [material]);
 
   // ~18% bigger and nudged a little lower than before
   const W = 132;

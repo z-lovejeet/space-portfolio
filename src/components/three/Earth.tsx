@@ -1,10 +1,9 @@
 'use client';
 
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
-import { SPACE } from '@/theme/tokens';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 const DAY = '/textures/earth/2k_earth_daymap.jpg';
@@ -164,7 +163,14 @@ export default function Earth({ position = [-16, 7, -32], radius = 4.2 }: Props)
     });
   }, [cloudsMap, sunDir]);
 
-  useFrame((state, delta) => {
+  useEffect(() => {
+    return () => {
+      earthMaterial.dispose();
+      cloudMaterial.dispose();
+    };
+  }, [earthMaterial, cloudMaterial]);
+
+  useFrame((_, delta) => {
     if (prefersReducedMotion) return;
     if (earthRef.current) earthRef.current.rotation.y += delta * 0.025;
     if (cloudRef.current) cloudRef.current.rotation.y += delta * 0.032;

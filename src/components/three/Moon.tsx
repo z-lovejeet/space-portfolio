@@ -89,8 +89,7 @@ export default function Moon() {
     return root;
   }, [scene, maxAniso]);
 
-  useFrame((state, delta) => {
-    const time = state.clock.elapsedTime;
+  useFrame((_, delta) => {
     const scrollVal = Math.max(0, Math.min(1, globalState.scrollProgress));
 
     // --- Anchor position: moon on the right through the journey, then it descends
@@ -141,14 +140,8 @@ export default function Moon() {
   return (
     <group
       ref={groupRef}
-      onPointerOver={() => {
-        setHovered(true);
-        document.body.style.cursor = 'pointer';
-      }}
-      onPointerOut={() => {
-        setHovered(false);
-        document.body.style.cursor = 'auto';
-      }}
+      onPointerOver={() => setHovered(true)}
+      onPointerOut={() => setHovered(false)}
     >
       {/* Stable sunlight from the TOP-RIGHT (matches Earth sunDir ~(0.62,0.6,0.34)) →
           ~35% of the moon (bottom-left) in shadow. Brighter key for a punchier lit side. */}
