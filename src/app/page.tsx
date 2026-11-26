@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import Background from '@/components/layout/Background';
 import CelestialSvgBackdrop from '@/components/ui/CelestialSvgBackdrop';
+import MobileSvgBackdrop from '@/components/ui/MobileSvgBackdrop';
 import ScrollTracker from '@/components/layout/ScrollTracker';
 import Hero from '@/components/sections/Hero';
 import About from '@/components/sections/About';
@@ -27,18 +28,25 @@ const CosmicLoader = dynamic(() => import('@/components/layout/Loader'), {
  * Main page assembly with dynamic 2D Observatory / 3D Cosmic switching.
  */
 export default function Home() {
-  const { theme } = useTheme();
+  const { theme, isMobile } = useTheme();
 
   return (
     <>
-      {theme === 'cosmic' ? (
+      {!isMobile && theme === 'cosmic' ? (
         <>
           <CosmicLoader />
           <Background />
           <SceneCanvas />
         </>
       ) : (
-        <CelestialSvgBackdrop mode="dark" />
+        <>
+          <MobileSvgBackdrop />
+          {!isMobile && (
+            <div className="hidden md:block">
+              <CelestialSvgBackdrop mode="dark" />
+            </div>
+          )}
+        </>
       )}
       <ScrollTracker />
       <main className="flex flex-col w-full">
