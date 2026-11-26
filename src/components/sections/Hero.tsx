@@ -275,14 +275,14 @@ export default function Hero() {
         >
           {/* Left Editorial Monolith — right aperture reserved for 2D Observatory / 3D Moon */}
           <div className="lg:col-span-7 flex flex-col items-start text-left">
-            {/* Editorial Chapter Marker (consistent with // 001..007 language, zero boxy chrome) */}
+            {/* Editorial Chapter Marker (timeless identity lockup) */}
             <motion.div
               variants={fadeUp}
               className="mb-5 flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.26em] text-rim-hi/75"
             >
               <span>{'// 000'}</span>
               <span className="h-px w-6 bg-rim/40" aria-hidden="true" />
-              <span className="text-text/50">B.Tech CSE · India</span>
+              <span className="text-text/50">B.Tech CSE</span>
             </motion.div>
 
             <KineticNameplate first={FIRST} last={LAST} reduce={reduce} />
@@ -294,38 +294,51 @@ export default function Hero() {
               className="mt-5 h-px w-[min(22rem,78%)] bg-gradient-to-r from-rim/80 via-rim/25 to-transparent"
             />
 
-            {/* Engineered Role & Recognition Narrative */}
+            {/* Engineered Role & Refined Narrative */}
             <motion.p
               variants={fadeUp}
-              className="mt-6 font-sans text-xl sm:text-2xl font-light tracking-[-0.01em] text-text/92"
+              className="mt-6 font-sans text-xl sm:text-[23px] font-light tracking-[-0.015em] text-text/95"
             >
               Agentic AI &amp; Systems Engineer
             </motion.p>
 
             <motion.p
               variants={fadeUp}
-              className="mt-3 max-w-[46ch] font-inter text-sm sm:text-[15px] leading-relaxed text-text/62"
+              className="mt-3 max-w-[44ch] font-inter text-sm sm:text-[15px] leading-[1.7] text-text/68"
             >
-              Architecting multi-agent workflows, clinical interfaces, and high-concurrency Java
-              backends.{' '}
-              <a
-                href="#hackathons"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo('hackathons');
-                }}
-                className="pointer-events-auto inline-flex items-baseline gap-1 text-rim-hi/95 underline decoration-rim/40 underline-offset-4 transition-colors hover:text-white hover:decoration-rim-hi"
-              >
-                <span>Grand Prize Winner at Stanford NNEA IncludAI</span>
-                <ArrowUpRight className="h-3.5 w-3.5 translate-y-0.5 text-rim-hi/80" aria-hidden="true" />
-              </a>
-              .
+              Engineering autonomous intelligent systems, resilient architectures, and thoughtful
+              software built from first principles.
             </motion.p>
+
+            <motion.a
+              variants={fadeUp}
+              href="#hackathons"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo('hackathons');
+              }}
+              className="pointer-events-auto group mt-4 inline-flex items-center gap-2.5 text-[13px] font-sans tracking-wide text-text/78 transition-colors hover:text-white"
+            >
+              <span
+                aria-hidden="true"
+                className="h-3.5 w-[1.5px] rounded-full bg-rim transition-all duration-300 group-hover:h-4 group-hover:bg-rim-hi"
+              />
+              <span>
+                Grand Prize Winner <span className="text-text/40">&middot;</span>{' '}
+                <span className="text-rim-hi/95 transition-colors group-hover:text-white">
+                  Stanford NNEA IncludAI
+                </span>
+              </span>
+              <ArrowUpRight
+                className="h-3.5 w-3.5 text-rim/80 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-rim-hi"
+                aria-hidden="true"
+              />
+            </motion.a>
 
             {/* Primary & Secondary Actions */}
             <motion.div
               variants={fadeUp}
-              className="pointer-events-auto mt-10 flex flex-wrap items-center gap-4"
+              className="pointer-events-auto mt-9 flex flex-wrap items-center gap-4"
             >
               <MagneticButton variant="primary" onClick={() => scrollTo('projects')}>
                 <span>Explore Selected Work</span>
@@ -365,12 +378,12 @@ export default function Hero() {
           <span>Scroll to Explore</span>
         </button>
 
-        <div className="hidden md:flex items-center gap-4 text-[10px] font-mono uppercase tracking-[0.2em] text-text/32">
-          <span>Multi-Agent Orchestration</span>
+        <div className="hidden md:flex items-center gap-4 text-[10px] font-mono uppercase tracking-[0.22em] text-text/32">
+          <span>Systems</span>
           <span className="text-rim/35">/</span>
-          <span>Java Concurrency</span>
+          <span>Intelligence</span>
           <span className="text-rim/35">/</span>
-          <span>Clinical AI</span>
+          <span>Craft</span>
         </div>
       </motion.div>
     </section>
