@@ -4,7 +4,7 @@ A premium, highly interactive personal portfolio website showcasing software eng
 
 ## ✨ Features
 
-- **Immersive 3D Experience**: Integrated WebGL scenes powered by Three.js and React Three Fiber, creating a cosmic, deep-space aesthetic.
+- **Dual-Mode Graphics Engine**: Defaults to an interactive zero-GPU **2D Orbital Observatory SVG** (`CelestialSvgBackdrop`) for instant load and battery efficiency, with one-click switching to the full **3D Cosmic WebGL** scene powered by Three.js and React Three Fiber.
 - **Cinematic Animations**: Complex scroll-scrubbed choreography, text scrambles, and parallax effects using a seamless combination of GSAP and Framer Motion.
 - **High-Performance Rendering**: GPU-accelerated graphics with `will-change`, CSS `contain` properties, and `content-visibility` optimizations to maintain a strict 60fps even with heavy visual effects.
 - **Fully Responsive**: Tailored layouts that adapt seamlessly from mobile devices to ultra-wide desktop monitors.
@@ -89,7 +89,7 @@ This portfolio incorporates advanced frontend performance tuning to ensure smoot
 
 ## 📄 License
 
-This project is open-source and available under the [MIT License](LICENSE).
+Open-source under the MIT License.
 
 ---
 *Designed & Built by Lovejeet Singh*
