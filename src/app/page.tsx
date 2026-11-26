@@ -4,7 +4,6 @@ import dynamic from 'next/dynamic';
 import Background from '@/components/layout/Background';
 import CelestialSvgBackdrop from '@/components/ui/CelestialSvgBackdrop';
 import ScrollTracker from '@/components/layout/ScrollTracker';
-import Loader from '@/components/layout/Loader';
 import Hero from '@/components/sections/Hero';
 import About from '@/components/sections/About';
 import Projects from '@/components/sections/Projects';
@@ -16,21 +15,25 @@ import Contact from '@/components/sections/Contact';
 import SectionDivider from '@/components/ui/SectionDivider';
 import { useTheme } from '@/context/ThemeContext';
 
-const SceneCanvas = dynamic(() => import('@/components/three/SceneCanvas'), { 
-  ssr: false 
+const SceneCanvas = dynamic(() => import('@/components/three/SceneCanvas'), {
+  ssr: false,
+});
+
+const CosmicLoader = dynamic(() => import('@/components/layout/Loader'), {
+  ssr: false,
 });
 
 /**
- * Phase 5A Page Shell assembly with dynamic Professional / Cosmic mode switching.
+ * Main page assembly with dynamic 2D Observatory / 3D Cosmic switching.
  */
 export default function Home() {
   const { theme } = useTheme();
 
   return (
     <>
-      <Loader />
       {theme === 'cosmic' ? (
         <>
+          <CosmicLoader />
           <Background />
           <SceneCanvas />
         </>
@@ -54,4 +57,3 @@ export default function Home() {
     </>
   );
 }
-
