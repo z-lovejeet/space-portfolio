@@ -32,7 +32,7 @@ body {
   font-family: var(--font-inter), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.4s ease, color 0.4s ease;
 }
 
@@ -50,10 +50,10 @@ body {
     background: linear-gradient(135deg, rgba(234,242,255,0.06), rgba(234,242,255,0.015));
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(139,111,224, calc(0.16 * var(--orb-energy, 1)));
+    border: 1px solid rgba(139,111,224, 0.16);
     box-shadow:
       inset 0 1px 0 rgba(255,255,255,0.06),
-      inset calc(var(--mouse-x, 0) * 15px) calc(var(--mouse-y, 0) * 15px) 30px rgba(139, 111, 224, calc(0.08 * var(--orb-energy, 1))),
+      inset calc(var(--mouse-x, 0) * 15px) calc(var(--mouse-y, 0) * 15px) 30px rgba(139, 111, 224, 0.08),
       0 8px 40px rgba(0,0,0,0.5);
     will-change: transform;
     contain: layout style;
@@ -62,10 +62,10 @@ body {
     transition: border-color .4s ease, transform .4s ease, box-shadow .4s ease;
   }
   .glass-hover:hover {
-    border-color: rgba(183,155,255, calc(0.5 * var(--orb-energy, 1)));
+    border-color: rgba(183,155,255, 0.5);
     transform: translateY(-4px);
     box-shadow:
-      inset calc(var(--mouse-x, 0) * 20px) calc(var(--mouse-y, 0) * 20px) 40px rgba(139, 111, 224, calc(0.14 * var(--orb-energy, 1))),
+      inset calc(var(--mouse-x, 0) * 20px) calc(var(--mouse-y, 0) * 20px) 40px rgba(139, 111, 224, 0.14),
       0 16px 50px rgba(0,0,0,0.55),
       0 0 30px rgba(183,155,255,0.14);
   }
@@ -82,7 +82,7 @@ body {
     50% { background-position: 100% 50%; }
     100% { background-position: 0% 50%; }
   }
-  .hairline { border-color: rgba(139,111,224, calc(0.18 * var(--orb-energy, 1))); }
+  .hairline { border-color: rgba(139,111,224, 0.18); }
 }
 
 @layer utilities {
@@ -146,4 +146,18 @@ body {
 ::-webkit-scrollbar-track { background: #05060a; }
 ::-webkit-scrollbar-thumb { background: #10182e; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #8b6fe0; }
+
+/* Custom 3D orbital cursor active on desktop fine-pointer devices only */
+@media (hover: hover) and (pointer: fine) {
+  html.cosmic-cursor-active,
+  html.cosmic-cursor-active * {
+    cursor: none !important;
+  }
+  html.cosmic-cursor-active input,
+  html.cosmic-cursor-active textarea,
+  html.cosmic-cursor-active select,
+  html.cosmic-cursor-active [contenteditable="true"] {
+    cursor: text !important;
+  }
+}
 

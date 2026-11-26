@@ -28,7 +28,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        // Cinematic display serif for hero name / logo / headings
+        // Architectural display sans for the Hero, editorial serif for section headings
+        grotesk: ['var(--font-grotesk)', 'system-ui', 'sans-serif'],
         display: ['var(--font-instrument)', 'Georgia', 'serif'],
         serif: ['var(--font-fraunces)', 'Georgia', 'serif'],
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
