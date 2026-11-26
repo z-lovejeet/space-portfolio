@@ -11,7 +11,7 @@ export const site = {
   metaDescription:
     'Lovejeet Singh — AI Engineer, Java Developer and Full Stack Developer building AI agents, agentic systems and intelligent, scalable applications.',
   bootLine: 'SYSTEM_BOOT // INTELLIGENCE_ATELIER_ONLINE',
-  resumeUrl: '#',
+  resumeUrl: '/cv/Lovejeet-CV.pdf',
 };
 
 export const social = {
@@ -94,7 +94,7 @@ export const skillGroups: SkillGroup[] = [
   {
     category: 'Core Computer Science',
     skills: [
-      { name: 'Data Structures & Algorithms' }, { name: 'Object oriented Programming ( OOP )' },
+      { name: 'Data Structures & Algorithms' }, { name: 'Object-Oriented Programming (OOP)' },
       { name: 'Computer Networks' }, { name: 'Operating Systems' }, { name: 'DBMS' },
     ],
   },
@@ -145,7 +145,7 @@ export const skillGroups: SkillGroup[] = [
   {
     category: 'Currently Learning',
     skills: [
-      { name: 'LangGraph', learning: true }, { name: 'Java Spring Boot', learning: true }, { name: 'Evaluation Pipelines', learning: true }, { name: 'MLOps', learning: true },
+      { name: 'Evaluation Pipelines', learning: true }, { name: 'MLOps', learning: true },
       { name: 'Docker', learning: true }, { name: 'Kubernetes', learning: true }, { name: 'CI/CD', learning: true },
     ],
   }
@@ -483,63 +483,6 @@ export const honors: Honor[] = [
     badge: 'Podium Finish',
     description: 'Secured First Runner-up by architecting, testing, and deploying a complete production-grade full-stack MVP in a 6-hour rapid engineering sprint.',
   },
-];
-
-export type Achievement = {
-  category: string;
-  items: string[];
-};
-
-export const achievements: Achievement[] = [
-  {
-    category: 'Grand Winner & Global Stage',
-    items: [
-      'Grand Prize Winner ($1,000) — IncludAI: The Neurodiversity Hackathon (IncludEDU × Stanford NNEA)',
-      'Selected Project Presenter & Speaker — Stanford Neurodiversity Summit (Stanford SNP Summit, California, USA — Sept 2026)',
-    ]
-  },
-  {
-    category: 'Podium Finishes',
-    items: [
-      'Grand Prize Winner, IncludAI Hackathon (Stanford NNEA × IncludEDU)',
-      '1st Place Winner, Geekverse Hackathon (GeeksforGeeks × LPU)',
-      '1st Runner-up, Web Builders Arena'
-    ]
-  },
-  {
-    category: 'AI Systems Built',
-    items: [
-      'EmoLens (AI Body-to-Emotion Translator — Stanford NNEA Grand Winner)',
-      'CareerAI (7-Agent Placement Platform — Geekverse Winner)',
-      'Lumos (Academic Intelligence OS with LangGraph)',
-      'Autonomous CV Redesign Agent'
-    ]
-  },
-  {
-    category: 'Production Projects',
-    items: [
-      'StormAPI (High-Concurrency Virtual Threads Load Testing Engine)',
-      'Pathfinding Visualizer (3D Interactive Algorithm Explorer)',
-      'Bengaluru Real Estate Predictor (ML Pipeline)'
-    ]
-  },
-  {
-    category: 'Research Areas',
-    items: [
-      'Multi-Agent Orchestration (LangGraph)',
-      'Clinical Interoception & Accessibility-First AI',
-      'Deterministic LLM Evaluation Pipelines',
-      'High-Concurrency Concurrency Models (Project Loom)'
-    ]
-  },
-  {
-    category: 'Learning Progress',
-    items: [
-      'Java Spring Boot & Microservices',
-      'Docker & Containerization',
-      'High-Concurrency Systems (Virtual Threads)'
-    ]
-  }
 ];
 
 export const navLinks = [
