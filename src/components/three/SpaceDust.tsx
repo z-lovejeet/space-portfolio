@@ -1,15 +1,9 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-
-/**
- * Space dust / particle sparkles — a fine field of small, dim motes drifting close
- * to the camera. Adds cinematic atmosphere and a subtle sense of depth as the camera
- * parallaxes past them. Very subtle so it never reads as "fog". Reduced-motion static.
- */
 
 const COUNT = 480;
 
@@ -39,27 +33,29 @@ export default function SpaceDust() {
 
   const geometry = useMemo(() => {
     const positions = new Float32Array(COUNT * 3);
-    const sizes = new Float32Array(COUNT);
     for (let i = 0; i < COUNT; i++) {
-      // Near/mid field around the camera path
       const r = 4 + Math.random() * 20;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       positions[i * 3 + 0] = Math.sin(phi) * Math.cos(theta) * r;
       positions[i * 3 + 1] = Math.sin(phi) * Math.sin(theta) * r;
       positions[i * 3 + 2] = Math.cos(phi) * r;
-      sizes[i] = 0.02 + Math.random() * 0.06;
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    g.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
     return g;
   }, []);
 
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+      tex?.dispose();
+    };
+  }, [geometry, tex]);
+
   useFrame((state, delta) => {
-    if (!groupRef.current) return;
-    if (!prefersReducedMotion) groupRef.current.rotation.y += delta * 0.01;
-    // Gentle collective twinkle
+    if (!groupRef.current || prefersReducedMotion) return;
+    groupRef.current.rotation.y += delta * 0.01;
     if (matRef.current) {
       matRef.current.opacity = 0.28 + Math.sin(state.clock.elapsedTime * 0.6) * 0.06;
     }

@@ -90,10 +90,12 @@ export default function Spacecraft() {
       }
     }
 
-    // Satellite: orbits Earth in the screen plane at a radius clearly larger than
-    // Earth's disc, and always in front of it → circles Earth without overlapping.
     if (satRef.current) {
-      if (!prefersReducedMotion) orbit.current += d * 0.16;
+      if (!prefersReducedMotion) {
+        orbit.current += d * 0.16;
+        satRef.current.rotation.y += d * 0.3;
+        satRef.current.rotation.x = Math.sin(t * 0.2) * 0.2;
+      }
       const a = orbit.current;
       const R = 7;
       satRef.current.position.set(
@@ -101,8 +103,6 @@ export default function Spacecraft() {
         EARTH.y + Math.sin(a) * R,
         EARTH.z + 6 + Math.sin(a) * 1.5
       );
-      satRef.current.rotation.y += d * 0.3;
-      satRef.current.rotation.x = Math.sin(t * 0.2) * 0.2;
     }
   });
 
