@@ -38,7 +38,7 @@ export default function SectionEyebrow({ index, label, align = 'center', classNa
         />
       )}
       <span className="font-mono text-[11px] uppercase tracking-[0.35em] text-rim-hi/70 whitespace-nowrap">
-        <span className="text-rim/50">// {index}</span>
+        <span className="text-rim/50">{`// ${index}`}</span>
         <span className="mx-1.5 text-rim/40">—</span>
         {label}
       </span>
