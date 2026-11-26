@@ -1,12 +1,11 @@
 'use client';
 
-import { useRef, useMemo } from 'react';
+import { useRef, useMemo, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { StarShaderMaterial } from './shaders/starShader';
 import { SPACE } from '@/theme/tokens';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { globalState } from '@/lib/store';
 
 const hexToRgb = (hex: string): [number, number, number] => {
   const h = hex.replace('#', '');
@@ -152,17 +151,21 @@ export default function Starfield() {
 
   const parallaxTarget = useRef(new THREE.Vector2(0, 0));
 
+  useEffect(() => {
+    return () => {
+      layers.forEach(({ geo, mat }) => {
+        geo.dispose();
+        mat.dispose();
+      });
+    };
+  }, [layers]);
+
   useFrame((state) => {
-    const scroll = Math.max(0, Math.min(1, globalState.scrollProgress));
-    if (!prefersReducedMotion) {
-      parallaxTarget.current.set(state.pointer.x * 0.5, state.pointer.y * 0.5);
-    }
+    if (prefersReducedMotion) return;
+    parallaxTarget.current.set(state.pointer.x * 0.5, state.pointer.y * 0.5);
     for (const { mat } of layers) {
-      if (!prefersReducedMotion) {
-        mat.uniforms.uTime.value = state.clock.elapsedTime;
-        mat.uniforms.uParallax.value.lerp(parallaxTarget.current, 0.04);
-      }
-      mat.uniforms.uScroll.value = scroll;
+      mat.uniforms.uTime.value = state.clock.elapsedTime;
+      mat.uniforms.uParallax.value.lerp(parallaxTarget.current, 0.04);
     }
   });
 

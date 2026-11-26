@@ -15,7 +15,6 @@ export const StarShaderMaterial = {
     uSize: { value: 26 },
     uPixelRatio: { value: 1 },
     uParallax: { value: new THREE.Vector2(0, 0) },
-    uScroll: { value: 0 },
     uDrift: { value: 0.18 },
   },
   vertexShader: /* glsl */ `
@@ -23,7 +22,6 @@ export const StarShaderMaterial = {
     uniform float uSize;
     uniform float uPixelRatio;
     uniform vec2 uParallax;
-    uniform float uScroll;
     uniform float uDrift;
 
     attribute float aScale;    // per-star base size
@@ -69,8 +67,6 @@ export const StarShaderMaterial = {
     }
   `,
   fragmentShader: /* glsl */ `
-    uniform float uScroll;
-
     varying vec3  vColor;
     varying float vTwinkle;
     varying float vBrightnessScale;
