@@ -5,60 +5,48 @@ import { useProgress } from '@react-three/drei';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const bootMessages = [
-  'SYSTEM_BOOT',
-  'ESTABLISHING UPLINK',
-  'RENDERING LUNAR SURFACE',
-  'IGNITING STARFIELD',
-  'CALIBRATING CAMERA RIG',
-  'MAPPING EARTH TERMINATOR',
-  'DEPLOYING SPACECRAFT',
-  'ENTERING ORBIT…'
+  'Initializing WebGL context',
+  'Streaming lunar surface geometry',
+  'Compiling celestial shaders',
+  'Calibrating camera rig',
+  'Mapping Earth terminator',
+  'Deploying orbital craft',
+  'Entering orbit',
 ];
 
+/**
+ * WebGL Loader — ONLY mounted inside Cosmic 3D mode so the default 2D mode
+ * stays zero-GPU, avoids pulling Drei into the base chunk, and renders instantly.
+ */
 export default function Loader() {
-  const { progress } = useProgress();
+  const { progress, active } = useProgress();
   const [loading, setLoading] = useState(true);
   const [messageIndex, setMessageIndex] = useState(0);
 
   useEffect(() => {
-    // Map progress to message index
     const index = Math.min(
       Math.floor((progress / 100) * bootMessages.length),
       bootMessages.length - 1
     );
     setMessageIndex(index);
 
-    if (progress >= 100) {
-      // Add artificial delay to allow shaders to warm up / compile on first frame render
-      // WebGL shader compilation blocks the main thread on the first render frame.
-      // This delay ensures the screen is hidden while that stutter happens.
+    if (progress >= 100 || (!active && progress > 0)) {
       const t = setTimeout(() => {
         setLoading(false);
-      }, 1000);
+      }, 650);
       return () => clearTimeout(t);
     }
-  }, [progress]);
+  }, [progress, active]);
 
-  // Fallback for when nothing is actually "loading" (e.g. no heavy assets)
-  // We force the boot sequence to still look intentional.
+  // Safety fallback when GLTF assets are already browser-cached (progress stays 0)
   useEffect(() => {
-    let internalProgress = 0;
-    const interval = setInterval(() => {
-      if (internalProgress < 100 && progress === 0) {
-        internalProgress += 10;
-        const index = Math.min(
-          Math.floor((internalProgress / 100) * bootMessages.length),
-          bootMessages.length - 1
-        );
-        setMessageIndex(index);
-      }
-      if (internalProgress >= 100 && progress === 0) {
+    const t = setTimeout(() => {
+      if (progress === 0 && !active) {
         setLoading(false);
-        clearInterval(interval);
       }
-    }, 150);
-    return () => clearInterval(interval);
-  }, [progress]);
+    }, 900);
+    return () => clearTimeout(t);
+  }, [progress, active]);
 
   return (
     <AnimatePresence>
@@ -66,29 +54,26 @@ export default function Loader() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 1.5, ease: "easeInOut" }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#05060a]"
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#05060a] pointer-events-none"
         >
-          <div className="flex flex-col items-center justify-center space-y-8">
-            <div className="flex flex-col items-center space-y-2">
-              <motion.div 
-                animate={{ opacity: [0.5, 1, 0.5] }} 
-                transition={{ duration: 2, repeat: Infinity }}
-                className="font-mono text-xs tracking-widest text-rim-hi/80 uppercase"
-              >
-                {bootMessages[messageIndex]}
-              </motion.div>
+          <div className="flex flex-col items-center justify-center space-y-6">
+            <motion.div
+              animate={{ opacity: [0.6, 1, 0.6] }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+              className="font-mono text-xs tracking-[0.25em] text-rim-hi/80 uppercase"
+            >
+              {bootMessages[messageIndex]}
+            </motion.div>
+
+            <div className="w-64 h-[1px] bg-white/10 relative overflow-hidden">
+              <motion.div
+                className="absolute left-0 top-0 bottom-0 bg-rim shadow-[0_0_12px_rgba(139,111,224,0.6)]"
+                initial={{ width: '0%' }}
+                animate={{ width: `${progress > 0 ? progress : 100}%` }}
+                transition={{ ease: 'easeOut', duration: 0.3 }}
+              />
             </div>
-             
-             {/* Subtle progress bar */}
-             <div className="w-64 h-[1px] bg-white/10 relative overflow-hidden">
-                <motion.div 
-                  className="absolute left-0 top-0 bottom-0 bg-rim shadow-[0_0_12px_rgba(139,111,224,0.6)]"
-                  initial={{ width: "0%" }}
-                  animate={{ width: `${progress > 0 ? progress : (messageIndex / bootMessages.length) * 100}%` }}
-                  transition={{ ease: "linear", duration: 0.2 }}
-                />
-             </div>
           </div>
         </motion.div>
       )}
