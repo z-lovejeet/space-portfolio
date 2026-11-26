@@ -82,6 +82,8 @@ export default function Moon() {
 
           mat.needsUpdate = true;
         }
+        // Disable CPU 520k-triangle raycasting on visual geometry; low-poly collider handles hover
+        mesh.raycast = () => {};
         mesh.castShadow = false;
         mesh.receiveShadow = false;
       }
@@ -138,11 +140,16 @@ export default function Moon() {
   });
 
   return (
-    <group
-      ref={groupRef}
-      onPointerOver={() => setHovered(true)}
-      onPointerOut={() => setHovered(false)}
-    >
+    <group ref={groupRef}>
+      {/* Low-poly invisible collider sphere eliminates 520k-triangle hover raycasting stalls */}
+      <mesh
+        onPointerOver={() => setHovered(true)}
+        onPointerOut={() => setHovered(false)}
+      >
+        <sphereGeometry args={[CONFIG.moon.radius, 16, 16]} />
+        <meshBasicMaterial transparent opacity={0} depthWrite={false} colorWrite={false} />
+      </mesh>
+
       {/* Stable sunlight from the TOP-RIGHT (matches Earth sunDir ~(0.62,0.6,0.34)) →
           ~35% of the moon (bottom-left) in shadow. Brighter key for a punchier lit side. */}
       <directionalLight ref={keyLightRef} position={[6.5, 6, 4]} intensity={3.5} color={COLORS.keyLight} />
