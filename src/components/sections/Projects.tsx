@@ -16,10 +16,32 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
 
   const isOpen = isHovered || isExpanded;
 
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== 'mouse') return;
     const rect = e.currentTarget.getBoundingClientRect();
     mouseX.set(e.clientX - rect.left);
     mouseY.set(e.clientY - rect.top);
+  }
+
+  function handlePointerEnter(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'mouse') {
+      setIsHovered(true);
+    }
+  }
+
+  function handlePointerLeave(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'mouse') {
+      setIsHovered(false);
+    }
+  }
+
+  function toggleCard() {
+    if (isOpen) {
+      setIsExpanded(false);
+      setIsHovered(false);
+    } else {
+      setIsExpanded(true);
+    }
   }
 
   const floatingAnimation = reduce
@@ -45,10 +67,10 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
   return (
     <div style={{ perspective: 1200 }} className="w-full flex items-center justify-center relative z-10">
       <motion.div
-        onMouseMove={handleMouseMove}
-        onMouseEnter={() => setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        onClick={() => setIsExpanded((v) => !v)}
+        onPointerMove={handlePointerMove}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onClick={toggleCard}
         animate={isOpen ? hoverState : floatingAnimation}
         transition={
           isOpen || reduce
@@ -56,11 +78,19 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
             : { duration: 3 + index * 0.5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }
         }
         style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
-        className="group relative w-full min-h-[200px] rounded-3xl cursor-pointer shadow-[0px_24px_50px_-12px_rgba(0,0,0,0.55)] transition-shadow duration-500 hover:shadow-[0px_40px_80px_-20px_rgba(0,0,0,0.6)]"
+        className={`group relative w-full min-h-[200px] rounded-3xl cursor-pointer transition-shadow duration-500 ${
+          isOpen
+            ? 'shadow-[0px_40px_80px_-20px_rgba(0,0,0,0.6)]'
+            : 'shadow-[0px_24px_50px_-12px_rgba(0,0,0,0.55)]'
+        }`}
       >
         {/* Opaque glass base to prevent WebGL continuous re-blurring on scroll */}
         <div
-          className="absolute inset-0 rounded-3xl overflow-hidden border border-white/10 bg-[#0a0a12]/88 transition-colors duration-500 group-hover:bg-[#0d0d16]/92 group-hover:border-rim/25"
+          className={`absolute inset-0 rounded-3xl overflow-hidden border transition-colors duration-500 ${
+            isOpen
+              ? 'bg-[#0d0d16]/92 border-rim/25'
+              : 'border-white/10 bg-[#0a0a12]/88'
+          }`}
           style={{ transform: 'translateZ(0px)' }}
         >
           <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent pointer-events-none z-10" />
@@ -95,7 +125,11 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
           className="relative p-8 flex flex-col justify-end z-30 pointer-events-none"
           style={{ transform: 'translateZ(40px)' }}
         >
-          <div className="absolute left-4 top-8 bottom-8 w-[1px] bg-gradient-to-b from-transparent via-rim/30 to-transparent opacity-30 group-hover:opacity-100 transition-opacity duration-700" />
+          <div
+            className={`absolute left-4 top-8 bottom-8 w-[1px] bg-gradient-to-b from-transparent via-rim/30 to-transparent transition-opacity duration-700 ${
+              isOpen ? 'opacity-100' : 'opacity-30'
+            }`}
+          />
 
           <div className="ml-4 transition-all duration-500 pointer-events-auto">
             {/* Top Bar: Status badge on left, action buttons & toggle on right */}
@@ -139,12 +173,13 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
                 <button
                   type="button"
                   aria-expanded={isOpen}
-                  aria-label={`${isExpanded ? 'Collapse' : 'Expand'} details for ${project.name}`}
+                  aria-label={`${isOpen ? 'Collapse' : 'Expand'} details for ${project.name}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setIsExpanded((v) => !v);
+                    toggleCard();
+                    e.currentTarget.blur();
                   }}
-                  className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-text/70 hover:text-white hover:border-rim/40 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
+                  className="flex items-center justify-center w-9 h-9 rounded-xl bg-white/5 border border-white/10 text-text/70 hover:text-white hover:border-rim/40 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
                 >
                   <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isOpen ? 'rotate-180 text-rim-hi' : ''}`} />
                 </button>
@@ -173,14 +208,14 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
               </div>
             )}
 
-            {/* Expanded Content — works on hover, click/tap, AND keyboard focus */}
+            {/* Expanded Content — driven deterministically by mouse hover (mouse pointer only) or click/tap */}
             <div
-              className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-within:grid-rows-[1fr] ${
+              className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                 isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
               }`}
             >
               <div
-                className={`overflow-hidden transition-opacity duration-500 delay-75 group-focus-within:opacity-100 ${
+                className={`overflow-hidden transition-opacity duration-500 delay-75 ${
                   isOpen ? 'opacity-100' : 'opacity-0'
                 }`}
               >
