@@ -1,16 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import { motion, useMotionValue, useMotionTemplate } from 'framer-motion';
-import { ExternalLink, Github } from 'lucide-react';
+import { motion, useMotionValue, useMotionTemplate, useReducedMotion } from 'framer-motion';
+import { ExternalLink, Github, ChevronDown } from 'lucide-react';
 import { projects, Project } from '@/data/content';
 import Reveal from '@/components/ui/Reveal';
 import SectionEyebrow from '@/components/ui/SectionEyebrow';
 
 function AgentPod3D({ project, index }: { project: Project; index: number }) {
   const [isHovered, setIsHovered] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const reduce = useReducedMotion();
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
+
+  const isOpen = isHovered || isExpanded;
 
   function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -18,55 +22,53 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
     mouseY.set(e.clientY - rect.top);
   }
 
-  // Softer organic floating animation for the resting state.
-  // NOTE: only transforms are animated in the loop — animating boxShadow every frame
-  // forces a full repaint (major scroll jank), so the shadow is now static via CSS.
-  const floatingAnimation = {
-    y: [0, -10],
-    rotateX: [5, 8],
-    rotateY: index % 2 === 0 ? [-3, 2] : [3, -2],
-    rotateZ: index % 2 === 0 ? [-1, 1] : [1, -1],
-    scale: 1,
-  };
+  const floatingAnimation = reduce
+    ? { y: 0, rotateX: 0, rotateY: 0, rotateZ: 0, scale: 1 }
+    : {
+        y: [0, -10],
+        rotateX: [4, 7],
+        rotateY: index % 2 === 0 ? [-3, 2] : [3, -2],
+        rotateZ: index % 2 === 0 ? [-1, 1] : [1, -1],
+        scale: 1,
+      };
 
-  const hoverState = {
-    y: -15,
-    rotateX: 0,
-    rotateY: 0,
-    rotateZ: 0,
-    scale: 1.02,
-  };
+  const hoverState = reduce
+    ? { scale: 1.01 }
+    : {
+        y: -12,
+        rotateX: 0,
+        rotateY: 0,
+        rotateZ: 0,
+        scale: 1.02,
+      };
 
   return (
-    <div 
-      style={{ perspective: 1200 }} 
-      className="w-full flex items-center justify-center relative z-10"
-    >
+    <div style={{ perspective: 1200 }} className="w-full flex items-center justify-center relative z-10">
       <motion.div
         onMouseMove={handleMouseMove}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        animate={isHovered ? hoverState : floatingAnimation}
+        onClick={() => setIsExpanded((v) => !v)}
+        animate={isOpen ? hoverState : floatingAnimation}
         transition={
-          isHovered
-            ? { type: "spring", stiffness: 300, damping: 20 }
-            : { duration: 3 + index * 0.5, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" }
+          isOpen || reduce
+            ? { type: 'spring', stiffness: 300, damping: 22 }
+            : { duration: 3 + index * 0.5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }
         }
-        style={{ transformStyle: "preserve-3d", willChange: "transform" }}
-        className="group relative w-full min-h-[200px] rounded-3xl cursor-crosshair shadow-[0px_24px_50px_-12px_rgba(0,0,0,0.55)] transition-shadow duration-500 hover:shadow-[0px_40px_80px_-20px_rgba(0,0,0,0.6)]"
+        style={{ transformStyle: 'preserve-3d', willChange: 'transform' }}
+        className="group relative w-full min-h-[200px] rounded-3xl cursor-pointer shadow-[0px_24px_50px_-12px_rgba(0,0,0,0.55)] transition-shadow duration-500 hover:shadow-[0px_40px_80px_-20px_rgba(0,0,0,0.6)]"
       >
-        {/* Transparent Premium Glass Base — opaque instead of backdrop-blur so scrolling
-            over the moving 3D canvas doesn't re-blur every frame (kills scroll jank). */}
+        {/* Opaque glass base to prevent WebGL continuous re-blurring on scroll */}
         <div
-          className="agent-pod-surface absolute inset-0 rounded-3xl overflow-hidden border border-white/5 bg-[#0a0a12]/85 transition-colors duration-500 group-hover:bg-[#0d0d16]/90"
-          style={{ transform: "translateZ(0px)" }}
+          className="absolute inset-0 rounded-3xl overflow-hidden border border-white/10 bg-[#0a0a12]/88 transition-colors duration-500 group-hover:bg-[#0d0d16]/92 group-hover:border-rim/25"
+          style={{ transform: 'translateZ(0px)' }}
         >
-          {/* Subtle Premium Glare */}
           <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent pointer-events-none z-10" />
 
-          {/* Mouse-Tracking Spotlight (Inner Glow) */}
-          <motion.div 
-            className="pointer-events-none absolute inset-0 z-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+          <motion.div
+            className={`pointer-events-none absolute inset-0 z-0 transition-opacity duration-700 ${
+              isOpen ? 'opacity-100' : 'opacity-0'
+            }`}
             style={{
               background: useMotionTemplate`radial-gradient(600px circle at ${mouseX}px ${mouseY}px, rgba(139,111,224,0.06), transparent 80%)`,
             }}
@@ -74,36 +76,39 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
         </div>
 
         {/* Mouse-Tracking Metallic Border Spotlight */}
-        <motion.div 
-          className="pointer-events-none absolute -inset-px rounded-3xl z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-700"
+        <motion.div
+          className={`pointer-events-none absolute -inset-px rounded-3xl z-20 transition-opacity duration-700 ${
+            isOpen ? 'opacity-100' : 'opacity-0'
+          }`}
           style={{
             background: useMotionTemplate`radial-gradient(300px circle at ${mouseX}px ${mouseY}px, rgba(139,111,224,0.4), transparent 80%)`,
-            WebkitMask: "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-            WebkitMaskComposite: "xor",
-            maskComposite: "exclude",
-            padding: "1px",
-            transform: "translateZ(0px)"
+            WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+            WebkitMaskComposite: 'xor',
+            maskComposite: 'exclude',
+            padding: '1px',
+            transform: 'translateZ(0px)',
           }}
         />
 
-        {/* Holographic Projection (Pushed forward) */}
-        <div 
+        {/* Card Content */}
+        <div
           className="relative p-8 flex flex-col justify-end z-30 pointer-events-none"
-          style={{ transform: "translateZ(40px)" }}
+          style={{ transform: 'translateZ(40px)' }}
         >
           <div className="absolute left-4 top-8 bottom-8 w-[1px] bg-gradient-to-b from-transparent via-rim/30 to-transparent opacity-30 group-hover:opacity-100 transition-opacity duration-700" />
 
           <div className="ml-4 transition-all duration-500 pointer-events-auto">
-            {/* Top Bar: Status badge on left, Live & Repo icon buttons on right */}
+            {/* Top Bar: Status badge on left, action buttons & toggle on right */}
             <div className="flex items-center justify-between mb-4 gap-4">
               {project.status ? (
-                <div className="font-mono text-[10px] text-rim uppercase tracking-widest flex items-center space-x-2 drop-shadow-md">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rim animate-pulse shadow-[0_0_8px_rgba(139,111,224,1)]" />
+                <div className="font-mono text-[10px] text-rim uppercase tracking-widest flex items-center space-x-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-rim shadow-[0_0_8px_rgba(139,111,224,0.9)]" />
                   <span>{project.status}</span>
                 </div>
-              ) : <div />}
+              ) : (
+                <div />
+              )}
 
-              {/* Quick Redirect Action Icon Buttons (1-click, textless) */}
               <div className="flex items-center space-x-2 z-40 pointer-events-auto">
                 {project.liveUrl && (
                   <a
@@ -112,7 +117,7 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
                     rel="noopener noreferrer"
                     title="Live Demo"
                     aria-label={`Live demo of ${project.name}`}
-                    className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-white/70 hover:text-white hover:bg-rim/30 hover:border-rim/50 transition-all duration-300 shadow-md group/btn"
+                    className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-white/75 hover:text-white hover:bg-rim/30 hover:border-rim/50 transition-all duration-300 shadow-md group/btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <ExternalLink className="w-4 h-4 transition-transform duration-300 group-hover/btn:scale-110" />
@@ -125,34 +130,82 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
                     rel="noopener noreferrer"
                     title="GitHub Repository"
                     aria-label={`GitHub repository of ${project.name}`}
-                    className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-text/70 hover:text-white hover:bg-rim/30 hover:border-rim/50 transition-all duration-300 shadow-md group/btn"
+                    className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-text/75 hover:text-white hover:bg-rim/30 hover:border-rim/50 transition-all duration-300 shadow-md group/btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <Github className="w-4 h-4 transition-transform duration-300 group-hover/btn:scale-110" />
                   </a>
                 )}
+                <button
+                  type="button"
+                  aria-expanded={isOpen}
+                  aria-label={`${isExpanded ? 'Collapse' : 'Expand'} details for ${project.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsExpanded((v) => !v);
+                  }}
+                  className="flex items-center justify-center w-8 h-8 rounded-xl bg-white/5 border border-white/10 text-text/70 hover:text-white hover:border-rim/40 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
+                >
+                  <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isOpen ? 'rotate-180 text-rim-hi' : ''}`} />
+                </button>
               </div>
             </div>
-            
+
             <h3 className="font-serif text-2xl md:text-3xl text-text mb-2 font-light drop-shadow-md">
               {project.name}
             </h3>
-            
-            <p className="font-inter text-text/80 text-sm mb-4 drop-shadow-sm">
+
+            <p className="font-inter text-text/80 text-sm mb-3 drop-shadow-sm">
               {project.tagline}
             </p>
-            
-            {/* Expanded Content on Hover */}
-            <div className="grid grid-rows-[0fr] group-hover:grid-rows-[1fr] transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]">
-              <div className="overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-500 delay-100">
-                <div className="pt-6 mt-2 border-t border-white/20">
-                  <p className="font-inter text-white/90 text-sm leading-relaxed mb-6 drop-shadow-sm">
+
+            {/* Surface highlights directly so recognitions (e.g. Stanford Summit) remain visible */}
+            {project.highlights && project.highlights.length > 0 && (
+              <div className="mb-3 flex flex-wrap gap-1.5">
+                {project.highlights.slice(0, 2).map((h, i) => (
+                  <span
+                    key={i}
+                    className="font-mono text-[10px] tracking-wide px-2.5 py-1 rounded-md bg-rim/10 border border-rim/25 text-rim-hi/90"
+                  >
+                    {h}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Expanded Content — works on hover, click/tap, AND keyboard focus */}
+            <div
+              className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-focus-within:grid-rows-[1fr] ${
+                isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
+              }`}
+            >
+              <div
+                className={`overflow-hidden transition-opacity duration-500 delay-75 group-focus-within:opacity-100 ${
+                  isOpen ? 'opacity-100' : 'opacity-0'
+                }`}
+              >
+                <div className="pt-5 mt-2 border-t border-white/15">
+                  <p className="font-inter text-white/85 text-sm leading-relaxed mb-4">
                     {project.overview}
                   </p>
-                  
+
+                  {project.features && project.features.length > 0 && (
+                    <ul className="space-y-1.5 mb-5">
+                      {project.features.slice(0, 4).map((feat, i) => (
+                        <li key={i} className="font-inter text-xs text-text/70 leading-relaxed flex items-start gap-2">
+                          <span className="mt-1.5 w-1 h-1 rounded-full bg-rim/70 shrink-0" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
                   <div className="flex flex-wrap gap-2">
                     {project.tech.map((t, i) => (
-                      <span key={i} className="font-mono text-[10px] tracking-wider uppercase px-3 py-1.5 bg-rim/10 border border-rim/20 rounded-md text-rim">
+                      <span
+                        key={i}
+                        className="font-mono text-[10px] tracking-wider uppercase px-2.5 py-1 bg-rim/10 border border-rim/20 rounded-md text-rim"
+                      >
                         {t}
                       </span>
                     ))}
@@ -162,7 +215,6 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
             </div>
           </div>
         </div>
-
       </motion.div>
     </div>
   );
@@ -171,9 +223,7 @@ function AgentPod3D({ project, index }: { project: Project; index: number }) {
 export default function Projects() {
   return (
     <section id="projects" className="perf-section relative w-full min-h-screen py-16 -mt-16 z-10 pointer-events-none">
-      
       <div className="container mx-auto px-6 md:px-12 pointer-events-auto">
-        
         <Reveal delay={0.1}>
           <div className="mb-24 text-center flex flex-col items-center">
             <SectionEyebrow index="002" label="The Work" align="center" />
@@ -191,12 +241,11 @@ export default function Projects() {
           {projects.map((proj, idx) => {
             const isLastOdd = idx === projects.length - 1 && projects.length % 2 !== 0;
             return (
-              <div 
-                key={idx} 
-                className={isLastOdd ? "lg:col-span-2 flex justify-center w-full" : "w-full"}
+              <div
+                key={proj.name}
+                className={isLastOdd ? 'lg:col-span-2 flex justify-center w-full' : 'w-full'}
               >
-                {/* On desktop, the last odd item takes exactly the width of one column (50% minus half the 4rem gap) */}
-                <div className={isLastOdd ? "w-full lg:w-[calc(50%-2rem)]" : "w-full"}>
+                <div className={isLastOdd ? 'w-full lg:w-[calc(50%-2rem)]' : 'w-full'}>
                   <Reveal delay={0.1 * (idx % 2)}>
                     <AgentPod3D project={proj} index={idx} />
                   </Reveal>
@@ -205,7 +254,6 @@ export default function Projects() {
             );
           })}
         </div>
-
       </div>
     </section>
   );
