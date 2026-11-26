@@ -10,7 +10,6 @@ import CameraRig from './CameraRig';
 import Lighting from './Lighting';
 import Moon from './Moon';
 import Starfield from './Starfield';
-import InteractionController from './InteractionController';
 import CosmicField from './CosmicField';
 import SpaceBackdrop from './SpaceBackdrop';
 import MilkyWay from './MilkyWay';
@@ -114,10 +113,9 @@ export default function SceneCanvas() {
           </Environment>
           
           <PerformanceMonitor setDpr={setDpr} setPerfOk={setPerfOk} maxDpr={1.5} />
-          
+
           <CameraRig />
-          <InteractionController />
-          
+
           <Lighting />
           
           {/* Clean deep-space sky + the Milky Way band behind everything */}
