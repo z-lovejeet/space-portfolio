@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import * as THREE from 'three';
 
 /**
@@ -45,6 +45,10 @@ export default function SpaceBackdrop() {
       }),
     []
   );
+
+  useEffect(() => {
+    return () => material.dispose();
+  }, [material]);
 
   return (
     <mesh renderOrder={-100}>

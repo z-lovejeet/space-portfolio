@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useMemo, useLayoutEffect } from 'react';
+import { useRef, useMemo, useLayoutEffect, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
@@ -67,6 +67,13 @@ function AsteroidType({ url, index }: { url: string; index: number }) {
     ng.computeVertexNormals();
     return { geometry: ng, material: rock };
   }, [scene]);
+
+  useEffect(() => {
+    return () => {
+      geometry?.dispose();
+      material?.dispose();
+    };
+  }, [geometry, material]);
 
   // Deterministic-enough scatter, varied per type via index
   const instances = useMemo<InstanceData[]>(() => {
