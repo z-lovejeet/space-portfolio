@@ -6,6 +6,7 @@ export type PortfolioTheme = 'professional' | 'cosmic';
 
 interface ThemeContextType {
   theme: PortfolioTheme;
+  isMobile: boolean;
   isTransitioning: boolean;
   targetMode: PortfolioTheme | null;
   switchTheme: (newMode: PortfolioTheme) => void;
@@ -19,6 +20,7 @@ const STORAGE_KEY = 'portfolio_mode_preference';
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // Applied by default: 'professional' (2D High-Performance Vector Observatory)
   const [theme, setTheme] = useState<PortfolioTheme>('professional');
+  const [isMobile, setIsMobile] = useState<boolean>(false);
   const [isTransitioning, setIsTransitioning] = useState<boolean>(false);
   const [targetMode, setTargetMode] = useState<PortfolioTheme | null>(null);
 
@@ -30,26 +32,47 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     timersRef.current = {};
   }, []);
 
-  // Sync initial theme from localStorage on client mount
+  // Sync mobile lock (< 768px strictly 2D) and initial theme preference on mount
   useEffect(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY) as PortfolioTheme | null;
-      const initial: PortfolioTheme = saved === 'cosmic' || saved === 'professional' ? saved : 'professional';
-      setTheme(initial);
-      document.documentElement.setAttribute('data-theme', initial);
-      document.documentElement.classList.remove('cosmic', 'professional');
-      document.documentElement.classList.add(initial);
-    } catch {
-      document.documentElement.setAttribute('data-theme', 'professional');
-      document.documentElement.classList.add('professional');
-    }
+    const mq = window.matchMedia('(max-width: 767px)');
 
-    return clearPendingTimers;
+    const applyMode = (mode: PortfolioTheme) => {
+      setTheme(mode);
+      document.documentElement.setAttribute('data-theme', mode);
+      document.documentElement.classList.remove('cosmic', 'professional');
+      document.documentElement.classList.add(mode);
+    };
+
+    const syncDevice = () => {
+      const mobile = mq.matches;
+      setIsMobile(mobile);
+      if (mobile) {
+        applyMode('professional');
+        return;
+      }
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) as PortfolioTheme | null;
+        const next: PortfolioTheme =
+          saved === 'cosmic' || saved === 'professional' ? saved : 'professional';
+        applyMode(next);
+      } catch {
+        applyMode('professional');
+      }
+    };
+
+    syncDevice();
+    mq.addEventListener('change', syncDevice);
+
+    return () => {
+      mq.removeEventListener('change', syncDevice);
+      clearPendingTimers();
+    };
   }, [clearPendingTimers]);
 
-  // Cinematic mode switch with pre-loader curtain transition
+  // Cinematic mode switch with pre-loader curtain transition (blocked for mobile -> strictly 2D)
   const switchTheme = useCallback(
     (newMode: PortfolioTheme) => {
+      if (isMobile && newMode === 'cosmic') return;
       if (newMode === theme || isTransitioning) return;
 
       clearPendingTimers();
@@ -74,17 +97,19 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setIsTransitioning(false);
       }, 950);
     },
-    [theme, isTransitioning, clearPendingTimers]
+    [theme, isMobile, isTransitioning, clearPendingTimers]
   );
 
   const toggleTheme = useCallback(() => {
+    if (isMobile) return;
     switchTheme(theme === 'professional' ? 'cosmic' : 'professional');
-  }, [theme, switchTheme]);
+  }, [isMobile, theme, switchTheme]);
 
   return (
     <ThemeContext.Provider
       value={{
-        theme,
+        theme: isMobile ? 'professional' : theme,
+        isMobile,
         isTransitioning,
         targetMode,
         switchTheme,

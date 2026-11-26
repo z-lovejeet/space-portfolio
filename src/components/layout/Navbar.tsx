@@ -171,11 +171,11 @@ export default function Navbar() {
           </a>
         </div>
 
-        {/* Mobile / Tablet actions */}
+        {/* Mobile / Tablet actions (3D toggle hidden on phones <768px, available tablet+) */}
         <div className="flex items-center gap-2 lg:hidden">
           <button
             onClick={toggleTheme}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-full border border-rim/40 text-rim text-xs font-mono hover:bg-rim/10 transition-colors"
+            className="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full border border-rim/40 text-rim text-xs font-mono hover:bg-rim/10 transition-colors"
             aria-label={`Switch to ${theme === 'professional' ? '3D Cosmic' : '2D Vector'} Mode`}
             title={`Switch to ${theme === 'professional' ? '3D Cosmic' : '2D Vector'} Mode`}
           >
@@ -218,7 +218,7 @@ export default function Navbar() {
                   </button>
                 </li>
               ))}
-              <li>
+              <li className="hidden md:block">
                 <div className="my-2 pt-2 border-t border-rim/15 flex items-center justify-between px-2">
                   <span className="font-mono text-[11px] text-text/60 uppercase tracking-wider">Mode</span>
                   <div className="flex items-center p-0.5 rounded-full border border-rim/30 bg-void/50">
