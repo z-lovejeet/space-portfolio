@@ -11,6 +11,8 @@ import {
 import { BlendFunction } from 'postprocessing';
 import * as THREE from 'three';
 
+const CA_OFFSET = new THREE.Vector2(0.0006, 0.0006);
+
 interface Props {
   /** When true, the full cinematic stack runs. When false, nothing renders. */
   enabled: boolean;
@@ -64,7 +66,7 @@ export default function PostFX({ enabled, isMobile }: Props) {
       />
       <ChromaticAberration
         blendFunction={BlendFunction.NORMAL}
-        offset={new THREE.Vector2(0.0006, 0.0006)}
+        offset={CA_OFFSET}
         // radialModulation confines the R/G/B split to the extreme frame corners and
         // leaves the center (the moon) fringe-free. Uniform CA was fanning every bright
         // sub-pixel speck into the rainbow dots seen in the screenshot.

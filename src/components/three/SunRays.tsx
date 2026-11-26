@@ -1,25 +1,14 @@
 'use client';
 
-import { useMemo, useRef } from 'react';
+import { useMemo, useRef, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
-/**
- * SunRays — realistic off-screen sun glow + volumetric light shafts, positioned along
- * the SAME direction the scene's sunlight comes from (Earth uSunDir ≈ (0.62,0.6,0.34),
- * Moon key light [6.5,6,4]) — i.e. the top-right, tilted toward the camera. Purely a
- * background light source (never occludes, always behind), built from a shader that
- * draws a warm core glow plus soft radial god-ray streaks fanning out from that point.
- *
- * Additive, unlit, unfogged, depthTest off, low renderOrder → sits behind the moon/Earth
- * so they occlude it naturally where they overlap the light.
- */
-
-// Unit direction the sunlight travels FROM (matches Earth/Moon lighting angle).
+// Unit direction sunlight travels FROM (matches Earth/Moon lighting angle).
 const SUN_DIR = new THREE.Vector3(0.62, 0.6, 0.34).normalize();
-// Push the ray plane far out along that direction, behind the foreground.
 const SUN_DISTANCE = 120;
+const SUN_POS = SUN_DIR.clone().multiplyScalar(SUN_DISTANCE);
 
 export default function SunRays() {
   const meshRef = useRef<THREE.Mesh>(null);
@@ -94,18 +83,19 @@ export default function SunRays() {
     []
   );
 
-  useFrame((state, delta) => {
+  useEffect(() => {
+    return () => material.dispose();
+  }, [material]);
+
+  useFrame((_, delta) => {
     if (!meshRef.current) return;
     if (!reduce) material.uniforms.uTime.value += delta;
-    // Anchor the ray plane at a fixed world point along the sun direction, and keep it
-    // facing the camera so the glow always reads correctly as we move.
-    const pos = SUN_DIR.clone().multiplyScalar(SUN_DISTANCE);
-    meshRef.current.position.copy(pos);
+    meshRef.current.position.copy(SUN_POS);
     meshRef.current.quaternion.copy(camera.quaternion);
   });
 
   return (
-    <mesh ref={meshRef} renderOrder={-80}>
+    <mesh ref={meshRef} position={SUN_POS} renderOrder={-80}>
       <planeGeometry args={[150, 150]} />
       <primitive object={material} attach="material" />
     </mesh>
