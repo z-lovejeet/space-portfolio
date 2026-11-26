@@ -57,10 +57,10 @@ export default function Starfield() {
 
   const LAYERS = useMemo<LayerCfg[]>(
     () => [
-      { key: 'tiny',   count: Math.round(8500 * m), size: 16, rMin: 34, rMax: 78, twinkle: true, band: false, minScale: 0.15, maxScale: 0.7, drift: 0 },
-      { key: 'medium', count: Math.round(3200 * m), size: 28, rMin: 20, rMax: 52, twinkle: true, band: false, minScale: 0.3, maxScale: 1.0, drift: 0.05 },
+      { key: 'tiny',   count: Math.round(6000 * m), size: 16, rMin: 34, rMax: 78, twinkle: true, band: false, minScale: 0.15, maxScale: 0.7, drift: 0 },
+      { key: 'medium', count: Math.round(2200 * m), size: 28, rMin: 20, rMax: 52, twinkle: true, band: false, minScale: 0.3, maxScale: 1.0, drift: 0.05 },
       { key: 'large',  count: Math.round(300 * m),  size: 64, rMin: 11, rMax: 22, twinkle: true,  band: false, minScale: 0.8, maxScale: 2.2, drift: 0.12 },
-      { key: 'milkyway', count: Math.round(3200 * m), size: 22, rMin: 30, rMax: 74, twinkle: true, band: true, minScale: 0.15, maxScale: 1.0, drift: 0 },
+      { key: 'milkyway', count: Math.round(2600 * m), size: 22, rMin: 30, rMax: 74, twinkle: true, band: true, minScale: 0.15, maxScale: 1.0, drift: 0 },
     ],
     [m]
   );

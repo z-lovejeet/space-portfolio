@@ -58,9 +58,8 @@ function detectWebGL(): boolean {
 }
 
 export default function SceneCanvas() {
-  // DPR ceiling is the biggest 60fps lever (bloom + additive overdraw scale with pixel
-  // count). 1.5 + SMAA is still crisp; PerformanceMonitor drops it further if fps dips.
-  const [dpr, setDpr] = React.useState(1.5);
+  // Balanced 1.25 DPR baseline keeps HDR WebGL2 + Bloom locked near 60fps across laptops
+  const [dpr, setDpr] = React.useState(1.25);
   const [perfOk, setPerfOk] = React.useState(true); // gated off if GPU declines
   const prefersReducedMotion = useReducedMotion();
 
@@ -76,12 +75,8 @@ export default function SceneCanvas() {
   }, []);
 
   // Full cinematic stack only when the device can afford it and motion is allowed.
-  // Mobile gets a stripped-down version (enabled, but passes isMobile flag).
   const fxEnabled = perfOk && !prefersReducedMotion;
 
-  // Graceful fallback: if WebGL is unavailable, skip the Canvas entirely. The DOM
-  // <Background /> (deep-space gradient + glows) shows through, so the site stays
-  // beautiful and fully usable rather than blanking on a failed context.
   if (!webglOk) return null;
 
   return (
@@ -91,12 +86,11 @@ export default function SceneCanvas() {
           camera={{ position: [0, 0, 10], fov: 35, near: 0.1, far: 250 }}
           dpr={dpr}
           gl={{
-            // MSAA is the fallback AA when the post-FX composer (which brings its own
-            // SMAA) is disabled for low-power / reduced-motion / mobile.
-            antialias: true,
+            // Composer owns WebGL2 MSAA when fxEnabled; avoid allocating duplicate MSAA backbuffer
+            antialias: !fxEnabled,
             powerPreference: 'high-performance',
             alpha: true,
-            toneMapping: THREE.ACESFilmicToneMapping, // HDR filmic tone mapping
+            toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.05,
           }}
         >
@@ -104,7 +98,7 @@ export default function SceneCanvas() {
           {/* Removed solid background to let CSS gradient show through */}
           <CSSVariableSyncer />
           
-          <Environment resolution={256}>
+          <Environment resolution={128}>
             <group rotation={[-Math.PI / 4, -0.3, 0]}>
               <Lightformer intensity={2.2} rotation-x={Math.PI / 2} position={[0, 5, -9]} scale={[10, 10, 1]} color="#dfe8ff" />
               <Lightformer intensity={1.4} rotation-y={Math.PI / 2} position={[-5, 1, -1]} scale={[20, 2, 1]} color="#5b8dd6" />
@@ -112,7 +106,7 @@ export default function SceneCanvas() {
             </group>
           </Environment>
           
-          <PerformanceMonitor setDpr={setDpr} setPerfOk={setPerfOk} maxDpr={1.5} />
+          <PerformanceMonitor setDpr={setDpr} setPerfOk={setPerfOk} maxDpr={1.35} />
 
           <CameraRig />
 
