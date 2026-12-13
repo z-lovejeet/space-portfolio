@@ -4,38 +4,26 @@ A premium, highly interactive personal portfolio website showcasing software eng
 
 ## ✨ Features
 
-- **Dual-Mode Graphics Engine**: Defaults to an interactive zero-GPU **2D Orbital Observatory SVG** (`CelestialSvgBackdrop`) for instant load and battery efficiency, with one-click switching to the full **3D Cosmic WebGL** scene powered by Three.js and React Three Fiber.
-- **Cinematic Animations**: Complex scroll-scrubbed choreography, text scrambles, and parallax effects using a seamless combination of GSAP and Framer Motion.
-- **High-Performance Rendering**: GPU-accelerated graphics with `will-change`, CSS `contain` properties, and `content-visibility` optimizations to maintain a strict 60fps even with heavy visual effects.
-- **Fully Responsive**: Tailored layouts that adapt seamlessly from mobile devices to ultra-wide desktop monitors.
-- **Accessible & Adaptive**: Respects `prefers-reduced-motion` settings automatically, providing simplified fallback animations for accessibility.
+- **One lunar orbit, told through light (3D).** Scrolling moves through the Moon's phases section by section — crescent, first quarter, gibbous, full, waning — into a total eclipse with the solar corona (Hackathons), sunrise over the lunar limb (Honors) and an Earthrise finale (Contact), all from `src/lib/journey.ts`.
+- **Real space, true black.** The sky is a real photograph of the whole sky, ESO's Milky Way panorama (ESO/S. Brunier, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited in the footer), graded to true black by `scripts/prepare-sky.mjs` (`npm run sky`, needs ffmpeg and cwebp, reads the original from `source-assets/eso0932a.jpg`).
+- **Two modes.** The default 2D mode (always on phones) has no WebGL and no 3D models: an interactive SVG sky (separate desktop and phone compositions) around a native-resolution strip of the real Milky Way, with three parallax depths of stars, twinkling bright stars, floating asteroids, a satellite crossing, a meteor shower, and a shooting star wherever you click or tap empty space. The opt-in 3D mode (desktop) flies a lunar journey through the full photographed sky in Three.js / React Three Fiber: the sky seen through a wide lens so it stays sharp, scintillating stars, a slow drift and pointer lean, the Moon's phases, eclipse and Earthrise, a station and a satellite on close flybys and small debris drifting near the lens (scaled so the Moon reads as huge, nothing ever passes behind it), Earth, a meteor shower in clusters of one to three (click to launch one), a cinematic lens and a composed camera shot per section (`components/three`).
+- **Framed around the words.** The 3D camera measures where each section's copy ends and keeps the Moon clear of it at any screen size, sliding it aside or pulling back rather than sitting under the text.
+- **Motion with intent.** Smooth scrolling (Lenis), a 3D opening shot as a moonrise (close on the dark limb, the Sun breaking over it, then an arcing pull-back to the crescent), headings that rise word by word, staggered reveals, content that floats in zero gravity, an engineering journey whose cards swing in from depth, and an orbital cursor with a stardust trail. All of it switches off under `prefers-reduced-motion`.
+- **Editorial typography.** Jost (a Futura revival — Futura is the typeface on the Apollo 11 lunar plaque) for display, IBM Plex Sans for reading.
+- **Accessible by default.** WCAG AA contrast on every text token, visible keyboard focus, skip link, real `#section` anchors, screen-reader-friendly forms, and `prefers-reduced-motion` respected everywhere (the camera cuts instead of flies).
 
 ## 🛠️ Tech Stack
 
-This project is built using modern web development standards and cutting-edge libraries:
-
-**Core**
-- [Next.js 14](https://nextjs.org/) (App Router)
-- [React 18](https://react.dev/)
-- [TypeScript](https://www.typescriptlang.org/)
-
-**Styling & UI**
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Lucide Icons](https://lucide.dev/)
-
-**Animation & 3D**
-- [Three.js](https://threejs.org/) / [React Three Fiber](https://docs.pmnd.rs/react-three-fiber/) / [Drei](https://github.com/pmndrs/drei)
-- [GSAP](https://gsap.com/) (ScrollTrigger, core)
-- [Framer Motion](https://www.framer.com/motion/)
-
-**Backend / API**
-- [Resend](https://resend.com/) (Email contact form processing)
+- [Next.js 16](https://nextjs.org/) (App Router) · [React 19](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/)
+- [Tailwind CSS](https://tailwindcss.com/) · [Lucide Icons](https://lucide.dev/) · [Framer Motion](https://www.framer.com/motion/)
+- [Three.js](https://threejs.org/) · [React Three Fiber 9](https://docs.pmnd.rs/react-three-fiber/) · [Drei 10](https://github.com/pmndrs/drei) · [postprocessing](https://github.com/pmndrs/postprocessing)
+- [Resend](https://resend.com/) for the contact form (with honeypot, timing and rate-limit protection)
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-Ensure you have [Node.js](https://nodejs.org/) (v18+) and npm/yarn installed.
+Ensure you have [Node.js](https://nodejs.org/) 20.9 or newer and npm installed.
 
 ### Installation
 
@@ -51,9 +39,19 @@ Ensure you have [Node.js](https://nodejs.org/) (v18+) and npm/yarn installed.
    ```
 
 3. Set up environment variables:
-   Create a `.env.local` file in the root directory and add any required keys (e.g., for Resend):
+   Create a `.env.local` file in the root directory:
    ```env
+   # Required for the contact form
    RESEND_API_KEY=your_api_key_here
+   CONTACT_EMAIL=where_messages_should_go@example.com
+
+   # Optional
+   # Sender once your domain is verified in Resend (default: Resend's shared test sender,
+   # which only delivers to the Resend account's own address)
+   CONTACT_FROM="Portfolio <hello@your-domain.com>"
+   # Canonical site origin for share images, robots.txt and the sitemap.
+   # On Vercel the production domain is detected automatically.
+   NEXT_PUBLIC_SITE_URL=https://your-domain.com
    ```
 
 4. Start the development server:
@@ -66,26 +64,25 @@ Ensure you have [Node.js](https://nodejs.org/) (v18+) and npm/yarn installed.
 ## 📁 Project Structure
 
 ```text
-├── src/
-│   ├── app/                # Next.js App Router (pages, layout, globals.css)
-│   ├── components/
-│   │   ├── layout/         # Shell components (Navbar, Background, Loader)
-│   │   ├── sections/       # Primary page sections (Hero, About, Projects, etc.)
-│   │   ├── three/          # WebGL & R3F components (SceneCanvas)
-│   │   └── ui/             # Reusable UI elements (Buttons, Reveal wrappers)
-│   ├── data/               # Static content (projects, skills, achievements)
-│   ├── hooks/              # Custom React hooks (useGSAP, useReducedMotion)
-│   └── lib/                # Utilities and configurations (GSAP config, Store)
+src/
+├── app/                 # App Router: layout, page, globals.css, API route, OG image, robots, sitemap
+├── components/
+│   ├── backdrop/        # 2D mode: the interactive SVG sky, reading scrim
+│   ├── layout/          # Navbar, Footer, 3D loader, scroll tracker
+│   ├── sections/        # Hero, About, Projects, Skills, Education, Hackathons, Honors, Contact
+│   ├── three/           # 3D mode: Sun/light story, camera rig, Moon, Earth, stars, post-FX
+│   └── ui/              # Section, Button, motion primitives, phase glyph, phase readout, cursor ring
+├── data/content.ts      # All portfolio copy and data
+├── hooks/               # useJourney (scroll → beat), useReducedMotion
+└── lib/                 # journey.ts (phases, beats, text edges), meteor shower, intro, smooth scroll, store, site URL
 ```
 
-## ⚡ Performance Optimizations
+## ⚡ Performance
 
-This portfolio incorporates advanced frontend performance tuning to ensure smooth rendering:
-
-- **GPU Layer Promotion**: Floating elements and nebula orbs use `will-change: transform` and `translateZ(0)` to prevent main-thread layout thrashing.
-- **Paint Containment**: Heavy blur effects (`filter: blur`) are isolated using `contain: strict` to prevent costly full-page recalculations.
-- **Content Visibility**: Off-screen sections utilize `content-visibility: auto` to defer rendering and dramatically reduce initial load times.
-- **Optimized Assets**: Next.js image optimization and efficient code-splitting across routes.
+- **Adaptive resolution, constant look**: the 3D renderer only scales its resolution with the measured frame rate; post-processing never switches off, so the colours never shift.
+- **Lean 3D assets** (~7.5 MB, down from 17 MB): WebP textures sized to their on-screen size, Draco geometry, and meshes merged per material (the ISS goes from 131 draw calls to ~28).
+- **Frugal 2D**: SVG and CSS animation only, one Milky Way image (about 180 KB on phones, 790 KB on desktop), and a parallax loop that runs only while you scroll or move the pointer.
+- **No scroll-linked layout work** in the page itself; the backdrop carries all the motion.
 
 ## 📄 License
 
