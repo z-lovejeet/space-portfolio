@@ -3,6 +3,7 @@
 import { useRef, useMemo, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { globalState } from '@/lib/store';
 import { StarShaderMaterial } from './shaders/starShader';
 import { SPACE } from '@/theme/tokens';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
@@ -42,11 +43,11 @@ type LayerCfg = {
 };
 
 /**
- * Deep-space starfield in four layers:
- *   1. Tiny static stars  — dense, far, no twinkle, minimal parallax
- *   2. Medium stars       — subtle twinkle, mid distance
- *   3. Large near stars   — big, bright (bloom), strong mouse parallax
- *   4. Milky Way band     — dense tiny stars clustered along a tilted great circle
+ * Deep-space starfield in three layers at different depths (so the camera's moves
+ * show parallax); the Milky Way's own dense star clouds are drawn by <SkySphere />.
+ *   1. Tiny stars        — dense, far, minimal parallax
+ *   2. Medium stars      — subtle twinkle, mid distance
+ *   3. Large near stars  — big, bright (bloom), strong mouse parallax
  */
 export default function Starfield() {
   const prefersReducedMotion = useReducedMotion();
@@ -60,7 +61,6 @@ export default function Starfield() {
       { key: 'tiny',   count: Math.round(6000 * m), size: 16, rMin: 34, rMax: 78, twinkle: true, band: false, minScale: 0.15, maxScale: 0.7, drift: 0 },
       { key: 'medium', count: Math.round(2200 * m), size: 28, rMin: 20, rMax: 52, twinkle: true, band: false, minScale: 0.3, maxScale: 1.0, drift: 0.05 },
       { key: 'large',  count: Math.round(300 * m),  size: 64, rMin: 11, rMax: 22, twinkle: true,  band: false, minScale: 0.8, maxScale: 2.2, drift: 0.12 },
-      { key: 'milkyway', count: Math.round(2600 * m), size: 22, rMin: 30, rMax: 74, twinkle: true, band: true, minScale: 0.15, maxScale: 1.0, drift: 0 },
     ],
     [m]
   );
@@ -160,7 +160,13 @@ export default function Starfield() {
     };
   }, [layers]);
 
-  useFrame((state) => {
+  const brightness = useRef(1);
+
+  useFrame((state, delta) => {
+    // Follow the light story (eclipse reveals stars, a full moon washes them out)
+    brightness.current = THREE.MathUtils.damp(brightness.current, globalState.starBoost, 2.5, Math.min(delta, 0.05));
+    for (const { mat } of layers) mat.uniforms.uBrightness.value = brightness.current;
+
     if (prefersReducedMotion) return;
     parallaxTarget.current.set(state.pointer.x * 0.5, state.pointer.y * 0.5);
     for (const { mat } of layers) {

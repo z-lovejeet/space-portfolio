@@ -16,6 +16,8 @@ export const StarShaderMaterial = {
     uPixelRatio: { value: 1 },
     uParallax: { value: new THREE.Vector2(0, 0) },
     uDrift: { value: 0.18 },
+    // Set by the light story: dimmer beside a full moon, brighter in totality
+    uBrightness: { value: 1 },
   },
   vertexShader: /* glsl */ `
     uniform float uTime;
@@ -67,6 +69,7 @@ export const StarShaderMaterial = {
     }
   `,
   fragmentShader: /* glsl */ `
+    uniform float uBrightness;
     varying vec3  vColor;
     varying float vTwinkle;
     varying float vBrightnessScale;
@@ -84,7 +87,7 @@ export const StarShaderMaterial = {
       float intensity = core * 0.8 + pow(soft, 1.5) * 0.4;
 
       // Apply the brightness scale to dim artificially enlarged stars
-      float alpha = intensity * vTwinkle * vBrightnessScale;
+      float alpha = intensity * vTwinkle * vBrightnessScale * uBrightness;
 
       // Brighter stars read whiter/hotter at the core (more contrast in temperature)
       // Modulate this by brightness scale so faint distant stars keep their original color
