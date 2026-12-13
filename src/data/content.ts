@@ -1,6 +1,6 @@
 /**
  * SINGLE SOURCE OF TRUTH for all portfolio content.
- * Edit text here — components read from these exports. Mirrors IMPLEMENTATION_PLAN.md §6.
+ * Edit text here — components read from these exports.
  */
 
 export const site = {
@@ -11,7 +11,9 @@ export const site = {
   metaDescription:
     'Lovejeet Singh — AI Engineer, Java Developer and Full Stack Developer building AI agents, agentic systems and intelligent, scalable applications.',
   bootLine: 'SYSTEM_BOOT // INTELLIGENCE_ATELIER_ONLINE',
-  resumeUrl: '/cv/Lovejeet-CV.pdf',
+  // Résumé link, hidden for now (the PDF carries a phone number). To bring it back,
+  // put the file at public/cv/Lovejeet-CV.pdf and set this to '/cv/Lovejeet-CV.pdf'.
+  resumeUrl: null as string | null,
 };
 
 export const social = {
@@ -28,7 +30,7 @@ export const about = {
   paragraphs: [
     "I'm an aspiring AI Engineer and Java Developer who enjoys transforming ideas into real products.",
     'My expertise spans AI, Machine Learning, Agentic AI systems, Java development, Python, FastAPI, React, Next.js, and modern web technologies.',
-    'I love building applications that automate workflows, improve productivity, and solve practical problems. Alongside development, I actively compete in premier hackathons — recently recognized as the Grand Prize Winner at the IncludAI Hackathon (in partnership with Stanford NNEA) for EmoLens, and selected to present at the 2026 Stanford Neurodiversity Summit (Stanford SNP Summit, California, US).',
+    'I love building applications that automate workflows, improve productivity, and solve practical problems. Alongside development, I actively compete in premier hackathons — recently recognized as the Grand Prize Winner at the IncludAI Hackathon (in partnership with Stanford NNEA) for EmoLens, which was then selected for the 2026 Stanford Neurodiversity Summit (Stanford SNP Summit, California, US).',
     'My long-term goal is to become an AI Engineer working on cutting-edge intelligent systems while contributing to impactful products used by millions.',
   ],
   specs: [
@@ -67,7 +69,7 @@ export const educationTimeline = [
   {
     period: 'Phase 05',
     title: 'Hackathons & Rapid Prototyping',
-    description: 'Testing skills under extreme pressure. Architecting full-stack applications and agentic systems in sprint deadlines — securing Grand Prize Winner at the Stanford NNEA IncludAI Hackathon, winning Geekverse, and preparing to present EmoLens at Stanford University.',
+    description: 'Testing skills under extreme pressure. Architecting full-stack applications and agentic systems in sprint deadlines — securing Grand Prize Winner at the Stanford NNEA IncludAI Hackathon and winning Geekverse.',
   },
   {
     period: 'Phase 06',
@@ -189,7 +191,7 @@ export const projects: Project[] = [
     ],
     highlights: [
       '🏆 Grand Prize Winner ($1,000 cash prize, 1st place overall) at IncludAI Hackathon (IncludEDU × Stanford NNEA).',
-      '🇺🇸 Selected to be showcased and presented live at the 2026 Stanford Neurodiversity Summit (Stanford SNP Summit, California, USA).',
+      '🇺🇸 Selected for the 2026 Stanford Neurodiversity Summit (Stanford SNP Summit, California, USA).',
       'Engineered with a 4-layer fallback architecture (Gemini → Groq → static JSON matrix → 2D SVG) for 100% sensory-safe reliability.',
     ],
     links: [
@@ -366,7 +368,7 @@ export const hackathons: Hackathon[] = [
       'Architected a 4-layer resilience fallback (Gemini → Groq fallback → static JSON matrix → 2D SVG).',
       'Implemented automated crisis detection guardrails routing directly to the 988 Lifeline.'
     ],
-    outcome: 'Won Grand Prize ($1,000, 1st place overall). Selected to present live at the 2026 Stanford Neurodiversity Summit in California.',
+    outcome: 'Won Grand Prize ($1,000, 1st place overall). EmoLens was then selected for the 2026 Stanford Neurodiversity Summit in California.',
     lessons: 'Designing for neurodivergent accessibility requires strict sensory predictability: zero ambiguous emojis, calm lighting, and sub-5s dual-model failover.'
   },
   {
@@ -451,10 +453,10 @@ export const honors: Honor[] = [
   {
     title: 'Stanford Neurodiversity Summit 2026',
     event: 'Stanford University (California, USA)',
-    award: 'Invited Project Presenter & Speaker',
+    award: 'Selected Project (EmoLens)',
     date: 'Sept 2026',
-    badge: 'Global Stage',
-    description: 'Selected to present and showcase EmoLens live at the prestigious 2026 Stanford Neurodiversity Summit (Stanford SNP Summit), presenting body-to-emotion AI translation to clinicians, researchers, and global advocates.',
+    badge: 'Selected',
+    description: 'EmoLens, a body-to-emotion AI translation engine for neurodivergent youth, was selected for the 2026 Stanford Neurodiversity Summit (Stanford SNP Summit), a gathering of clinicians, researchers, and global advocates.',
     link: 'https://med.stanford.edu/neurodiversity.html',
   },
   {
@@ -492,7 +494,7 @@ export const navLinks = [
   { id: 'skills', label: 'Skills' },
   { id: 'education', label: 'Education' },
   { id: 'hackathons', label: 'Hackathons' },
-  { id: 'profile', label: 'Profile' },
+  { id: 'profile', label: 'Honors' },
   { id: 'contact', label: 'Contact' }
 ];
 
