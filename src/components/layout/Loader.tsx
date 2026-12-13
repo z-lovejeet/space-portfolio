@@ -2,51 +2,39 @@
 
 import { useEffect, useState } from 'react';
 import { useProgress } from '@react-three/drei';
-import { motion, AnimatePresence } from 'framer-motion';
-
-const bootMessages = [
-  'Initializing WebGL context',
-  'Streaming lunar surface geometry',
-  'Compiling celestial shaders',
-  'Calibrating camera rig',
-  'Mapping Earth terminator',
-  'Deploying orbital craft',
-  'Entering orbit',
-];
+import { AnimatePresence, motion } from 'framer-motion';
+import { markSceneReady } from '@/lib/intro';
 
 /**
- * WebGL Loader — ONLY mounted inside Cosmic 3D mode so the default 2D mode
- * stays zero-GPU, avoids pulling Drei into the base chunk, and renders instantly.
+ * 3D-mode loader (only mounted in 3D, so 2D never pulls in drei). It veils only the
+ * scene, behind the page: the copy is readable from the first frame while a quiet
+ * progress line shows the scene loading, then the veil lifts onto the opening shot.
  */
 export default function Loader() {
   const { progress, active } = useProgress();
   const [loading, setLoading] = useState(true);
-  const [messageIndex, setMessageIndex] = useState(0);
 
   useEffect(() => {
-    const index = Math.min(
-      Math.floor((progress / 100) * bootMessages.length),
-      bootMessages.length - 1
-    );
-    setMessageIndex(index);
-
     if (progress >= 100 || (!active && progress > 0)) {
-      const t = setTimeout(() => {
-        setLoading(false);
-      }, 650);
+      const t = setTimeout(() => setLoading(false), 120);
       return () => clearTimeout(t);
     }
   }, [progress, active]);
 
-  // Safety fallback when GLTF assets are already browser-cached (progress stays 0)
+  // Assets already cached: progress never moves, so don't wait on it
   useEffect(() => {
     const t = setTimeout(() => {
-      if (progress === 0 && !active) {
-        setLoading(false);
-      }
+      if (progress === 0 && !active) setLoading(false);
     }, 900);
     return () => clearTimeout(t);
   }, [progress, active]);
+
+  // The opening waits for this curtain to lift
+  useEffect(() => {
+    if (!loading) markSceneReady();
+  }, [loading]);
+
+  const pct = Math.round(progress);
 
   return (
     <AnimatePresence>
@@ -54,26 +42,22 @@ export default function Loader() {
         <motion.div
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#05060a] pointer-events-none"
+          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+          className="pointer-events-none fixed inset-0 z-[2] flex items-end justify-center bg-void pb-10"
+          role="status"
+          aria-live="polite"
         >
-          <div className="flex flex-col items-center justify-center space-y-6">
-            <motion.div
-              animate={{ opacity: [0.6, 1, 0.6] }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              className="font-mono text-xs tracking-[0.25em] text-rim-hi/80 uppercase"
-            >
-              {bootMessages[messageIndex]}
-            </motion.div>
-
-            <div className="w-64 h-[1px] bg-white/10 relative overflow-hidden">
+          <div className="w-40 text-center">
+            <p className="text-small text-regolith">Loading the 3D scene</p>
+            <div className="mt-4 h-px w-full bg-line">
               <motion.div
-                className="absolute left-0 top-0 bottom-0 bg-rim shadow-[0_0_12px_rgba(139,111,224,0.6)]"
+                className="h-px bg-lunar"
                 initial={{ width: '0%' }}
-                animate={{ width: `${progress > 0 ? progress : 100}%` }}
+                animate={{ width: `${pct}%` }}
                 transition={{ ease: 'easeOut', duration: 0.3 }}
               />
             </div>
+            <p className="mt-3 text-meta text-dust">{pct}%</p>
           </div>
         </motion.div>
       )}
