@@ -2,152 +2,167 @@
 @tailwind components;
 @tailwind utilities;
 
-:root,
-[data-theme="cosmic"],
-[data-theme="professional"] {
-  --bg-0: #05060a;
-  --bg-1: #0a0e1a;
-  --accent: #8b6fe0;
-  --color-void: 5 6 10;
-  --color-void-0: 5 6 10;
-  --color-void-1: 10 14 26;
-  --color-void-2: 16 24 46;
-  --color-text: 238 242 251;
-  --color-text-dim: 154 166 189;
-  --color-rim: 139 111 224;
-  --color-rim-hi: 183 155 255;
-  --color-moon: 216 220 227;
-  --color-moon-lo: 107 114 128;
+:root {
+  --void: #000000;
+  --lunar: #ece9e3;
+  --regolith: #b4afa6;
+  --dust: #8c8880;
+  --accent: #b7a2ff;
 }
 
 * { box-sizing: border-box; }
 
-/* NOTE: smooth scroll removed — it conflicts with GSAP ScrollTrigger
-   calculations and causes jank. ScrollTrigger manages its own interpolation. */
-html { scroll-behavior: auto; }
-
-body {
-  background: var(--bg-0);
-  color: rgb(var(--color-text));
-  font-family: var(--font-inter), system-ui, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  overflow-x: clip;
-  transition: background-color 0.4s ease, color 0.4s ease;
+/* GSAP-free smooth anchor jumps; JS scrolls use scrollIntoView with the same feel. */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem; /* keep anchored headings clear of the fixed navbar */
 }
 
+body {
+  background: var(--void);
+  color: var(--lunar);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'kern', 'liga', 'calt';
+  overflow-x: clip;
+}
+
+/* One visible, consistent keyboard focus ring everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection { background: rgba(183, 162, 255, 0.38); color: #fff; }
+
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   *, *::before, *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
   }
 }
 
 @layer components {
-  .glass {
-    background: linear-gradient(135deg, rgba(234,242,255,0.06), rgba(234,242,255,0.015));
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgba(139,111,224, 0.16);
-    box-shadow:
-      inset 0 1px 0 rgba(255,255,255,0.06),
-      inset calc(var(--mouse-x, 0) * 15px) calc(var(--mouse-y, 0) * 15px) 30px rgba(139, 111, 224, 0.08),
-      0 8px 40px rgba(0,0,0,0.5);
-    will-change: transform;
-    contain: layout style;
+  /* Page container shared by every section */
+  .page-x {
+    @apply mx-auto w-full max-w-page px-6 md:px-12;
   }
-  .glass-hover {
-    transition: border-color .4s ease, transform .4s ease, box-shadow .4s ease;
+
+  /* Long-form reading text */
+  .prose-lunar {
+    @apply text-read text-regolith;
+    max-width: 62ch;
   }
-  .glass-hover:hover {
-    border-color: rgba(183,155,255, 0.5);
-    transform: translateY(-4px);
-    box-shadow:
-      inset calc(var(--mouse-x, 0) * 20px) calc(var(--mouse-y, 0) * 20px) 40px rgba(139, 111, 224, 0.14),
-      0 16px 50px rgba(0,0,0,0.55),
-      0 0 30px rgba(183,155,255,0.14);
+
+  /* Underlined text link that brightens on hover */
+  .link {
+    @apply text-lunar underline decoration-line underline-offset-[6px] transition-colors duration-300;
   }
-  .text-gradient {
-    background: linear-gradient(calc(110deg + (var(--mouse-x, 0) * 15deg)), #ffffff 0%, #d8dce3 28%, #b79bff 70%, #eaf2ff 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: gradient-shift 8s ease infinite;
-  }
-  @keyframes gradient-shift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-  }
-  .hairline { border-color: rgba(139,111,224, 0.18); }
+  .link:hover { @apply decoration-accent text-white; }
+
+  /* Hairline-ruled list rows */
+  .rule-t { border-top: 1px solid theme('colors.line'); }
+  .rule-b { border-bottom: 1px solid theme('colors.line'); }
 }
 
 @layer utilities {
-  .noise::after {
+  /* Very fine film grain over the whole page (fixed, non-interactive, one layer) */
+  .grain::after {
     content: '';
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 1;
-    opacity: 0.035;
+    opacity: 0.03;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    will-change: auto;
-  }
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-  /* GPU-promoted float animations — will-change tells the compositor
-     to keep these on their own layer, avoiding main-thread repaints */
-  .animate-float-up {
-    animation: float-up 7s ease-in-out infinite;
-    will-change: transform;
-    contain: layout style;
-  }
-  .animate-float-down {
-    animation: float-down 7s ease-in-out infinite;
-    will-change: transform;
-    contain: layout style;
   }
 
-  /* Nebula glow orbs — isolate their enormous blur paint area */
-  .nebula-orb {
-    will-change: transform;
-    contain: strict;
-    transform: translateZ(0); /* force compositor layer */
+  /* Opening choreography (CSS, so it runs before hydration). Delay via --d. */
+  .enter {
+    animation: enter-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes enter-up {
+    from { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(8px); }
+    to { opacity: 1; transform: none; filter: blur(0); }
+  }
+  .enter-down {
+    animation: enter-down 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes enter-down {
+    from { opacity: 0; transform: translate3d(0, -16px, 0); }
+    to { opacity: 1; transform: none; }
+  }
+  /* The name settles out of a soft focus while the light sweeps across it */
+  .title-settle {
+    animation: title-settle 1.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+    transform-origin: 0% 100%;
+  }
+  @keyframes title-settle {
+    from { transform: translate3d(0, 0.05em, 0) scale(1.04); filter: blur(12px); }
+    to { transform: none; filter: blur(0); }
   }
 
-  /* Sections skip rendering when far off-screen */
-  .perf-section {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 100vh;
+  @keyframes cue {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(300%); }
+  }
+
+  /* Light sweep across a button on hover */
+  .sheen { position: relative; overflow: hidden; isolation: isolate; }
+  .sheen::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%);
+    transform: translateX(-120%);
+    transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .sheen:hover::after { transform: translateX(120%); }
+
+  /* The hero name is "sunlit": a terminator sweeps across the letters once on load */
+  .sunlit {
+    background-image: linear-gradient(
+      100deg,
+      #6f6b65 0%,
+      #6f6b65 38%,
+      #fff7e8 48%,
+      #ece9e3 56%,
+      #ece9e3 100%
+    );
+    background-size: 260% 100%;
+    background-position: 100% 0; /* final state: fully lit */
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    /* Light enters from the right — the same side the hero crescent is lit from */
+    animation: sunrise 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+  }
+  @keyframes sunrise {
+    from { background-position: 0% 0; }
+    to { background-position: 100% 0; }
   }
 }
 
-@keyframes float-up {
-  0%, 100% { transform: translateY(0) translateZ(0); }
-  50% { transform: translateY(-15px) translateZ(0); }
-}
-@keyframes float-down {
-  0%, 100% { transform: translateY(0) translateZ(0); }
-  50% { transform: translateY(15px) translateZ(0); }
-}
-
-/* Zero-g floats pause under reduced-motion (accessibility) */
-@media (prefers-reduced-motion: reduce) {
-  .animate-float-up, .animate-float-down { animation: none !important; }
-}
-
-::selection { background: rgba(139,111,224,0.40); color: #fff; }
+/* Lenis smooth scrolling */
+html.lenis, html.lenis body { height: auto; }
+.lenis-smooth { scroll-behavior: auto !important; }
+.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis-stopped { overflow: hidden; }
 
 ::-webkit-scrollbar { width: 10px; }
-::-webkit-scrollbar-track { background: #05060a; }
-::-webkit-scrollbar-thumb { background: #10182e; border-radius: 8px; }
-::-webkit-scrollbar-thumb:hover { background: #8b6fe0; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #26241f; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #4a4740; }
 
-/* Custom 3D orbital cursor active on desktop fine-pointer devices only */
+/* The orbital cursor replaces the system pointer on desktop (fine pointers only) */
 @media (hover: hover) and (pointer: fine) {
   html.cosmic-cursor-active,
   html.cosmic-cursor-active * {
@@ -161,3 +176,106 @@ body {
   }
 }
 
+/* Zero gravity: blocks drift up and down on their own phase, like the floating
+   cards of the earlier site. The individual `translate` property composes with
+   any transform-based entrance or parallax on the same element. */
+@keyframes float-y {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 var(--float-amp, -12px); }
+}
+.float-y {
+  animation: float-y var(--float-dur, 7s) ease-in-out var(--float-delay, 0s) infinite;
+  will-change: translate;
+}
+/* Headings: a slow, shallow drift */
+.float-soft { --float-amp: -6px; --float-dur: 9s; }
+/* List items: alternating direction, staggered phase */
+.float-item { --float-amp: -7px; --float-dur: 7.4s; }
+.float-item:nth-child(2n) { --float-amp: 7px; --float-delay: -1.9s; --float-dur: 8.1s; }
+.float-item:nth-child(3n) { --float-delay: -3.7s; --float-dur: 6.9s; }
+.float-item:nth-child(5n) { --float-delay: -5.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .float-y { animation: none; }
+}
+
+/* ---------- 2D sky (components/backdrop/SpaceBackdrop2D) ---------- */
+.sky-band {
+  position: absolute;
+  aspect-ratio: 2167 / 1067;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  -webkit-mask-image: radial-gradient(closest-side, #000 50%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 50%, transparent 100%);
+  animation: sky-band-drift 140s ease-in-out infinite alternate;
+}
+.sky-band-d {
+  left: 71%;
+  top: 46%;
+  width: max(1500px, 108vw);
+  background-image: url('/textures/sky/band-desktop.webp');
+  --rot: -58deg;
+}
+.sky-band-m {
+  left: 56%;
+  top: 31%;
+  width: 270vw;
+  background-image: url('/textures/sky/band-mobile.webp');
+  --rot: -32deg;
+  opacity: 0.72;
+}
+@keyframes sky-band-drift {
+  from { transform: translate(-50%, -50%) rotate(var(--rot)) scale(1); }
+  to { transform: translate(-50%, -50%) rotate(calc(var(--rot) + 3deg)) scale(1.04); }
+}
+.sky-drift { animation: sky-drift 70s ease-in-out infinite alternate; }
+@keyframes sky-drift { to { transform: translate(-14px, 9px); } }
+.sky-twinkle { animation: sky-twinkle var(--d) ease-in-out var(--dl) infinite; }
+@keyframes sky-twinkle {
+  0%, 100% { opacity: var(--o); }
+  50% { opacity: calc(var(--o) * 0.32); }
+}
+.sky-bob { animation: sky-bob var(--bd) ease-in-out var(--bdl) infinite; }
+@keyframes sky-bob {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(3px, -8px); }
+}
+.sky-tumble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sky-tumble var(--td) linear infinite;
+  animation-direction: var(--tdir);
+}
+@keyframes sky-tumble { to { transform: rotate(360deg); } }
+.sky-cross { animation: sky-cross var(--cd) linear infinite; }
+@keyframes sky-cross {
+  from { transform: translateX(-80px); }
+  to { transform: translateX(var(--cw)); }
+}
+.sky-blink { animation: sky-blink 1.6s steps(1) infinite; }
+@keyframes sky-blink {
+  0%, 70% { opacity: 0.15; }
+  71%, 80% { opacity: 1; }
+  81%, 100% { opacity: 0.15; }
+}
+.sky-meteor { opacity: 0; animation: sky-meteor var(--mp) linear var(--mdl) infinite; }
+@keyframes sky-meteor {
+  0% { transform: translateX(0); opacity: 0; }
+  1% { opacity: 1; }
+  6% { opacity: 0.85; }
+  8% { transform: translateX(calc(-1 * var(--mt))); opacity: 0; }
+  100% { transform: translateX(calc(-1 * var(--mt))); opacity: 0; }
+}
+.sky-meteor-once { animation: sky-meteor-once 1.1s cubic-bezier(0.3, 0.6, 0.5, 1) forwards; }
+@keyframes sky-meteor-once {
+  0% { transform: translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateX(calc(-1 * var(--mt))); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky-2d * { animation: none !important; }
+  .sky-meteor { display: none; }
+}
+
+/* Scroll-linked animations measure against the page: give it a positioned root */
+html { position: relative; }
