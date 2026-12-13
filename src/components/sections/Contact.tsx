@@ -1,343 +1,232 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { social, site } from '@/data/content';
-import { useRef, useState, useEffect } from 'react';
-import { Github, Linkedin, Instagram, Mail, Send } from 'lucide-react';
-import MagneticButton from '@/components/ui/MagneticButton';
-import Reveal from '@/components/ui/Reveal';
-import SectionEyebrow from '@/components/ui/SectionEyebrow';
-import DiscordIcon from '@/components/ui/DiscordIcon';
-import { gsap } from '@/lib/gsap-config';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { careerObjective, site, social } from '@/data/content';
+import { Section, SectionHeading } from '@/components/ui/Section';
+import { Button } from '@/components/ui/Button';
+import { Reveal, Stagger, StaggerItem } from '@/components/ui/Motion';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+type FieldName = 'name' | 'email' | 'message';
+type FormState = Record<FieldName, string>;
+const EMPTY: FormState = { name: '', email: '', message: '' };
+
+const LINKS = [
+  { href: social.github, label: 'GitHub' },
+  { href: social.linkedin, label: 'LinkedIn' },
+  { href: social.instagram, label: 'Instagram' },
+  { href: social.discord, label: 'Discord' },
+  ...(site.resumeUrl ? [{ href: site.resumeUrl, label: 'Résumé (PDF)' }] : []),
+];
+
+const fieldClass = (invalid: boolean) =>
+  `mt-2 w-full rounded-lg border bg-black/60 px-4 py-3 text-body text-lunar backdrop-blur-sm transition-colors placeholder:text-dust focus:outline-none focus-visible:outline-none ${
+    invalid ? 'border-red-400/70 focus:border-red-300' : 'border-line focus:border-accent'
+  } disabled:opacity-50`;
+
+function FieldError({ id, message }: { id: string; message: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} className="mt-2 text-meta text-red-300">
+      {message}
+    </p>
+  );
+}
+
 export default function Contact() {
-  const [formState, setFormState] = useState({ name: '', email: '', message: '' });
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [form, setForm] = useState<FormState>(EMPTY);
+  const [errors, setErrors] = useState<FormState>(EMPTY);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
   const [serverError, setServerError] = useState('');
-  const [errors, setErrors] = useState({ name: '', email: '', message: '' });
-  const sectionRef = useRef<HTMLElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const resetTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const prefersReducedMotion = useReducedMotion();
+  // Bot traps: a field people never see, and when the form first appeared
+  const [honeypot, setHoneypot] = useState('');
+  const startedAt = useRef(0);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    startedAt.current = Date.now();
     return () => {
-      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
+      if (resetTimer.current) clearTimeout(resetTimer.current);
     };
   }, []);
 
-  useEffect(() => {
-    if (prefersReducedMotion || !formRef.current) return;
-
-    const fields = formRef.current.querySelectorAll('[data-form-field]');
-    if (!fields.length) return;
-
-    const ctx = gsap.context(() => {
-      gsap.set(fields, { opacity: 0, y: 25 });
-      gsap.to(fields, {
-        opacity: 1,
-        y: 0,
-        duration: 0.7,
-        ease: 'power4.out',
-        stagger: 0.12,
-        scrollTrigger: {
-          trigger: formRef.current,
-          start: 'top 82%',
-          toggleActions: 'play none none none',
-        },
-      });
-    }, formRef);
-
-    return () => ctx.revert();
-  }, [prefersReducedMotion]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    let hasError = false;
-    const newErrors = { name: '', email: '', message: '' };
-
-    if (!formState.name.trim()) {
-      newErrors.name = 'Required';
-      hasError = true;
-    }
-    if (!EMAIL_RE.test(formState.email.trim())) {
-      newErrors.email = 'Valid email required';
-      hasError = true;
-    }
-    if (!formState.message.trim()) {
-      newErrors.message = 'Required';
-      hasError = true;
-    }
-
-    if (hasError) {
-      setErrors(newErrors);
-      return;
-    }
-
-    setErrors({ name: '', email: '', message: '' });
-    setServerError('');
-    setStatus('submitting');
-
-    try {
-      const response = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formState),
-      });
-
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(typeof payload?.error === 'string' ? payload.error : 'Failed to send message.');
-      }
-
-      setStatus('success');
-      setFormState({ name: '', email: '', message: '' });
-      if (resetTimerRef.current) clearTimeout(resetTimerRef.current);
-      resetTimerRef.current = setTimeout(() => setStatus('idle'), 5000);
-    } catch (error) {
-      setServerError(error instanceof Error ? error.message : 'Failed to send message. Please try again.');
-      setStatus('error');
-    }
-  };
-
-  const resetErrorIfAny = () => {
+  const update = (field: FieldName) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const value = e.target.value;
     if (status === 'error') {
       setStatus('idle');
       setServerError('');
     }
+    setForm((f) => ({ ...f, [field]: value }));
+    if (errors[field]) setErrors((er) => ({ ...er, [field]: '' }));
   };
 
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const next: FormState = {
+      name: form.name.trim() ? '' : 'Enter your name.',
+      email: EMAIL_RE.test(form.email.trim()) ? '' : 'Enter an email address I can reply to.',
+      message: form.message.trim() ? '' : 'Write a message.',
+    };
+    if (next.name || next.email || next.message) {
+      setErrors(next);
+      const first = (['name', 'email', 'message'] as FieldName[]).find((f) => next[f]);
+      if (first) document.getElementById(`contact-${first}`)?.focus();
+      return;
+    }
+
+    setErrors(EMPTY);
+    setServerError('');
+    setStatus('sending');
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, company: honeypot, elapsedMs: Date.now() - startedAt.current }),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(typeof payload?.error === 'string' ? payload.error : 'The message could not be sent.');
+      setStatus('sent');
+      setForm(EMPTY);
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+      resetTimer.current = setTimeout(() => setStatus('idle'), 6000);
+    } catch (err) {
+      setServerError(err instanceof Error ? err.message : 'The message could not be sent.');
+      setStatus('error');
+    }
+  };
+
+  const busy = status === 'sending';
+
   return (
-    <section
-      ref={sectionRef}
-      id="contact"
-      className="perf-section relative w-full min-h-screen py-32 overflow-hidden flex items-center justify-center"
-    >
-      <div className="max-w-7xl mx-auto px-6 w-full relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-          {/* Left Side: Header & Info */}
-          <Reveal delay={0.2} className="flex flex-col items-start text-left">
-            <SectionEyebrow index="007" label="Uplink" align="left" />
-            <h2 className="font-serif text-4xl md:text-5xl text-text font-light tracking-wide mb-8">
-              Let&apos;s <br />
-              <span className="text-text/50 italic">Connect</span>
-            </h2>
+    <Section id="contact" labelledBy="contact-heading" className="min-h-[100svh]">
+      <div className="max-w-[36rem]">
+        <SectionHeading id="contact-heading">Get in touch</SectionHeading>
+        <Reveal as="p" className="prose-lunar mt-6" delay={0.2}>
+          {careerObjective}
+        </Reveal>
 
-            <p className="font-inter text-text/65 text-base md:text-lg mb-12 max-w-md leading-relaxed">
-              Whether it&apos;s a deep technical challenge or a new venture, I&apos;m always open to a conversation. Let&apos;s build something remarkable.
-            </p>
+        <Reveal delay={0.35} className="mt-8">
+          <a
+            href={`mailto:${social.email}`}
+            className="group relative inline-block break-all font-display text-[clamp(1.4rem,2.6vw,2rem)] font-light text-lunar"
+          >
+            {social.email}
+            {/* underline that draws itself on hover */}
+            <span aria-hidden="true" className="absolute -bottom-1 left-0 h-px w-full bg-line" />
+            <span
+              aria-hidden="true"
+              className="absolute -bottom-1 left-0 h-px w-full origin-left scale-x-0 bg-lunar transition-transform duration-700 ease-orbit group-hover:scale-x-100"
+            />
+          </a>
+        </Reveal>
 
-            <div className="flex flex-col space-y-10 mt-4 w-full">
-              <div className="flex items-center space-x-4">
-                <a
-                  href={`mailto:${social.email}`}
-                  aria-label="Send email"
-                  className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-                >
-                  <Mail className="w-4 h-4 text-text/65 group-hover:text-rim transition-colors" />
-                </a>
-                <a
-                  href={social.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="GitHub profile"
-                  className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-                >
-                  <Github className="w-4 h-4 text-text/65 group-hover:text-rim transition-colors" />
-                </a>
-                <a
-                  href={social.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="LinkedIn profile"
-                  className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-                >
-                  <Linkedin className="w-4 h-4 text-text/65 group-hover:text-rim transition-colors" />
-                </a>
-                <a
-                  href={social.instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram profile"
-                  className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-                >
-                  <Instagram className="w-4 h-4 text-text/65 group-hover:text-rim transition-colors" />
-                </a>
-                <a
-                  href={social.discord}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Discord profile"
-                  className="group w-10 h-10 rounded-full border border-text/20 flex items-center justify-center hover:border-rim hover:bg-rim/10 hover:scale-110 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-                >
-                  <DiscordIcon className="w-4 h-4 text-text/65 group-hover:text-rim transition-colors" />
-                </a>
-              </div>
+        <Stagger as="ul" className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-small" stagger={0.06}>
+          {LINKS.map((l) => (
+            <StaggerItem as="li" key={l.label}>
+              <a href={l.href} target="_blank" rel="noopener noreferrer" className="link inline-flex items-center gap-1">
+                {l.label}
+                <ArrowUpRight aria-hidden="true" className="h-3.5 w-3.5" />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </StaggerItem>
+          ))}
+        </Stagger>
 
-              <div className="pt-8 w-full border-t border-text/10 flex items-center justify-start">
-                <a
-                  href={site.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="relative z-20 inline-flex items-center justify-center font-mono text-xs tracking-[0.2em] uppercase text-text/70 hover:text-rim transition-all duration-300 py-3 px-6 border border-white/10 hover:border-rim/35 hover:bg-rim/5 rounded-lg cursor-pointer"
-                >
-                  [ View Resume ]
-                </a>
-              </div>
+        <Reveal delay={0.1} className="float-y">
+        <form onSubmit={handleSubmit} noValidate aria-label="Contact form" className="relative mt-14 space-y-6">
+          {/* Honeypot: invisible to people and assistive tech; bots fill it in */}
+          <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+            <label htmlFor="contact-company">Company</label>
+            <input
+              id="contact-company"
+              name="company"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+            />
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div>
+              <label htmlFor="contact-name" className="text-small text-regolith">
+                Name
+              </label>
+              <input
+                id="contact-name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                required
+                disabled={busy}
+                value={form.name}
+                onChange={update('name')}
+                aria-invalid={errors.name ? true : undefined}
+                aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                className={fieldClass(!!errors.name)}
+              />
+              <FieldError id="contact-name-error" message={errors.name} />
             </div>
-          </Reveal>
+            <div>
+              <label htmlFor="contact-email" className="text-small text-regolith">
+                Email
+              </label>
+              <input
+                id="contact-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                disabled={busy}
+                value={form.email}
+                onChange={update('email')}
+                aria-invalid={errors.email ? true : undefined}
+                aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                className={fieldClass(!!errors.email)}
+              />
+              <FieldError id="contact-email-error" message={errors.email} />
+            </div>
+          </div>
 
-          {/* Right Side: Contact Form */}
-          <Reveal delay={0.4} className="w-full flex flex-col">
-            <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col space-y-6 w-full">
-              {/* Name Field */}
-              <div className="relative group" data-form-field>
-                <input
-                  type="text"
-                  id="name"
-                  disabled={status === 'submitting'}
-                  value={formState.name}
-                  onChange={(e) => {
-                    resetErrorIfAny();
-                    setFormState({ ...formState, name: e.target.value });
-                    if (errors.name) setErrors({ ...errors, name: '' });
-                  }}
-                  className={`w-full bg-white/5 border ${
-                    errors.name ? 'border-red-500/50 focus:border-red-500' : 'border-white/15 focus:border-rim'
-                  } rounded-2xl px-6 pt-8 pb-4 font-inter text-text focus:outline-none focus:bg-white/10 transition-all peer placeholder-transparent disabled:opacity-50`}
-                  placeholder=" "
-                />
-                <label
-                  htmlFor="name"
-                  className={`absolute left-6 top-6 font-mono text-xs tracking-widest uppercase transition-all duration-300 peer-focus:top-3 peer-focus:text-[10px] peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:text-[10px] pointer-events-none ${
-                    errors.name
-                      ? 'text-red-400 peer-focus:text-red-400'
-                      : 'text-text/55 peer-focus:text-rim-hi peer-[:not(:placeholder-shown)]:text-text/55'
-                  }`}
-                >
-                  Your Name
-                </label>
-                {errors.name && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 backdrop-blur-md bg-red-500/10 border border-red-500/20 text-red-400 text-[9px] uppercase tracking-widest px-3 py-1.5 rounded-full shadow-lg pointer-events-none"
-                  >
-                    {errors.name}
-                  </motion.div>
-                )}
-              </div>
+          <div>
+            <label htmlFor="contact-message" className="text-small text-regolith">
+              Message
+            </label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows={5}
+              required
+              disabled={busy}
+              value={form.message}
+              onChange={update('message')}
+              aria-invalid={errors.message ? true : undefined}
+              aria-describedby={errors.message ? 'contact-message-error' : undefined}
+              className={`${fieldClass(!!errors.message)} min-h-[9rem] resize-y`}
+            />
+            <FieldError id="contact-message-error" message={errors.message} />
+          </div>
 
-              {/* Email Field */}
-              <div className="relative group" data-form-field>
-                <input
-                  type="email"
-                  id="email"
-                  disabled={status === 'submitting'}
-                  value={formState.email}
-                  onChange={(e) => {
-                    resetErrorIfAny();
-                    setFormState({ ...formState, email: e.target.value });
-                    if (errors.email) setErrors({ ...errors, email: '' });
-                  }}
-                  className={`w-full bg-white/5 border ${
-                    errors.email ? 'border-red-500/50 focus:border-red-500' : 'border-white/15 focus:border-rim'
-                  } rounded-2xl px-6 pt-8 pb-4 font-inter text-text focus:outline-none focus:bg-white/10 transition-all peer placeholder-transparent disabled:opacity-50`}
-                  placeholder=" "
-                />
-                <label
-                  htmlFor="email"
-                  className={`absolute left-6 top-6 font-mono text-xs tracking-widest uppercase transition-all duration-300 peer-focus:top-3 peer-focus:text-[10px] peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:text-[10px] pointer-events-none ${
-                    errors.email
-                      ? 'text-red-400 peer-focus:text-red-400'
-                      : 'text-text/55 peer-focus:text-rim-hi peer-[:not(:placeholder-shown)]:text-text/55'
-                  }`}
-                >
-                  Your Email
-                </label>
-                {errors.email && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 backdrop-blur-md bg-red-500/10 border border-red-500/20 text-red-400 text-[9px] uppercase tracking-widest px-3 py-1.5 rounded-full shadow-lg pointer-events-none"
-                  >
-                    {errors.email}
-                  </motion.div>
-                )}
-              </div>
+          {status === 'error' && (
+            <p role="alert" className="text-small text-red-300">
+              {serverError || 'The message could not be sent.'} You can also email me directly at {social.email}.
+            </p>
+          )}
 
-              {/* Message Field */}
-              <div className="relative group flex flex-col" data-form-field>
-                <textarea
-                  id="message"
-                  disabled={status === 'submitting'}
-                  value={formState.message}
-                  onChange={(e) => {
-                    resetErrorIfAny();
-                    setFormState({ ...formState, message: e.target.value });
-                    if (errors.message) setErrors({ ...errors, message: '' });
-                    e.target.style.height = 'auto';
-                    e.target.style.height = `${e.target.scrollHeight}px`;
-                  }}
-                  className={`w-full bg-white/5 border ${
-                    errors.message ? 'border-red-500/50 focus:border-red-500' : 'border-white/15 focus:border-rim'
-                  } rounded-2xl px-6 pt-8 pb-4 font-inter text-text focus:outline-none focus:bg-white/10 transition-all peer placeholder-transparent resize-none min-h-[140px] overflow-hidden disabled:opacity-50`}
-                  placeholder=" "
-                />
-                <label
-                  htmlFor="message"
-                  className={`absolute left-6 top-6 font-mono text-xs tracking-widest uppercase transition-all duration-300 peer-focus:top-3 peer-focus:text-[10px] peer-[:not(:placeholder-shown)]:top-3 peer-[:not(:placeholder-shown)]:text-[10px] pointer-events-none ${
-                    errors.message
-                      ? 'text-red-400 peer-focus:text-red-400'
-                      : 'text-text/55 peer-focus:text-rim-hi peer-[:not(:placeholder-shown)]:text-text/55'
-                  }`}
-                >
-                  Your Message
-                </label>
-                {errors.message && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="absolute right-4 top-6 backdrop-blur-md bg-red-500/10 border border-red-500/20 text-red-400 text-[9px] uppercase tracking-widest px-3 py-1.5 rounded-full shadow-lg pointer-events-none"
-                  >
-                    {errors.message}
-                  </motion.div>
-                )}
-              </div>
-
-              {status === 'error' && (
-                <div className="font-mono text-xs text-red-400 tracking-wider px-2" role="alert">
-                  {serverError || 'Failed to send message. Please try again.'}
-                </div>
-              )}
-
-              <div className="pt-2 flex justify-end">
-                <MagneticButton
-                  type="submit"
-                  variant="ghost"
-                  disabled={status === 'submitting' || status === 'success'}
-                  className={status === 'success' ? 'border-rim bg-rim/10' : ''}
-                >
-                  {status === 'submitting' ? (
-                    <span className="animate-pulse tracking-[0.3em] uppercase">Sending...</span>
-                  ) : status === 'success' ? (
-                    <>
-                      <Send className="w-4 h-4 text-rim" />
-                      <span className="text-rim tracking-[0.2em] uppercase">Delivered</span>
-                    </>
-                  ) : (
-                    <span className="tracking-[0.2em] uppercase">Send Message</span>
-                  )}
-                </MagneticButton>
-              </div>
-            </form>
-          </Reveal>
-        </div>
+          <div className="flex flex-wrap items-center gap-5">
+            <Button type="submit" disabled={busy}>
+              {busy ? 'Sending…' : 'Send message'}
+            </Button>
+            <p role="status" aria-live="polite" className="text-small text-earthshine">
+              {status === 'sent' ? 'Message sent. Thank you, I’ll reply soon.' : ''}
+            </p>
+          </div>
+        </form>
+        </Reveal>
       </div>
-    </section>
+    </Section>
   );
 }
