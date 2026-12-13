@@ -1,68 +1,45 @@
-'use client';
+import { site, social } from '@/data/content';
 
-import { Github, Linkedin, Instagram, Mail } from 'lucide-react';
-import { social, site } from '@/data/content';
-import { useTheme } from '@/context/ThemeContext';
-import DiscordIcon from '@/components/ui/DiscordIcon';
+/** Quiet sign-off. Year comes from the build, so server and client always agree. */
+const YEAR = new Date().getFullYear();
 
 export default function Footer() {
-  const year = new Date().getFullYear();
-  const { theme } = useTheme();
-
   return (
-    <footer className="relative z-10 border-t border-rim/10 px-6 py-10">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 sm:flex-row">
-        <p className="font-display text-2xl text-text">
-          {site.name}<span className="text-rim">.</span>
-        </p>
-        <div className="flex items-center gap-5">
-          <a
-            href={social.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub"
-            className="rounded-full p-1 text-text/55 transition-colors hover:text-rim-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-          >
-            <Github size={19} />
-          </a>
-          <a
-            href={social.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="LinkedIn"
-            className="rounded-full p-1 text-text/55 transition-colors hover:text-rim-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-          >
-            <Linkedin size={19} />
-          </a>
-          <a
-            href={social.instagram}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-            className="rounded-full p-1 text-text/55 transition-colors hover:text-rim-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-          >
-            <Instagram size={19} />
-          </a>
-          <a
-            href={social.discord}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Discord"
-            className="rounded-full p-1 text-text/55 transition-colors hover:text-rim-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-          >
-            <DiscordIcon className="h-[19px] w-[19px]" />
-          </a>
-          <a
-            href={`mailto:${social.email}`}
-            aria-label="Email"
-            className="rounded-full p-1 text-text/55 transition-colors hover:text-rim-hi focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rim"
-          >
-            <Mail size={19} />
-          </a>
+    <footer className="relative z-10 rule-t bg-black/70 backdrop-blur-sm">
+      <div className="page-x flex flex-col gap-4 py-10 text-small text-dust md:flex-row md:items-center md:justify-between">
+        <div className="space-y-1">
+          <p>
+            © {YEAR} {site.name}
+          </p>
+          {/* Required attribution for the sky photograph (CC BY 4.0) */}
+          <p className="text-meta">
+            Milky Way photograph:{' '}
+            <a href="https://www.eso.org/public/images/eso0932a/" target="_blank" rel="noopener noreferrer" className="link">
+              ESO/S. Brunier
+            </a>
+            ,{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" className="link">
+              CC BY 4.0
+            </a>
+          </p>
         </div>
-        <p className="font-mono text-xs text-text/45">
-          © {year} · {theme === 'cosmic' ? 'Next.js & Three.js' : 'Next.js'}
-        </p>
+        <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <li>
+            <a href={social.github} target="_blank" rel="noopener noreferrer" className="link">
+              GitHub
+            </a>
+          </li>
+          <li>
+            <a href={social.linkedin} target="_blank" rel="noopener noreferrer" className="link">
+              LinkedIn
+            </a>
+          </li>
+          <li>
+            <a href={`mailto:${social.email}`} className="link">
+              Email
+            </a>
+          </li>
+        </ul>
       </div>
     </footer>
   );
