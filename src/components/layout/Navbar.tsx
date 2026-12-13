@@ -161,14 +161,16 @@ export default function Navbar() {
             </button>
           </div>
 
-          <a
-            href={site.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 rounded-full border border-rim/40 px-3.5 py-1 text-xs lg:text-sm text-rim-hi transition-colors hover:bg-rim hover:text-void shrink-0"
-          >
-            <FileDown size={14} /> CV
-          </a>
+          {site.resumeUrl && (
+            <a
+              href={site.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 rounded-full border border-rim/40 px-3.5 py-1 text-xs lg:text-sm text-rim-hi transition-colors hover:bg-rim hover:text-void shrink-0"
+            >
+              <FileDown size={14} /> CV
+            </a>
+          )}
         </div>
 
         {/* Mobile / Tablet actions (3D toggle hidden on phones <768px, available tablet+) */}
@@ -241,16 +243,18 @@ export default function Navbar() {
                   </div>
                 </div>
               </li>
-              <li>
-                <a
-                  href={site.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-1 flex items-center gap-2 rounded-lg bg-rim px-4 py-2.5 text-sm font-medium text-void"
-                >
-                  <FileDown size={15} /> Download CV
-                </a>
-              </li>
+              {site.resumeUrl && (
+                <li>
+                  <a
+                    href={site.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 flex items-center gap-2 rounded-lg bg-rim px-4 py-2.5 text-sm font-medium text-void"
+                  >
+                    <FileDown size={15} /> Download CV
+                  </a>
+                </li>
+              )}
             </ul>
           </motion.div>
         )}

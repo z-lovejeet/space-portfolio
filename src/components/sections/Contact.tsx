@@ -178,16 +178,18 @@ export default function Contact() {
                 </a>
               </div>
 
-              <div className="pt-8 w-full border-t border-text/10 flex items-center justify-start">
-                <a
-                  href={site.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="relative z-20 inline-flex items-center justify-center font-mono text-xs tracking-[0.2em] uppercase text-text/70 hover:text-rim transition-all duration-300 py-3 px-6 border border-white/10 hover:border-rim/35 hover:bg-rim/5 rounded-lg cursor-pointer"
-                >
-                  [ View Resume ]
-                </a>
-              </div>
+              {site.resumeUrl && (
+                <div className="pt-8 w-full border-t border-text/10 flex items-center justify-start">
+                  <a
+                    href={site.resumeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="relative z-20 inline-flex items-center justify-center font-mono text-xs tracking-[0.2em] uppercase text-text/70 hover:text-rim transition-all duration-300 py-3 px-6 border border-white/10 hover:border-rim/35 hover:bg-rim/5 rounded-lg cursor-pointer"
+                  >
+                    [ View Resume ]
+                  </a>
+                </div>
+              )}
             </div>
           </Reveal>
 
