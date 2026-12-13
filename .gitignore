@@ -26,3 +26,6 @@ public/models/asteroids/*.glb
 # Heavy raw spacecraft sources (ship only compressed)
 public/models/spacestation/ISS_stationary.glb
 public/models/satellite/Aeronomy of Ice in the Mesosphere.glb
+
+# Original/uncompressed 3D sources (kept locally, never served or committed)
+/source-assets/
