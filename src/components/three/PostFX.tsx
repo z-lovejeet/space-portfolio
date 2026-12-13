@@ -1,66 +1,70 @@
 'use client';
 
-import {
-  EffectComposer,
-  Bloom,
-  Vignette,
-  ChromaticAberration,
-} from '@react-three/postprocessing';
-import { BlendFunction } from 'postprocessing';
+import { useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { EffectComposer, Bloom, Vignette, ChromaticAberration } from '@react-three/postprocessing';
+import { BlendFunction, type BloomEffect } from 'postprocessing';
 import * as THREE from 'three';
+import { LensEffect, flareState } from './effects/LensEffect';
 
 const CA_OFFSET = new THREE.Vector2(0.00055, 0.00055);
 
 interface Props {
-  /** When true, the full cinematic stack runs. When false, nothing renders. */
-  enabled: boolean;
-  /** When true, a lightweight post-processing stack is used. */
+  /** Small screens: lower-resolution bloom, no MSAA. */
   isMobile?: boolean;
+  /** Under sustained GPU load: drop the cosmetic lens-fringe pass. */
+  lowTier?: boolean;
+}
+
+/** Bloom breathes with the light story: stronger at totality and as the Sun breaks the limb. */
+function BloomDriver({ bloom }: { bloom: React.RefObject<BloomEffect | null> }) {
+  const level = useRef(0);
+  useFrame((_, delta) => {
+    level.current = THREE.MathUtils.damp(level.current, flareState.bloom, 2.5, Math.min(delta, 0.05));
+    if (bloom.current) bloom.current.intensity = 0.9 + 0.55 * level.current;
+  });
+  return null;
 }
 
 /**
- * Streamlined cinematic post-processing stack:
- *   • WebGL2 2x hardware MSAA (eliminates stacked morphological SMAA screen passes)
- *   • Bloom  — HDR glow on the moon limb, bright stars, Earth city lights
- *   • ChromaticAberration — radial edge lens fringing (zero center distortion)
- *   • Vignette — filmic edge framing (grain handled globally in CSS)
+ * Always-mounted cinematic post-processing.
+ *
+ * It must never unmount at runtime: the composer renders the scene offscreen (where
+ * three.js skips tone mapping), so removing it switches the whole colour pipeline and
+ * the scene visibly darkens. Bloom, the lens (streak, ghosts, grade, grain) and the
+ * vignette define the look and always stay; only the subtle chromatic aberration is
+ * dropped on the low tier.
  */
-export default function PostFX({ enabled, isMobile }: Props) {
-  if (!enabled) return null;
+export default function PostFX({ isMobile, lowTier }: Props) {
+  const bloom = useRef<BloomEffect | null>(null);
+  const lens = useMemo(() => new LensEffect(), []);
 
-  if (isMobile) {
-    return (
-      <EffectComposer multisampling={0}>
+  return (
+    <>
+      <BloomDriver bloom={bloom} />
+      <EffectComposer multisampling={isMobile ? 0 : 2}>
         <Bloom
+          ref={bloom}
           intensity={0.9}
           luminanceThreshold={0.7}
           luminanceSmoothing={0.4}
           mipmapBlur
-          radius={0.78}
-          resolutionX={256}
-          resolutionY={256}
+          radius={0.76}
+          {...(isMobile ? { resolutionX: 256, resolutionY: 256 } : {})}
         />
+        <primitive object={lens} dispose={null} />
+        {!lowTier && !isMobile ? (
+          <ChromaticAberration
+            blendFunction={BlendFunction.NORMAL}
+            offset={CA_OFFSET}
+            radialModulation
+            modulationOffset={0.35}
+          />
+        ) : (
+          <></>
+        )}
         <Vignette eskil={false} offset={0.32} darkness={0.68} />
       </EffectComposer>
-    );
-  }
-
-  return (
-    <EffectComposer multisampling={2}>
-      <Bloom
-        intensity={0.9}
-        luminanceThreshold={0.7}
-        luminanceSmoothing={0.4}
-        mipmapBlur
-        radius={0.76}
-      />
-      <ChromaticAberration
-        blendFunction={BlendFunction.NORMAL}
-        offset={CA_OFFSET}
-        radialModulation
-        modulationOffset={0.35}
-      />
-      <Vignette eskil={false} offset={0.32} darkness={0.68} />
-    </EffectComposer>
+    </>
   );
 }
