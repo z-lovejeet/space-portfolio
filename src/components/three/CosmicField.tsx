@@ -1,10 +1,11 @@
 'use client';
 
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { easing } from 'maath';
 import { globalState } from '@/lib/store';
+import { BEAT_COUNT } from '@/lib/journey';
 import Earth from './Earth';
 import AsteroidField from './AsteroidField';
 
@@ -13,57 +14,48 @@ const smoothstep = (a: number, b: number, v: number) => {
   return x * x * (3 - 2 * x);
 };
 
+const FINALE_START = 6.0 / BEAT_COUNT;
+/** Where Earth hangs in the Earthrise finale (the composition tuned to the reference). */
+// Right of centre: the Contact copy and form sit on the left of the frame
+const FINAL_DESKTOP = new THREE.Vector3(4.6, 5.6, -13);
+const FINAL_NARROW = new THREE.Vector3(0, 11.0, -13);
+/** Through the journey Earth hangs far off, up and to the right of the Moon. */
+const JOURNEY = new THREE.Vector3(17, 10, -44);
+
 /**
- * Cosmic environment — the distant Earth and the asteroid field. During the journey
- * Earth sits far in the upper-left; for the Earthrise finale it rises into the sky
- * above the descending moon. Asteroids recede clear so nothing collides at the reveal.
+ * Earth, and the debris drifting near the lens.
+ *
+ * Earth is always in the sky: small and far beyond the Moon for most of the journey
+ * (with its station and satellite nearby later), then it glides in for the Earthrise
+ * finale above the lunar horizon.
  */
 export default function CosmicField() {
   const earthRef = useRef<THREE.Group>(null);
-  const asteroidRef = useRef<THREE.Group>(null);
+  const target = useMemo(() => new THREE.Vector3(), []);
 
   useFrame((state, delta) => {
-    const scrollVal = Math.max(0, Math.min(1, globalState.scrollProgress));
-    // Same finale window as the moon (last ~45%) so Earth glides in at the steady
-    // journey pace — no speed-up at the hackathon section.
-    const finaleT = smoothstep(0.55, 1.0, scrollVal);
+    const u = globalState.beatU;
+    const reveal = smoothstep(FINALE_START, 1.0, u);
 
-    // Earth flies from the far upper-left to sit up-front in the sky above the close
-    // lunar horizon — a clear, prominent disc "seen from the moon".
     if (earthRef.current) {
-      const isMobile = state.viewport.width < 6;
-      // Full disc up in front, clearly above the close half-moon dome, slightly left
-      // of centre — a prominent Earth "seen from the moon" (close-up finale).
-      // On mobile, push Earth much higher (y=11) so it stays above the full-width Contact form.
-      const finalX = isMobile ? 0 : -1.0;
-      const finalY = isMobile ? 11.0 : 5.4;
-      
-      const ex = THREE.MathUtils.lerp(-16, finalX, finaleT);
-      const ey = THREE.MathUtils.lerp(7, finalY, finaleT);
-      const ez = THREE.MathUtils.lerp(-32, -13, finaleT);
-      easing.damp3(earthRef.current.position, [ex, ey, ez], 0.6, delta);
-      // Publish live Earth position so spacecraft orbit it wherever it goes
+      const final = state.viewport.width < 6 ? FINAL_NARROW : FINAL_DESKTOP;
+      target.lerpVectors(JOURNEY, final, reveal);
+      easing.damp3(earthRef.current.position, target, 0.35, delta);
       globalState.earthPos.x = earthRef.current.position.x;
       globalState.earthPos.y = earthRef.current.position.y;
       globalState.earthPos.z = earthRef.current.position.z;
+      globalState.earthReveal = reveal;
     }
 
-    // Asteroids recede on deep scroll and clear right out for the finale reveal
-    if (asteroidRef.current) {
-      const deep = Math.max(0, (scrollVal - 0.55) / 0.45);
-      easing.damp(asteroidRef.current.position, 'z', -deep * 8 - finaleT * 22, 0.6, delta);
-    }
   });
 
   return (
     <>
-      <group ref={earthRef} position={[-16, 7, -32]}>
+      <group ref={earthRef} position={JOURNEY.toArray()}>
         <Earth position={[0, 0, 0]} radius={4.2} />
       </group>
 
-      <group ref={asteroidRef}>
-        <AsteroidField />
-      </group>
+      <AsteroidField />
     </>
   );
 }

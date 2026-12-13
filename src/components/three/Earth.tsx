@@ -5,11 +5,12 @@ import { useFrame } from '@react-three/fiber';
 import { useTexture } from '@react-three/drei';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { SUN_DIR } from './sunDirection';
 
 const DAY = '/textures/earth/2k_earth_daymap.jpg';
 const NIGHT = '/textures/earth/2k_earth_nightmap.jpg';
-const CLOUDS = '/textures/earth/2k_earth_clouds.jpg';
-const NORMAL = '/textures/earth/2k_earth_normal_map.png';
+const CLOUDS = '/textures/earth/2k_earth_clouds.webp';
+const NORMAL = '/textures/earth/2k_earth_normal_map.webp';
 
 type Props = {
   position?: [number, number, number];
@@ -30,10 +31,11 @@ export default function Earth({ position = [-16, 7, -32], radius = 4.2 }: Props)
 
   const [dayMap, nightMap, cloudsMap, normalMap] = useTexture([DAY, NIGHT, CLOUDS, NORMAL]);
 
-  // Sun direction (world space) — day mostly faces the viewer, a sliver of night
-  // city-lights on the limb. Cool, cinematic split.
-  // Sunlight from the TOP-RIGHT → ~35% night falls on the bottom-left of the disc
-  const sunDir = useMemo(() => new THREE.Vector3(0.62, 0.6, 0.34).normalize(), []);
+  // Earth's own key light: the scene's Sun (updated by <Sun /> every frame), swung a
+  // little toward the viewer. A cinematographer's cheat: the lunar horizon keeps its
+  // low, raking light while Earth still reads as a bright, half-lit blue marble.
+  const sunDir = useMemo(() => new THREE.Vector3().copy(SUN_DIR), []);
+  const scratch = useMemo(() => ({ world: new THREE.Vector3(), toCam: new THREE.Vector3() }), []);
 
   const earthMaterial = useMemo(() => {
     dayMap.colorSpace = THREE.SRGBColorSpace;
@@ -42,7 +44,6 @@ export default function Earth({ position = [-16, 7, -32], radius = 4.2 }: Props)
     [dayMap, nightMap, normalMap].forEach((t) => (t.anisotropy = 8));
 
     return new THREE.ShaderMaterial({
-      extensions: { derivatives: true } as any,
       uniforms: {
         uDay: { value: dayMap },
         uNight: { value: nightMap },
@@ -170,7 +171,12 @@ export default function Earth({ position = [-16, 7, -32], radius = 4.2 }: Props)
     };
   }, [earthMaterial, cloudMaterial]);
 
-  useFrame((_, delta) => {
+  useFrame(({ camera }, delta) => {
+    if (earthRef.current) {
+      earthRef.current.getWorldPosition(scratch.world);
+      scratch.toCam.copy(camera.position).sub(scratch.world).normalize();
+      sunDir.copy(SUN_DIR).addScaledVector(scratch.toCam, 0.65).normalize();
+    }
     if (prefersReducedMotion) return;
     if (earthRef.current) earthRef.current.rotation.y += delta * 0.025;
     if (cloudRef.current) cloudRef.current.rotation.y += delta * 0.032;
