@@ -1,10 +1,10 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import Background from '@/components/layout/Background';
-import CelestialSvgBackdrop from '@/components/ui/CelestialSvgBackdrop';
-import MobileSvgBackdrop from '@/components/ui/MobileSvgBackdrop';
 import ScrollTracker from '@/components/layout/ScrollTracker';
+import SpaceBackdrop2D from '@/components/backdrop/SpaceBackdrop2D';
+import ReadingScrim from '@/components/backdrop/ReadingScrim';
+import LunarReadout from '@/components/ui/LunarReadout';
 import Hero from '@/components/sections/Hero';
 import About from '@/components/sections/About';
 import Projects from '@/components/sections/Projects';
@@ -13,51 +13,39 @@ import Hackathons from '@/components/sections/Hackathons';
 import Achievements from '@/components/sections/Achievements';
 import Education from '@/components/sections/Education';
 import Contact from '@/components/sections/Contact';
-import SectionDivider from '@/components/ui/SectionDivider';
 import { useTheme } from '@/context/ThemeContext';
 
-const SceneCanvas = dynamic(() => import('@/components/three/SceneCanvas'), {
-  ssr: false,
-});
-
-const CosmicLoader = dynamic(() => import('@/components/layout/Loader'), {
-  ssr: false,
-});
+const SceneCanvas = dynamic(() => import('@/components/three/SceneCanvas'), { ssr: false });
+const CosmicLoader = dynamic(() => import('@/components/layout/Loader'), { ssr: false });
 
 /**
- * Main page assembly with dynamic 2D Observatory / 3D Cosmic switching.
+ * One page, two ways to see it: the 3D mode flies a lunar journey through a real
+ * photographed sky; the 2D mode (default, and always on phones) is a light SVG sky
+ * around a real Milky Way photograph — interactive, with no WebGL or 3D models.
  */
 export default function Home() {
   const { theme, isMobile } = useTheme();
+  const cosmic = !isMobile && theme === 'cosmic';
 
   return (
     <>
-      {!isMobile && theme === 'cosmic' ? (
+      {cosmic ? (
         <>
           <CosmicLoader />
-          <Background />
           <SceneCanvas />
         </>
       ) : (
-        <>
-          <MobileSvgBackdrop />
-          {!isMobile && (
-            <div className="hidden md:block">
-              <CelestialSvgBackdrop mode="dark" />
-            </div>
-          )}
-        </>
+        <SpaceBackdrop2D />
       )}
+      <ReadingScrim />
       <ScrollTracker />
-      <main className="flex flex-col w-full">
+      {cosmic && <LunarReadout />}
+      <main id="main" tabIndex={-1} className="relative z-10 flex w-full flex-col outline-none">
         <Hero />
-        <SectionDivider />
         <About />
         <Projects />
-        <SectionDivider />
         <Skills />
         <Education />
-        <SectionDivider />
         <Hackathons />
         <Achievements />
         <Contact />
