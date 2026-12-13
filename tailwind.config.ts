@@ -1,51 +1,46 @@
 import type { Config } from 'tailwindcss';
-import { SPACE } from './src/theme/tokens';
 
+/**
+ * "Lunar light" tokens. Colours come from the subject: the black of space, the warm
+ * white of sunlit regolith, its greys, the blue of earthshine and the warm sun.
+ * Violet survives only as the interactive accent (links, focus, active states).
+ */
 const config: Config = {
   content: ['./src/**/*.{js,ts,jsx,tsx,mdx}'],
   theme: {
     extend: {
       colors: {
-        // --- Space semantic palette with dynamic CSS variable support ---
-        void: {
-          DEFAULT: 'rgb(var(--color-void, 5 6 10) / <alpha-value>)',
-          0: 'rgb(var(--color-void-0, 5 6 10) / <alpha-value>)',
-          1: 'rgb(var(--color-void-1, 10 14 26) / <alpha-value>)',
-          2: 'rgb(var(--color-void-2, 16 24 46) / <alpha-value>)',
-        },
-        moon: {
-          DEFAULT: 'rgb(var(--color-moon, 216 220 227) / <alpha-value>)',
-          lo: 'rgb(var(--color-moon-lo, 107 114 128) / <alpha-value>)',
-        },
-        star: { DEFAULT: SPACE.star, dim: SPACE.starDim },
-        rim: {
-          DEFAULT: 'rgb(var(--color-rim, 139 111 224) / <alpha-value>)',
-          hi: 'rgb(var(--color-rim-hi, 183 155 255) / <alpha-value>)',
-        },
-        text: {
-          DEFAULT: 'rgb(var(--color-text, 238 242 251) / <alpha-value>)',
-          dim: 'rgb(var(--color-text-dim, 154 166 189) / <alpha-value>)',
-        },
+        void: '#000000',          // space — page background
+        lunar: '#ECE9E3',         // sunlit regolith white — primary text (17.4:1)
+        regolith: '#B4AFA6',      // secondary text (9.6:1)
+        dust: '#8C8880',          // tertiary text, smallest meta (5.9:1)
+        line: 'rgba(236, 233, 227, 0.14)', // hairlines and dividers
+        accent: '#B7A2FF',        // links, focus, active (8.3:1)
+        earthshine: '#8EB6FF',    // live / status
+        sunlight: '#FFE6BD',      // highlights in the art, never UI chrome
+        rim: { DEFAULT: '#8B6FE0', hi: '#B79BFF' }, // the orbital cursor's violet rim
       },
       fontFamily: {
-        // Architectural display sans for the Hero, editorial serif for section headings
-        grotesk: ['var(--font-grotesk)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-instrument)', 'Georgia', 'serif'],
-        serif: ['var(--font-fraunces)', 'Georgia', 'serif'],
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        mono: ['var(--font-jetbrains)', 'monospace'],
+        display: ['var(--font-display)', 'Futura', 'Avenir Next', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-sans)', 'system-ui', 'sans-serif'],
       },
-      keyframes: {
-        'gradient-shift': { '0%, 100%': { backgroundPosition: '0% 50%' }, '50%': { backgroundPosition: '100% 50%' } },
-        float: { '0%, 100%': { transform: 'translateY(0px)' }, '50%': { transform: 'translateY(-12px)' } },
-        'fade-in': { from: { opacity: '0', transform: 'translateY(20px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
-        shimmer: { '0%': { backgroundPosition: '-200% 0' }, '100%': { backgroundPosition: '200% 0' } },
+      fontSize: {
+        // Perfect-fourth scale (1.333) from a 16px base
+        meta: ['0.8125rem', { lineHeight: '1.45' }],      // 13px — smallest readable meta
+        small: ['0.875rem', { lineHeight: '1.55' }],      // 14px
+        body: ['1rem', { lineHeight: '1.65' }],           // 16px
+        read: ['1.0625rem', { lineHeight: '1.7' }],       // 17px — long-form paragraphs
+        lead: ['1.333rem', { lineHeight: '1.5' }],        // 21px
+        h3: ['1.777rem', { lineHeight: '1.2', letterSpacing: '-0.01em' }],   // 28px
+        h2: ['clamp(2.25rem, 4.6vw, 3.75rem)', { lineHeight: '1.04', letterSpacing: '-0.02em' }],
+        statement: ['clamp(1.75rem, 3.2vw, 2.6rem)', { lineHeight: '1.18', letterSpacing: '-0.012em' }],
+        name: ['clamp(4.1rem, 9.5vw, 8.4rem)', { lineHeight: '0.94', letterSpacing: '-0.035em' }],
       },
-      animation: {
-        'gradient-shift': 'gradient-shift 18s ease infinite',
-        float: 'float 6s ease-in-out infinite',
-        'fade-in': 'fade-in 0.8s ease forwards',
-        shimmer: 'shimmer 3s linear infinite',
+      maxWidth: {
+        page: '1240px',
+      },
+      transitionTimingFunction: {
+        orbit: 'cubic-bezier(0.16, 1, 0.3, 1)',
       },
     },
   },

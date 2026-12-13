@@ -6,7 +6,7 @@
  * AND the WebGL layer (via src/components/three/constants.ts, which wraps these in
  * THREE.Color). Do not add heavy imports here — keep it portable.
  *
- * See MASTER_REDESIGN_PLAN.md §0 for the locked reference palette.
+ * Locked reference palette for the space theme.
  */
 
 export const SPACE = {
