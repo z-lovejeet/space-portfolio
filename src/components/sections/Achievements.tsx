@@ -1,257 +1,70 @@
-'use client';
+import { ArrowUpRight } from 'lucide-react';
+import { certifications, honors } from '@/data/content';
+import { Section, SectionHeading } from '@/components/ui/Section';
+import { Reveal, Stagger, StaggerItem } from '@/components/ui/Motion';
 
-import { useEffect } from 'react';
-import { currentResearch, certifications, careerObjective, honors } from '@/data/content';
-import SectionEyebrow from '@/components/ui/SectionEyebrow';
-import { gsap, ScrollTrigger } from '@/lib/gsap-config';
-import { useGSAP } from '@/hooks/useGSAP';
+/** Name a link by where it goes, not "View details". */
+function linkLabel(url: string) {
+  return url.includes('stanford.edu') ? 'Visit the summit page' : 'Open the project';
+}
 
+/** Honors (section id "profile" is kept so existing links keep working). */
 export default function Achievements() {
-  const { scope: sectionRef, prefersReducedMotion } = useGSAP();
-
-  useEffect(() => {
-    if (prefersReducedMotion) return;
-
-    const ctx = gsap.context(() => {
-      gsap.set('.section-heading', { opacity: 0, y: 30 });
-      ScrollTrigger.create({
-        trigger: '.section-heading',
-        start: 'top 80%',
-        animation: gsap.to('.section-heading', {
-          opacity: 1,
-          y: 0,
-          duration: 1,
-          ease: 'power3.out',
-        }),
-      });
-
-      const honorsEl = gsap.utils.toArray<HTMLElement>('[data-honor]');
-      gsap.set(honorsEl, { opacity: 0, y: 30 });
-      ScrollTrigger.create({
-        trigger: '.honors-container',
-        start: 'top 80%',
-        animation: gsap.to(honorsEl, {
-          opacity: 1,
-          y: 0,
-          stagger: 0.12,
-          ease: 'power3.out',
-          duration: 1.0,
-        }),
-      });
-
-      const words = gsap.utils.toArray<HTMLElement>('[data-word]');
-      gsap.set(words, { opacity: 0.15 });
-      ScrollTrigger.create({
-        trigger: '.core-directive-container',
-        start: 'top 75%',
-        end: 'bottom 50%',
-        scrub: 0.8,
-        animation: gsap.to(words, {
-          opacity: 1,
-          stagger: 0.1,
-          ease: 'none',
-        }),
-      });
-
-      const certs = gsap.utils.toArray<HTMLElement>('[data-cert]');
-      gsap.set(certs, { opacity: 0, x: -40 });
-      ScrollTrigger.create({
-        trigger: '.certs-container',
-        start: 'top 80%',
-        animation: gsap.to(certs, {
-          opacity: 1,
-          x: 0,
-          stagger: 0.15,
-          ease: 'power4.out',
-          duration: 1.2,
-        }),
-      });
-
-      const interests = gsap.utils.toArray<HTMLElement>('[data-interest]');
-      gsap.set(interests, { opacity: 0, x: -20 });
-      const dots = gsap.utils.toArray<HTMLElement>('[data-interest-dot]');
-      gsap.set(dots, { scale: 0 });
-      ScrollTrigger.create({
-        trigger: '.interests-container',
-        start: 'top 80%',
-        animation: gsap
-          .timeline()
-          .to(dots, { scale: 1, stagger: 0.1, ease: 'power4.out', duration: 0.8 }, 0)
-          .to(interests, { opacity: 1, x: 0, stagger: 0.1, ease: 'power4.out', duration: 0.8 }, 0),
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, [prefersReducedMotion, sectionRef]);
-
   return (
-    <section
-      id="profile"
-      ref={sectionRef}
-      className="perf-section relative w-full min-h-screen py-24 md:py-32 bg-transparent z-10 pointer-events-none"
-    >
-      <div className="max-w-7xl mx-auto px-6 md:px-12 w-full pointer-events-auto">
-        <div className="section-heading mb-24 md:mb-32 text-center flex flex-col items-center">
-          <SectionEyebrow index="006" label="Milestones" align="center" />
-          <h2 className="font-serif text-4xl md:text-5xl lg:text-6xl text-text font-light tracking-wide mb-6">
-            Professional <span className="text-rim/80 italic">Journey</span>
-          </h2>
-          <div className="w-12 h-[1px] bg-rim/50" />
-        </div>
+    <Section id="profile" labelledBy="honors-heading">
+      <div className="max-w-[52rem]">
+        <SectionHeading id="honors-heading">Honors</SectionHeading>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 w-full items-start mt-12 md:mt-16">
-          {/* Card 1: Core Directive */}
-          <div className="lg:col-span-12">
-            <div className="animate-float-up core-directive-container" style={{ animationDuration: '7s' }}>
-              <div className="relative text-center flex flex-col items-center">
-                <div className="font-mono text-[10px] text-rim/70 uppercase tracking-[0.3em] mb-8 flex items-center justify-center space-x-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rim" />
-                  <span>Core Directive</span>
-                </div>
-
-                <p className="font-serif text-xl md:text-2xl lg:text-3xl text-text/90 font-light leading-relaxed max-w-4xl mx-auto">
-                  {careerObjective.split(' ').map((word, i) => (
-                    <span key={i} data-word className="inline-block mr-[0.25em] last:mr-0">
-                      {word}
-                    </span>
-                  ))}
+        <Stagger as="ol" className="rule-b mt-14" stagger={0.1}>
+          {honors.map((h) => (
+            <StaggerItem as="li" key={h.title} className="group/honor rule-t grid gap-x-12 gap-y-3 py-9 md:grid-cols-12">
+              <div className="md:col-span-3">
+                <p className="text-small text-lunar">{h.date}</p>
+                {h.badge && <p className="mt-1 text-meta text-dust">{h.badge}</p>}
+              </div>
+              <div className="md:col-span-9">
+                <h3 className="font-display text-h3 font-normal text-lunar transition-transform duration-700 ease-orbit group-hover/honor:translate-x-1.5">
+                  {h.title}
+                </h3>
+                <p className="mt-2 text-body text-lunar">
+                  {h.award}
+                  <span className="text-dust">, {h.event}</span>
                 </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 2: Key Honors & Global Recognitions */}
-          <div className="lg:col-span-12 mt-6 lg:mt-12 honors-container">
-            <div className="relative">
-              <div className="font-mono text-[10px] text-rim/70 uppercase tracking-[0.3em] mb-8 flex items-center justify-between border-b border-rim/20 pb-4">
-                <div className="flex items-center space-x-3">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rim shadow-[0_0_8px_rgba(139,111,224,1)]" />
-                  <span>Key Honors &amp; Global Recognitions</span>
-                </div>
-                <span className="font-mono text-[9px] text-text/45 tracking-widest hidden sm:inline-block">
-                  STANFORD SUMMIT · GRAND PRIZE WINS
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-                {honors.map((honor, idx) => (
-                  <div
-                    key={idx}
-                    data-honor
-                    className="group relative p-6 md:p-8 rounded-2xl border border-white/10 bg-[#08080d]/92 transition-all duration-500 hover:border-rim/40 hover:bg-[#0c0c14]/95 hover:shadow-[0_20px_50px_-15px_rgba(139,111,224,0.15)] flex flex-col justify-between"
+                <p className="prose-lunar mt-3">{h.description}</p>
+                {h.link && (
+                  <a
+                    href={h.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="link mt-5 inline-flex items-center gap-1 text-small"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-3 mb-4">
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] border border-rim/30 text-rim bg-rim/10 font-mono text-[9px] uppercase tracking-widest">
-                          {honor.badge || 'Honor'}
-                        </span>
-                        <span className="font-mono text-[10px] text-text/45 tracking-widest">
-                          {honor.date}
-                        </span>
-                      </div>
-
-                      <h3 className="font-serif text-xl md:text-2xl text-text font-light mb-2 group-hover:text-rim transition-colors duration-300">
-                        {honor.title}
-                      </h3>
-
-                      <div className="font-mono text-[11px] text-rim/90 tracking-wide mb-3 flex flex-wrap items-center gap-2">
-                        <span>{honor.award}</span>
-                        <span className="text-white/20">·</span>
-                        <span className="text-text/55">{honor.event}</span>
-                      </div>
-
-                      <p className="font-inter text-text/65 text-xs md:text-sm leading-relaxed font-light group-hover:text-text/85 transition-colors duration-300">
-                        {honor.description}
-                      </p>
-                    </div>
-
-                    {honor.link && (
-                      <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between">
-                        <span className="font-mono text-[9px] text-text/45 uppercase tracking-widest">
-                          Official Channel
-                        </span>
-                        <a
-                          href={honor.link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono text-[10px] text-rim hover:underline flex items-center gap-1.5 transition-colors"
-                        >
-                          View Details →
-                        </a>
-                      </div>
-                    )}
-                  </div>
-                ))}
+                    {linkLabel(h.link)}
+                    <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </a>
+                )}
               </div>
-            </div>
-          </div>
+            </StaggerItem>
+          ))}
+        </Stagger>
 
-          {/* Card 3: Certifications */}
-          <div className="lg:col-span-6 lg:col-start-1 mt-12 lg:mt-24 certs-container">
-            <div className="animate-float-down" style={{ animationDuration: '8s' }}>
-              <div className="relative">
-                <div className="font-mono text-[10px] text-rim/70 uppercase tracking-[0.3em] mb-12 flex items-center space-x-3 border-b border-rim/20 pb-4">
-                  <span className="w-1 h-1 bg-rim" />
-                  <span>Certifications</span>
-                </div>
-
-                <ul className="space-y-10 w-full">
-                  {certifications.map((cert, idx) => (
-                    <li key={idx} data-cert className="flex flex-col space-y-3 group cursor-default">
-                      <span className="font-serif text-text/80 text-xl md:text-2xl font-light transition-colors duration-500 group-hover:text-rim">
-                        {cert.name}
-                      </span>
-                      <div className="flex items-center space-x-4">
-                        <span className="font-mono text-[10px] text-text/45 tracking-[0.3em] uppercase">
-                          {cert.issuer}
-                        </span>
-                        <span className="w-6 h-[1px] bg-white/10 group-hover:bg-rim/30 transition-colors duration-500" />
-                        <span className="font-mono text-[10px] text-rim/65 tracking-widest">
-                          {cert.year}
-                        </span>
-                      </div>
-                      {cert.description && (
-                        <p className="font-inter text-text/65 text-sm leading-relaxed pt-1 w-full md:w-11/12 group-hover:text-text/85 transition-colors duration-500">
-                          {cert.description}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          {/* Card 4: Areas of Interest */}
-          <div className="lg:col-span-5 lg:col-start-8 mt-12 lg:mt-24 interests-container">
-            <div className="animate-float-up" style={{ animationDuration: '6s' }}>
-              <div className="relative">
-                <div className="font-mono text-[10px] text-rim/70 uppercase tracking-[0.3em] mb-12 flex items-center space-x-3 border-b border-rim/20 pb-4">
-                  <span className="w-1 h-1 bg-rim" />
-                  <span>Areas of Interest</span>
-                </div>
-
-                <ul className="flex flex-col space-y-6 pt-2">
-                  {currentResearch.map((res, idx) => (
-                    <li key={idx} className="flex items-center space-x-6 group">
-                      <span
-                        data-interest-dot
-                        className="w-1.5 h-1.5 rounded-full bg-rim/40 group-hover:bg-rim transition-colors duration-500"
-                      />
-                      <span
-                        data-interest
-                        className="font-mono text-xs md:text-sm text-text/70 group-hover:text-text transition-colors duration-500 uppercase tracking-[0.15em] cursor-default"
-                      >
-                        {res.topic}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          </div>
+        <div className="mt-20 grid gap-x-12 md:grid-cols-12">
+          <Reveal as="div" className="md:col-span-3">
+            <h3 className="font-display text-h3 font-light text-lunar">Certifications</h3>
+          </Reveal>
+          <Stagger as="ul" className="mt-6 md:col-span-9 md:mt-0" stagger={0.1}>
+            {certifications.map((c) => (
+              <StaggerItem as="li" key={c.name} className="rule-t py-5 first:border-t-0 first:pt-0">
+                <p className="text-body text-lunar">{c.name}</p>
+                <p className="mt-1 text-small text-dust">
+                  {c.issuer}, {c.year}
+                </p>
+                {c.description && <p className="mt-2 text-small text-regolith">{c.description}</p>}
+              </StaggerItem>
+            ))}
+          </Stagger>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

@@ -1,186 +1,145 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, type MouseEvent } from 'react';
+import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { educationTimeline } from '@/data/content';
-import SectionEyebrow from '@/components/ui/SectionEyebrow';
-import { motion, useScroll, useTransform, useMotionValue, useMotionTemplate, useSpring, useReducedMotion } from 'framer-motion';
+import { Section, SectionHeading } from '@/components/ui/Section';
+import { Reveal } from '@/components/ui/Motion';
+import { litPath } from '@/components/ui/PhaseGlyph';
 
-function TimelineNode({ item, index, reduce }: { item: (typeof educationTimeline)[number]; index: number; reduce: boolean | null }) {
-  const nodeRef = useRef<HTMLDivElement>(null);
+type Item = (typeof educationTimeline)[number];
 
+/** The marker on the spine: a moon one phase fuller at every step (new → full). */
+function PhaseMarker({ phase }: { phase: number }) {
+  return (
+    <svg width="22" height="22" viewBox="-12 -12 24 24" aria-hidden="true" className="overflow-visible">
+      <circle r="11.5" fill="rgba(255,240,214,0.14)" className="opacity-0 transition-opacity duration-500 group-hover/step:opacity-100" />
+      <circle r="10" fill="#0d0c0a" />
+      <path d={litPath(10, phase)} fill="#ECE9E3" />
+      <circle r="10" fill="none" stroke="rgba(236,233,227,0.32)" strokeWidth="0.8" />
+    </svg>
+  );
+}
+
+/** One step: a card that swings in from depth off the spine and follows the pointer with light. */
+function Step({ item, index, count, reduce }: { item: Item; index: number; count: number; reduce: boolean | null }) {
+  const ref = useRef<HTMLLIElement>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-
-  function handleMouseMove({ currentTarget, clientX, clientY }: React.MouseEvent) {
+  const onMove = ({ currentTarget, clientX, clientY }: MouseEvent<HTMLDivElement>) => {
     const { left, top } = currentTarget.getBoundingClientRect();
     mouseX.set(clientX - left);
     mouseY.set(clientY - top);
-  }
+  };
 
-  const { scrollYProgress } = useScroll({
-    target: nodeRef,
-    offset: ['start 98%', 'center 50%'],
-  });
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 98%', 'center 55%'] });
+  const progress = useSpring(scrollYProgress, { stiffness: 40, damping: 20, mass: 1.5, restDelta: 0.001 });
+  const even = index % 2 === 0;
+  const opacity = useTransform(progress, [0, 0.4, 1], [0, 0.5, 1]);
+  const scale = useTransform(progress, [0, 0.5, 1], [0.86, 0.96, 1]);
+  const rotateX = useTransform(progress, [0, 1], [32, 0]);
+  const rotateY = useTransform(progress, [0, 1], [even ? 24 : -24, 0]);
+  const z = useTransform(progress, [0, 1], [-180, 0]);
 
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 40,
-    damping: 20,
-    mass: 1.5,
-    restDelta: 0.001,
-  });
+  // Moonlight, not neon: a soft lunar spotlight and rim that follow the pointer
+  const fill = useMotionTemplate`radial-gradient(420px circle at ${mouseX}px ${mouseY}px, rgba(236, 233, 227, 0.07), transparent 75%)`;
+  const rim = useMotionTemplate`radial-gradient(260px circle at ${mouseX}px ${mouseY}px, rgba(236, 233, 227, 0.4), transparent 60%)`;
 
-  const isEven = index % 2 === 0;
-
-  const opacity = useTransform(smoothScroll, [0, 0.4, 1], [0, 0.5, 1]);
-  const scale = useTransform(smoothScroll, [0, 0.5, 1], [0.85, 0.96, 1]);
-  const rotateX = useTransform(smoothScroll, [0, 1], [35, 0]);
-  const rotateY = useTransform(smoothScroll, [0, 1], [isEven ? 22 : -22, 0]);
-  const z = useTransform(smoothScroll, [0, 1], [-180, 0]);
-
-  const marginClass = index === 0 ? 'mt-12' : 'md:-mt-24 mt-12';
+  // New moon at the first step, full moon at the last
+  const phase = 180 - (180 * index) / Math.max(1, count - 1);
 
   return (
-    <div
-      ref={nodeRef}
-      className={`relative flex w-full ${marginClass} items-center justify-center ${
-        isEven ? 'md:justify-start' : 'md:justify-end'
-      } group/container`}
-    >
-      {/* Central Connector Dot */}
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-void-0 border-2 border-rim/80 z-20 hidden md:block transition-all duration-500 group-hover/container:scale-150 group-hover/container:bg-rim group-hover/container:shadow-[0_0_20px_rgba(139,111,224,0.75)]">
-        {!reduce && <div className="absolute inset-0 bg-rim/40 rounded-full animate-ping opacity-40" />}
+    <li ref={ref} className="group/step relative pl-12 md:pl-16">
+      {/* Marker on the spine */}
+      <div className="absolute left-0 top-7 z-20 transition-transform duration-500 group-hover/step:scale-125 md:top-8">
+        <PhaseMarker phase={phase} />
       </div>
-
-      {/* Dynamic Hover Horizontal Connection Line */}
+      {/* A thread of light reaches from the spine to the card on hover */}
       <div
-        className={`absolute top-1/2 -translate-y-1/2 h-[2px] bg-gradient-to-r from-rim/80 to-transparent z-10 hidden md:block transition-all duration-700 w-0 group-hover/container:w-1/4 ${
-          isEven ? 'left-1/2 -scale-x-100' : 'right-1/2'
-        }`}
+        aria-hidden="true"
+        className="absolute left-[22px] top-[38px] h-px w-0 bg-gradient-to-r from-lunar/60 to-transparent transition-all duration-700 group-hover/step:w-8 md:top-[42px] md:w-0 md:group-hover/step:w-12"
       />
 
-      {/* Static Base Connection Line */}
-      <div
-        className={`absolute top-1/2 -translate-y-1/2 h-[1px] bg-white/10 z-0 hidden md:block w-1/4 ${
-          isEven ? 'left-1/2 -scale-x-100' : 'right-1/2'
-        }`}
-      />
-
-      {/* The 3D Card Container */}
       <motion.div
         style={
           reduce
             ? undefined
-            : { opacity, scale, rotateX, rotateY, z, transformPerspective: 1200 }
+            : { opacity, scale, rotateX, rotateY, z, transformPerspective: 1200, transformOrigin: even ? '0% 50%' : '100% 50%' }
         }
-        className={`w-full md:w-[45%] z-30 ${isEven ? 'md:pr-12' : 'md:pl-12'} relative`}
       >
         <div
-          onMouseMove={handleMouseMove}
-          className="relative p-6 md:p-8 border border-white/10 bg-[#08080e]/90 transition-all duration-500 shadow-2xl rounded-2xl overflow-hidden hover:border-rim/40 hover:shadow-[0_0_40px_-10px_rgba(139,111,224,0.3)] hover:-translate-y-1.5 group/card"
+          className="float-y"
+          style={{ ['--float-delay' as string]: `${-index * 1.7}s`, ['--float-amp' as string]: even ? '-10px' : '10px' }}
         >
-          {/* Violet Spotlight Gradient Fill */}
-          <motion.div
-            className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition duration-500 group-hover/card:opacity-100 z-0"
-            style={{
-              background: useMotionTemplate`
-                radial-gradient(
-                  500px circle at ${mouseX}px ${mouseY}px,
-                  rgba(139, 111, 224, 0.1),
-                  transparent 80%
-                )
-              `,
-            }}
-          />
-
-          {/* Violet Spotlight Border Glow */}
-          <motion.div
-            className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition duration-500 group-hover/card:opacity-100 z-0"
-            style={{
-              background: useMotionTemplate`
-                radial-gradient(
-                  300px circle at ${mouseX}px ${mouseY}px,
-                  rgba(139, 111, 224, 0.55),
-                  transparent 55%
-                )
-              `,
-              WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-              WebkitMaskComposite: 'xor',
-              maskComposite: 'exclude',
-              padding: '1px',
-            }}
-          />
-
-          <div className="relative z-10 flex flex-col space-y-3">
-            <div className="font-mono text-[10px] text-rim/80 uppercase tracking-widest flex items-center space-x-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-rim" />
-              <span>{item.period}</span>
+          <div
+            onMouseMove={onMove}
+            className="group/card relative overflow-hidden rounded-2xl border border-line bg-black/45 p-6 backdrop-blur-md transition-[transform,border-color,box-shadow] duration-500 hover:-translate-y-1 hover:border-lunar/25 hover:shadow-[0_24px_60px_-30px_rgba(255,240,214,0.18)] md:p-7"
+          >
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition duration-500 group-hover/card:opacity-100"
+              style={{ background: fill }}
+            />
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 transition duration-500 group-hover/card:opacity-100"
+              style={{
+                background: rim,
+                WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                WebkitMaskComposite: 'xor',
+                maskComposite: 'exclude',
+                padding: '1px',
+              }}
+            />
+            <div className="relative">
+              <p className="text-meta text-dust">{item.period}</p>
+              <h3 className="mt-2 font-display text-h3 font-normal text-lunar">{item.title}</h3>
+              <div
+                aria-hidden="true"
+                className="my-4 h-px w-8 bg-line transition-all duration-500 group-hover/card:w-16 group-hover/card:bg-lunar/40"
+              />
+              <p className="text-body text-regolith">{item.description}</p>
             </div>
-            <h4 className="font-serif text-text/90 text-2xl font-light tracking-wide group-hover/card:text-rim transition-colors duration-300">
-              {item.title}
-            </h4>
-            <div className="w-8 h-[1px] bg-white/20 my-2 group-hover/card:w-16 group-hover/card:bg-rim/50 transition-all duration-500" />
-            <p className="font-inter text-text/65 text-sm leading-relaxed">
-              {item.description}
-            </p>
           </div>
         </div>
       </motion.div>
-    </div>
+    </li>
   );
 }
 
+/**
+ * The engineering journey: a spine that fills with light as you scroll, a moon on it
+ * that grows fuller at every step, and each step swinging in from depth off the spine.
+ */
 export default function Education() {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
   const reduce = useReducedMotion();
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start center', 'end 80%'],
-  });
-
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ['0%', '100%']);
+  const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 70%', 'end 60%'] });
+  const fill = useSpring(scrollYProgress, { stiffness: 60, damping: 24, restDelta: 0.001 });
 
   return (
-    <section
-      id="education"
-      className="perf-section relative w-full min-h-screen py-16 -mt-16 z-10 pointer-events-none overflow-hidden"
-    >
-      <div className="container mx-auto px-6 md:px-12 pointer-events-auto">
-        <div className="mb-32 text-center flex flex-col items-center">
-          <SectionEyebrow index="004" label="Trajectory" align="center" />
-          <h2 className="font-serif text-4xl md:text-5xl text-text font-light tracking-wide mb-6">
-            Engineering <span className="text-text/50 italic">Journey</span>
-          </h2>
-          <div className="w-12 h-[1px] bg-rim/50" />
-          <p className="mt-8 font-mono text-sm tracking-widest text-text/40 uppercase">
-            The Evolution
-          </p>
-        </div>
+    <Section id="education" labelledBy="education-heading">
+      <div className="max-w-[46rem]">
+        <SectionHeading id="education-heading">Engineering journey</SectionHeading>
+        <Reveal as="p" className="prose-lunar mt-5" delay={0.2}>
+          From a diploma to applied AI research, one phase at a time.
+        </Reveal>
 
-        <div ref={containerRef} className="relative max-w-5xl mx-auto w-full pt-12 pb-24">
-          {/* Central Animated Spine */}
-          <div className="absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-[2px] bg-white/5 hidden md:block">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-void-2 border-2 border-rim shadow-[0_0_20px_rgba(139,111,224,0.55)] z-20 flex items-center justify-center">
-              <div className="w-1 h-1 rounded-full bg-rim" />
-            </div>
-
+        <div className="relative mt-14">
+          {/* The spine, and the light that fills it as you read */}
+          <div aria-hidden="true" className="absolute bottom-6 left-[10px] top-9 w-px bg-line">
             <motion.div
-              style={{ height: reduce ? '100%' : lineHeight }}
-              className="w-full bg-gradient-to-b from-rim/80 via-rim/40 to-transparent shadow-[0_0_15px_rgba(139,111,224,0.45)] relative"
+              className="h-full w-full origin-top bg-gradient-to-b from-lunar/80 via-lunar/40 to-lunar/0"
+              style={{ scaleY: reduce ? 1 : fill }}
             />
-
-            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 w-8 h-8 rounded-full bg-void-0 border-2 border-rim/50 shadow-[0_0_30px_rgba(139,111,224,0.3)] z-20 flex items-center justify-center">
-              <div className="w-2 h-2 rounded-full bg-rim" />
-            </div>
           </div>
-
-          <div className="flex flex-col relative z-10">
-            {educationTimeline.map((item, idx) => (
-              <TimelineNode key={item.period} item={item} index={idx} reduce={reduce} />
+          <ol ref={listRef} className="relative space-y-8 md:space-y-10">
+            {educationTimeline.map((item, i) => (
+              <Step key={item.period} item={item} index={i} count={educationTimeline.length} reduce={reduce} />
             ))}
-          </div>
+          </ol>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }
