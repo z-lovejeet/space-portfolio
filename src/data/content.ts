@@ -11,7 +11,9 @@ export const site = {
   metaDescription:
     'Lovejeet Singh — AI Engineer, Java Developer and Full Stack Developer building AI agents, agentic systems and intelligent, scalable applications.',
   bootLine: 'SYSTEM_BOOT // INTELLIGENCE_ATELIER_ONLINE',
-  resumeUrl: '/cv/Lovejeet-CV.pdf',
+  // CV hidden for now (the PDF carries a phone number). To bring it back, put the
+  // file at public/cv/Lovejeet-CV.pdf and set this to '/cv/Lovejeet-CV.pdf'.
+  resumeUrl: null as string | null,
 };
 
 export const social = {
